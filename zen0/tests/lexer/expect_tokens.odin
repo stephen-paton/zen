@@ -1,0 +1,18 @@
+package zen0__tests__lexer
+
+import "core:testing"
+
+import "../../src/lexer"
+
+// Expect `src` to lex to the `expected` token list
+expect_tokens :: proc(t: ^testing.T, src: string, expected: []ExpectedToken, loc := #caller_location) {
+    token_list := lexer.lex_all(src)
+    defer delete(token_list)
+
+    testing.expect_value(t, len(token_list), len(expected), loc)
+
+    for i in 0..<min(len(token_list), len(expected)) {
+        testing.expect_value(t, token_list[i].kind, expected[i].kind, loc)
+        testing.expect_value(t, lexer.token_text(src, token_list[i]), expected[i].text, loc)
+    }
+}
