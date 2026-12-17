@@ -28,6 +28,10 @@ test_lossless :: proc(t: ^testing.T) {
         "|::",
         "|:-c",
         "a\n|: b",
+        "MyEnum",
+        "Ab$",
+        "Abé",
+        "A|- c",
     }
 
     for src in lossless_inputs { expect_lossless(t, src) }

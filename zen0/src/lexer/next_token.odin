@@ -56,6 +56,12 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             lex_comment_body(lexer, closable = false)
 
             kind = ._Comment_Doc_Prev
+        case char >= 'A' && char <= 'Z':
+            lexer.pos += 1
+
+            for lexer.pos < len(lexer.src) && is_identifier_char(lexer.src[lexer.pos]) { lexer.pos += 1 }
+
+            kind = ._Identifier_Type
         case:
             _, size := utf8.decode_rune_in_string(lexer.src[lexer.pos:])
 
