@@ -2,6 +2,7 @@ package zen0__lexer
 
 TokenKind :: enum u8 {
     _Whitespace,
+    _Continuation,     // `|:` a newline followed by this is treated as whitespace
     _Newline,
     _Comment,          // `|-` to end of line (or optional closer `-|`)
     _Comment_Doc_File, // `|^` to end of line

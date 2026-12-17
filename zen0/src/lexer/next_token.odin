@@ -28,6 +28,10 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             lexer.pos += 2
             
             kind = ._Newline
+        case char == '|' && peek(lexer, 1) == ':':
+            lexer.pos += 2
+
+            kind = ._Continuation
         case char == '|' && peek(lexer, 1) == '-':
             lexer.pos += 2
 
