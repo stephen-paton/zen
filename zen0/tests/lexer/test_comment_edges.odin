@@ -4,20 +4,28 @@ import "core:testing"
 
 @(test)
 test_comment_edges :: proc(t: ^testing.T) {
-    expect_tokens(t, "|-|",  {
+    input: string
+    
+    input = "|-|"
+    expect_tokens(t, input,  {
         {._Comment, "|-|"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|--|", {
+    input = "|--|"
+    expect_tokens(t, input, {
         {._Comment, "|--|"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|- a |- b -| c", {
+    input = "|- a |- b -| c"
+    expect_tokens(t, input, {
         {._Comment, "|- a |- b -|"},
         {._Whitespace, " "},
         {._Unknown, "c"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 }

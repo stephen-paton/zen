@@ -4,25 +4,34 @@ import "core:testing"
 
 @(test)
 test_continuation :: proc(t: ^testing.T) {
-    expect_tokens(t, "|:", {
+    input: string
+
+    input = "|:"
+    expect_tokens(t, input, {
         {._Continuation, "|:"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|::", {
+    input = "|::"
+    expect_tokens(t, input, {
         {._Continuation, "|:"},
         {._Unknown, ":"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|:-c", {
+    input = "|:-c"
+    expect_tokens(t, input, {
         {._Continuation, "|:"},
         {._Unknown, "-"},
         {._Unknown, "c"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "a\n|: b", {
+    input = "a\n|: b"
+    expect_tokens(t, input, {
         {._Unknown, "a"},
         {._Newline, "\n"},
         {._Continuation, "|:"},
@@ -30,11 +39,14 @@ test_continuation :: proc(t: ^testing.T) {
         {._Unknown, "b"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|: |- note", {
+    input = "|: |- note"
+    expect_tokens(t, input, {
         {._Continuation, "|:"},
         {._Whitespace, " "},
         {._Comment, "|- note"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 }

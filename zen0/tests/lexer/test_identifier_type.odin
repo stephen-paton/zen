@@ -4,46 +4,64 @@ import "core:testing"
 
 @(test)
 test_identifier_type :: proc(t: ^testing.T) {
-    expect_tokens(t, "A", {
+    input: string
+
+    input = "A"
+    expect_tokens(t, input, {
         {._Identifier_Type, "A"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "U8", {
+    input = "U8"
+    expect_tokens(t, input, {
         {._Identifier_Type, "U8"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "MyEnum", {
+    input = "MyEnum"
+    expect_tokens(t, input, {
         {._Identifier_Type, "MyEnum"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "My_Enum_2", {
+    input = "My_Enum_2"
+    expect_tokens(t, input, {
         {._Identifier_Type, "My_Enum_2"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "Ab$", {
+    input = "Ab$"
+    expect_tokens(t, input, {
         {._Identifier_Type, "Ab"},
         {._Unknown, "$"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "Abé", {
+    input = "Abé"
+    expect_tokens(t, input, {
         {._Identifier_Type, "Ab"},
         {._Unknown, "é"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "A|- c", {
+    input = "A|- c"
+    expect_tokens(t, input, {
         {._Identifier_Type, "A"},
         {._Comment, "|- c"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "a", {
+    input = "a"
+    expect_tokens(t, input, {
         {._Unknown, "a"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 }

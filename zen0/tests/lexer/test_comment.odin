@@ -4,26 +4,36 @@ import "core:testing"
 
 @(test)
 test_comment :: proc(t: ^testing.T) {
-    expect_tokens(t, "|- hi", {
+    input: string
+
+    input = "|- hi"
+    expect_tokens(t, input, {
         {._Comment, "|- hi"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|- hi -|x", {
+    input = "|- hi -|x"
+    expect_tokens(t, input, {
         {._Comment, "|- hi -|"},
         {._Unknown, "x"}, {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|- a\nb", {
+    input = "|- a\nb"
+    expect_tokens(t, input, {
         {._Comment, "|- a"},
         {._Newline, "\n"},
         {._Unknown, "b"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "|- a\r\n", {
+    input = "|- a\r\n"
+    expect_tokens(t, input, {
         {._Comment, "|- a"},
         {._Newline, "\r\n"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 }

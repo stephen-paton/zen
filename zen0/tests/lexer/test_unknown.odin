@@ -4,18 +4,26 @@ import "core:testing"
 
 @(test)
 test_unknown :: proc(t: ^testing.T) {
-    expect_tokens(t, "|", {
+    input: string
+
+    input = "|"
+    expect_tokens(t, input, {
         {._Unknown, "|"},
         {._EOF, ""}
     })
-    
-    expect_tokens(t, "é", {
+    expect_lossless(t, input)
+
+    input = "é"
+    expect_tokens(t, input, {
         {._Unknown, "é"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 
-    expect_tokens(t, "\xff", {
+    input = "\xff"
+    expect_tokens(t, input, {
         {._Unknown, "\xff"},
         {._EOF, ""}
     })
+    expect_lossless(t, input)
 }

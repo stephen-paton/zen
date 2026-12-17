@@ -4,7 +4,11 @@ import "core:testing"
 
 @(test)
 test_empty :: proc(t: ^testing.T) {
-    expect_tokens(t, "", {
+    input: string
+
+    input = ""
+    expect_tokens(t, input, {
         { kind = ._EOF, text = "" }
     })
+    expect_lossless(t, input)
 }
