@@ -17,7 +17,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
 
     switch {
         case char == ' ' || char == '\t':
-            for lexer.pos < len(lexer.src) && (lexer.src[lexer.pos] == ' ' || lexer.src[lexer.pos] == '\t') { lexer.pos += 1}
+            consume_whitespace_chars(lexer)
 
             kind = ._Whitespace
         case char == '\n':
@@ -56,16 +56,26 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             lex_comment_body(lexer, closable = false)
 
             kind = ._Comment_Doc_Prev
+        case char == '@' && is_identifier_char(peek(lexer, 1)):
+            lexer.pos += 2
+
+            consume_identifier_chars(lexer)
+
+            kind = ._Keyword
+        case char == '@':
+            lexer.pos += 1
+
+            kind = ._Builtin_Library
         case char >= 'A' && char <= 'Z':
             lexer.pos += 1
 
-            for lexer.pos < len(lexer.src) && is_identifier_char(lexer.src[lexer.pos]) { lexer.pos += 1 }
+            consume_identifier_chars(lexer)
 
             kind = ._Identifier_Type
         case char >= 'a' && char <= 'z':
             lexer.pos += 1
 
-            for lexer.pos < len(lexer.src) && is_identifier_char(lexer.src[lexer.pos]) { lexer.pos += 1 }
+            consume_identifier_chars(lexer)
 
             kind = ._Identifier_Value
         case:

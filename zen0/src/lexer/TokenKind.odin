@@ -1,6 +1,10 @@
 package zen0__lexer
 
 TokenKind :: enum u8 {
+    _Unknown,
+    _EOF,
+    _Builtin_Library,  // `@`
+    _Keyword,          // `@[A-Za-z0-9_]+`
     _Whitespace,
     _Continuation,     // `|:` a newline followed by this is treated as whitespace
     _Newline,
@@ -10,6 +14,4 @@ TokenKind :: enum u8 {
     _Comment_Doc_File, // `|^` to end of line
     _Comment_Doc_Next, // `|>` to end of line
     _Comment_Doc_Prev, // `|<` to end of line
-    _Unknown,
-    _EOF,
 }
