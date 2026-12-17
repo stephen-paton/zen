@@ -8,60 +8,53 @@ test_identifier_type :: proc(t: ^testing.T) {
 
     input = "A"
     expect_tokens(t, input, {
-        {._Identifier_Type, "A"},
-        {._EOF, ""}
+        { kind = ._Identifier_Type, text = "A" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "U8"
     expect_tokens(t, input, {
-        {._Identifier_Type, "U8"},
-        {._EOF, ""}
+        { kind = ._Identifier_Type, text = "U8" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "MyEnum"
     expect_tokens(t, input, {
-        {._Identifier_Type, "MyEnum"},
-        {._EOF, ""}
+        { kind = ._Identifier_Type, text = "MyEnum" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "My_Enum_2"
     expect_tokens(t, input, {
-        {._Identifier_Type, "My_Enum_2"},
-        {._EOF, ""}
+        { kind = ._Identifier_Type, text = "My_Enum_2" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "Ab$"
     expect_tokens(t, input, {
-        {._Identifier_Type, "Ab"},
-        {._Unknown, "$"},
-        {._EOF, ""}
+        { kind = ._Identifier_Type, text = "Ab" },
+        { kind = ._Unknown, text = "$" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "Abé"
     expect_tokens(t, input, {
-        {._Identifier_Type, "Ab"},
-        {._Unknown, "é"},
-        {._EOF, ""}
+        { kind = ._Identifier_Type, text = "Ab" },
+        { kind = ._Unknown, text = "é" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "A|- c"
     expect_tokens(t, input, {
-        {._Identifier_Type, "A"},
-        {._Comment, "|- c"},
-        {._EOF, ""}
-    })
-    expect_lossless(t, input)
-
-    input = "a"
-    expect_tokens(t, input, {
-        {._Unknown, "a"},
-        {._EOF, ""}
+        { kind = ._Identifier_Type, text = "A" },
+        { kind = ._Comment, text = "|- c" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 }

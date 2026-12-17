@@ -8,29 +8,29 @@ test_doc_comments :: proc(t: ^testing.T) {
 
     input = "|> a -| b"
     expect_tokens(t, input, {
-        {._Comment_Doc_Next, "|> a -| b"},
-        {._EOF, ""}
+        { kind = ._Comment_Doc_Next, text = "|> a -| b" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "|> |---|---|"
     expect_tokens(t, input, {
-        {._Comment_Doc_Next, "|> |---|---|"},
-        {._EOF, ""}
+        { kind = ._Comment_Doc_Next, text = "|> |---|---|" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "|< x"
     expect_tokens(t, input, {
-        {._Comment_Doc_Prev, "|< x"},
-        {._EOF, ""}
+        { kind = ._Comment_Doc_Prev, text = "|< x" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "|^ x"
     expect_tokens(t, input, {
-        {._Comment_Doc_File, "|^ x"},
-        {._EOF, ""}
+        { kind = ._Comment_Doc_File, text = "|^ x" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 }

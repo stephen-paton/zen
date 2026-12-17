@@ -8,32 +8,33 @@ test_comment :: proc(t: ^testing.T) {
 
     input = "|- hi"
     expect_tokens(t, input, {
-        {._Comment, "|- hi"},
-        {._EOF, ""}
+        { kind = ._Comment, text = "|- hi" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "|- hi -|x"
     expect_tokens(t, input, {
-        {._Comment, "|- hi -|"},
-        {._Unknown, "x"}, {._EOF, ""}
+        { kind = ._Comment, text = "|- hi -|" },
+        { kind = ._Identifier_Value, text = "x" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "|- a\nb"
     expect_tokens(t, input, {
-        {._Comment, "|- a"},
-        {._Newline, "\n"},
-        {._Unknown, "b"},
-        {._EOF, ""}
+        { kind = ._Comment, text = "|- a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "|- a\r\n"
     expect_tokens(t, input, {
-        {._Comment, "|- a"},
-        {._Newline, "\r\n"},
-        {._EOF, ""}
+        { kind = ._Comment, text = "|- a" },
+        { kind = ._Newline, text = "\r\n" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 }

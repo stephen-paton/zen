@@ -62,6 +62,12 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             for lexer.pos < len(lexer.src) && is_identifier_char(lexer.src[lexer.pos]) { lexer.pos += 1 }
 
             kind = ._Identifier_Type
+        case char >= 'a' && char <= 'z':
+            lexer.pos += 1
+
+            for lexer.pos < len(lexer.src) && is_identifier_char(lexer.src[lexer.pos]) { lexer.pos += 1 }
+
+            kind = ._Identifier_Value
         case:
             _, size := utf8.decode_rune_in_string(lexer.src[lexer.pos:])
 

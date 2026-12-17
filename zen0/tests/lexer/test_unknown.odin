@@ -8,22 +8,22 @@ test_unknown :: proc(t: ^testing.T) {
 
     input = "|"
     expect_tokens(t, input, {
-        {._Unknown, "|"},
-        {._EOF, ""}
+        { kind = ._Unknown, text = "|" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "é"
     expect_tokens(t, input, {
-        {._Unknown, "é"},
-        {._EOF, ""}
+        { kind = ._Unknown, text = "é" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "\xff"
     expect_tokens(t, input, {
-        {._Unknown, "\xff"},
-        {._EOF, ""}
+        { kind = ._Unknown, text = "\xff" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 }
