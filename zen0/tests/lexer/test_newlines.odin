@@ -2,6 +2,7 @@ package zen0__tests__lexer
 
 import "core:testing"
 
+@(test)
 test_newlines :: proc(t: ^testing.T) {
     input: string
 
@@ -21,7 +22,8 @@ test_newlines :: proc(t: ^testing.T) {
 
     input = "\r"
     expect_tokens(t, input, {
-        { kind = ._Unknown, text = "\r" }
+        { kind = ._Unknown, text = "\r" },
+        { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 }
