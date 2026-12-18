@@ -88,6 +88,34 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             lexer.pos += 1
 
             kind = ._Underscore
+        case char == ':':
+            lexer.pos += 1
+
+            kind = ._Colon
+        case char == '=':
+            lexer.pos += 1
+
+            kind = ._Equals
+        case char == ',':
+            lexer.pos += 1
+
+            kind = ._Comma
+        case char == '{':
+            lexer.pos += 1
+
+            kind = ._Brace_Open
+        case char == '}':
+            lexer.pos += 1
+
+            kind = ._Brace_Close
+        case char == '[':
+            lexer.pos += 1
+
+            kind = ._Bracket_Open
+        case char == ']':
+            lexer.pos += 1
+
+            kind = ._Bracket_Close
         case char == '@':
             lexer.pos += 1
 

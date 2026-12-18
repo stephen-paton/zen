@@ -5,6 +5,13 @@ TokenKind :: enum u8 {
     _EOF,
     _Dot,                // `.`
     _Underscore,         // `_`
+    _Colon,              // `:`
+    _Equals,             // `=`
+    _Comma,              // `,`
+    _Brace_Open,         // `{`
+    _Brace_Close,        // `}`
+    _Bracket_Open,       // `[`
+    _Bracket_Close,      // `]`
     _Builtin_Library,    // `@`
     _Keyword,            // `@[A-Za-z0-9_]+`
     _Whitespace,

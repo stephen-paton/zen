@@ -16,7 +16,7 @@ test_continuation :: proc(t: ^testing.T) {
     input = "|::"
     expect_tokens(t, input, {
         { kind = ._Continuation, text = "|:" },
-        { kind = ._Unknown, text = ":" },
+        { kind = ._Colon, text = ":" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
