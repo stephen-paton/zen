@@ -16,7 +16,7 @@ test_builtin_library :: proc(t: ^testing.T) {
     input = "@.Bool"
     expect_tokens(t, input, {
         { kind = ._Builtin_Library, text = "@" },
-        { kind = ._Unknown, text = "." },
+        { kind = ._Dot, text = "." },
         { kind = ._Identifier_Type, text = "Bool" },
         { kind = ._EOF, text = "" }
     })

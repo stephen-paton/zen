@@ -3,6 +3,7 @@ package zen0__lexer
 TokenKind :: enum u8 {
     _Unknown,
     _EOF,
+    _Dot,              // `.`
     _Builtin_Library,  // `@`
     _Keyword,          // `@[A-Za-z0-9_]+`
     _Whitespace,

@@ -56,6 +56,10 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             lex_comment_body(lexer, closable = false)
 
             kind = ._Comment_Doc_Prev
+        case char == '.':
+            lexer.pos += 1
+
+            kind = ._Dot
         case char == '@' && is_identifier_char(peek(lexer, 1)):
             lexer.pos += 2
 
