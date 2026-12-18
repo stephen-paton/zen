@@ -56,20 +56,18 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             lex_comment_body(lexer, closable = false)
 
             kind = ._Comment_Doc_Prev
-        case char == '.':
-            lexer.pos += 1
-
-            kind = ._Dot
         case char == '@' && is_identifier_char(peek(lexer, 1)):
             lexer.pos += 2
 
             consume_identifier_chars(lexer)
 
             kind = ._Keyword
-        case char == '@':
-            lexer.pos += 1
+        case char == '_' && is_identifier_char(peek(lexer, 1)):
+            lexer.pos += 2
 
-            kind = ._Builtin_Library
+            consume_identifier_chars(lexer)
+
+            kind = ._Identifier_Variant
         case char >= 'A' && char <= 'Z':
             lexer.pos += 1
 
@@ -82,6 +80,18 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             consume_identifier_chars(lexer)
 
             kind = ._Identifier_Value
+        case char == '.':
+            lexer.pos += 1
+
+            kind = ._Dot
+        case char == '_':
+            lexer.pos += 1
+
+            kind = ._Underscore
+        case char == '@':
+            lexer.pos += 1
+
+            kind = ._Builtin_Library
         case:
             _, size := utf8.decode_rune_in_string(lexer.src[lexer.pos:])
 

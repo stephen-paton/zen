@@ -3,16 +3,18 @@ package zen0__lexer
 TokenKind :: enum u8 {
     _Unknown,
     _EOF,
-    _Dot,              // `.`
-    _Builtin_Library,  // `@`
-    _Keyword,          // `@[A-Za-z0-9_]+`
+    _Dot,                // `.`
+    _Underscore,         // `_`
+    _Builtin_Library,    // `@`
+    _Keyword,            // `@[A-Za-z0-9_]+`
     _Whitespace,
-    _Continuation,     // `|:` a newline followed by this is treated as whitespace
+    _Continuation,       // `|:` a newline followed by this is treated as whitespace
     _Newline,
-    _Identifier_Type,  // `[A-Z][A-Za-z0-9_]*`
-    _Identifier_Value, // `[a-z][A-Za-z0-9_]*`
-    _Comment,          // `|-` to end of line (or optional closer `-|`)
-    _Comment_Doc_File, // `|^` to end of line
-    _Comment_Doc_Next, // `|>` to end of line
-    _Comment_Doc_Prev, // `|<` to end of line
+    _Identifier_Type,    // `[A-Z][A-Za-z0-9_]*`
+    _Identifier_Value,   // `[a-z][A-Za-z0-9_]*`
+    _Identifier_Variant, // `_[A-Za-z0-9_]+`
+    _Comment,            // `|-` to end of line (or optional closer `-|`)
+    _Comment_Doc_File,   // `|^` to end of line
+    _Comment_Doc_Next,   // `|>` to end of line
+    _Comment_Doc_Prev,   // `|<` to end of line
 }
