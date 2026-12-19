@@ -64,7 +64,7 @@ test_punctuation :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    // the milestone form: every token is now lexed
+    // the milestone form (every token is now lexed)
     input = "Name :: @.Enum { _a, _b }"
     expect_tokens(t, input, {
         { kind = ._Identifier_Type, text = "Name" },

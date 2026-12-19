@@ -87,7 +87,7 @@ test_parser_core :: proc(t: ^testing.T) {
         _ = parser.complete(p, outer, ._File)
 
         expect_events(t, p, {
-            parser.EventStart { kind = ._Declaration, forward_parent = 3 },
+            parser.EventStart { kind = ._Declaration, forward_parent_distance = 3 },
             parser.EventToken {},
             parser.EventFinish {},
             parser.EventStart { kind = ._File },
