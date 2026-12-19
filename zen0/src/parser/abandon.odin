@@ -1,0 +1,7 @@
+package zen0__parser
+
+// Discard the node opened at `marker` (its tokens stay in the parent)
+abandon :: proc(parser: ^Parser, marker: Marker) {
+    // remove the node ONLY if it is safe to do so (it is the last item), otherwise leave it as a tombstone
+    if marker.pos == len(parser.events) - 1 { pop(&parser.events) }
+}
