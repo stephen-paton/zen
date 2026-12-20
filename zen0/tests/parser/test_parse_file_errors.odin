@@ -66,6 +66,23 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Error, text = ": y" },
     }, { "expected an expression" })
 
+    // at the top level, recovery only stops at the end of the line, so a stray `}` is wrapped too
+    expect_file(t, "x :: }\ny :: z", {
+        { depth = 0, kind = ._File, text = "x :: }\ny :: z" },
+        { depth = 1, kind = ._Declaration, text = "x :: }" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._Error, text = "}" },
+        { depth = 1, kind = ._Declaration, text = "y :: z" },
+        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 2, kind = ._Name, text = "z" },
+    }, { "expected an expression" })
+
+    // the drop is not allowed at the top level
+    expect_file(t, "_ = a", {
+        { depth = 0, kind = ._File, text = "_ = a" },
+        { depth = 1, kind = ._Error, text = "_ = a" },
+    }, { "expected a declaration" })
+
     // one declaration per line
     expect_file(t, "a :: b c :: d", {
         { depth = 0, kind = ._File, text = "a :: b c :: d" },

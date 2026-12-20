@@ -1,10 +1,24 @@
 package zen0__parser
 
-// Parse a declaration (`name : [Type] : value`, `name : [Type] = value` or `name : Type`)
+import "../lexer"
+
+// Parse a declaration (`[@mut] name : [Type] : value`, `[@mut] name : [Type] = value` or `[@mut] name : Type`)
 //
-// On an error, the rest of the line is wrapped in an `_Error` node inside the declaration
-parse_declaration :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
+// On an error, everything up to the next token in `stop` is wrapped in an `_Error` node inside the declaration
+parse_declaration :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) -> (completed: CompletedMarker) {
     declaration := start(parser)
+
+    if at(parser, ._Keyword_Mut) { bump(parser) }
+
+    if !at(parser, ._Identifier_Type) && !at(parser, ._Identifier_Value) {
+        error(parser, "expected a name")
+        recover(parser, stop)
+
+        completed = complete(parser, declaration, ._Declaration)
+
+        return
+    }
+
     name := start(parser)
 
     bump(parser)
@@ -13,7 +27,7 @@ parse_declaration :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     if !at(parser, ._Colon) {
         error(parser, "expected `:`")
-        recover(parser, { ._Newline })
+        recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)
 
@@ -40,7 +54,7 @@ parse_declaration :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         }
 
         error(parser, "expected a type, `:` or `=`")
-        recover(parser, { ._Newline })
+        recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)
 
@@ -49,7 +63,7 @@ parse_declaration :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     bump(parser)
 
-    if _, ok := parse_expression(parser); !ok { recover(parser, { ._Newline }) }
+    if _, ok := parse_expression(parser); !ok { recover(parser, stop) }
 
     completed = complete(parser, declaration, ._Declaration)
 

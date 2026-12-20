@@ -59,6 +59,37 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "z" },
     })
 
+        expect_file(t, "@mut x : U8 = y", {
+        { depth = 0, kind = ._File, text = "@mut x : U8 = y" },
+        { depth = 1, kind = ._Declaration, text = "@mut x : U8 = y" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._TypeAnnotation, text = "U8" },
+        { depth = 3, kind = ._Name, text = "U8" },
+        { depth = 2, kind = ._Name, text = "y" },
+    })
+
+    // `_` in the type slot (it means infer there, which is decided later)
+    expect_file(t, "x : _ = y", {
+        { depth = 0, kind = ._File, text = "x : _ = y" },
+        { depth = 1, kind = ._Declaration, text = "x : _ = y" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._TypeAnnotation, text = "_" },
+        { depth = 3, kind = ._Name, text = "_" },
+        { depth = 2, kind = ._Name, text = "y" },
+    })
+
+    expect_file(t, "f :: @.Proc @do {\n    a\n}", {
+        { depth = 0, kind = ._File, text = "f :: @.Proc @do {\n    a\n}" },
+        { depth = 1, kind = ._Declaration, text = "f :: @.Proc @do {\n    a\n}" },
+        { depth = 2, kind = ._Name, text = "f" },
+        { depth = 2, kind = ._Construction, text = "@.Proc @do {\n    a\n}" },
+        { depth = 3, kind = ._MemberAccess, text = "@.Proc" },
+        { depth = 4, kind = ._Name, text = "@" },
+        { depth = 4, kind = ._Name, text = "Proc" },
+        { depth = 3, kind = ._Block, text = "@do {\n    a\n}" },
+        { depth = 4, kind = ._Name, text = "a" },
+    })
+
     // `:=` is two tokens, so spacing inside it means nothing
     expect_file(t, "x : = y", {
         { depth = 0, kind = ._File, text = "x : = y" },
