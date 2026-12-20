@@ -18,7 +18,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
             _ = complete(parser, item, ._BraceItem)
         } else {
             error(parser, "expected an item")
-            recover_brace_item(parser)
+            recover(parser, { ._Comma, ._Brace_Close })
         }
 
         skip_newlines(parser)
@@ -27,7 +27,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
         if !at(parser, ._Comma) {
             error(parser, "expected `,` or `}`")
-            recover_brace_item(parser)
+            recover(parser, { ._Comma, ._Brace_Close })
 
             if at(parser, ._Brace_Close) || at(parser, ._EOF) { break }
         }

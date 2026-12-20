@@ -1,0 +1,86 @@
+package zen0__tests__parser
+
+import "core:testing"
+
+@(test)
+test_parse_file_errors :: proc(t: ^testing.T) {
+    // only declarations are allowed at the top level, and the next line still parses
+    expect_file(t, "_a :: b\nc :: d", {
+        { depth = 0, kind = ._File, text = "_a :: b\nc :: d" },
+        { depth = 1, kind = ._Error, text = "_a :: b" },
+        { depth = 1, kind = ._Declaration, text = "c :: d" },
+        { depth = 2, kind = ._Name, text = "c" },
+        { depth = 2, kind = ._Name, text = "d" },
+    }, { "expected a declaration" })
+
+    expect_file(t, "x", {
+        { depth = 0, kind = ._File, text = "x" },
+        { depth = 1, kind = ._Declaration, text = "x" },
+        { depth = 2, kind = ._Name, text = "x" },
+    }, { "expected `:`" })
+
+    expect_file(t, "x = y\nz :: w", {
+        { depth = 0, kind = ._File, text = "x = y\nz :: w" },
+        { depth = 1, kind = ._Declaration, text = "x = y" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._Error, text = "= y" },
+        { depth = 1, kind = ._Declaration, text = "z :: w" },
+        { depth = 2, kind = ._Name, text = "z" },
+        { depth = 2, kind = ._Name, text = "w" },
+    }, { "expected `:`" })
+
+    // a declaration without a value still needs a type
+    expect_file(t, "x :\ny :: z", {
+        { depth = 0, kind = ._File, text = "x :\ny :: z" },
+        { depth = 1, kind = ._Declaration, text = "x :" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 1, kind = ._Declaration, text = "y :: z" },
+        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 2, kind = ._Name, text = "z" },
+    }, { "expected a type, `:` or `=`" })
+
+    // a declaration ends after its type, so anything else on the line is not part of it
+    expect_file(t, "x : U8, y", {
+        { depth = 0, kind = ._File, text = "x : U8, y" },
+        { depth = 1, kind = ._Declaration, text = "x : U8" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._TypeAnnotation, text = "U8" },
+        { depth = 3, kind = ._Name, text = "U8" },
+        { depth = 1, kind = ._Error, text = ", y" },
+    }, { "expected a newline" })
+
+    expect_file(t, "x ::\ny :: z", {
+        { depth = 0, kind = ._File, text = "x ::\ny :: z" },
+        { depth = 1, kind = ._Declaration, text = "x ::" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 1, kind = ._Declaration, text = "y :: z" },
+        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 2, kind = ._Name, text = "z" },
+    }, { "expected an expression" })
+
+    // a bad value reports once, and is wrapped up to the end of the line
+    expect_file(t, "x :: : y", {
+        { depth = 0, kind = ._File, text = "x :: : y" },
+        { depth = 1, kind = ._Declaration, text = "x :: : y" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._Error, text = ": y" },
+    }, { "expected an expression" })
+
+    // one declaration per line
+    expect_file(t, "a :: b c :: d", {
+        { depth = 0, kind = ._File, text = "a :: b c :: d" },
+        { depth = 1, kind = ._Declaration, text = "a :: b" },
+        { depth = 2, kind = ._Name, text = "a" },
+        { depth = 2, kind = ._Name, text = "b" },
+        { depth = 1, kind = ._Error, text = "c :: d" },
+    }, { "expected a newline" })
+
+    // recovery skips nested braces whole, so their newlines do not stop it
+    expect_file(t, "_a :: {\n    b,\n}\nc :: d", {
+        { depth = 0, kind = ._File, text = "_a :: {\n    b,\n}\nc :: d" },
+        { depth = 1, kind = ._Error, text = "_a :: {\n    b,\n}" },
+        { depth = 1, kind = ._Declaration, text = "c :: d" },
+        { depth = 2, kind = ._Name, text = "c" },
+        { depth = 2, kind = ._Name, text = "d" },
+    }, { "expected a declaration" })
+}
