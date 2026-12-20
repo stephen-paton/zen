@@ -39,10 +39,12 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                 }
 
                 #reverse for kind in kinds {
-                    token_start := 0
+                    token_start := i32(0)
 
                     if len(stack) == 0 { assert(len(tree.nodes) == 0, "more than one root node") }
                     else { token_start = parser.significant[significant_pos] }
+
+                    assert(len(tree.nodes) < int(max(i32)), "too many nodes for 32-bit indices")
 
                     append(&tree.nodes, { kind = kind, token_start = token_start })
                     append(&stack, { node_index = len(tree.nodes) - 1, significant_start = significant_pos })
@@ -53,11 +55,11 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                 open := pop(&stack)
                 node := &tree.nodes[open.node_index]
 
-                if len(stack) == 0 { node.token_end = len(parser.token_list) }
+                if len(stack) == 0 { node.token_end = i32(len(parser.token_list)) }
                 else if significant_pos == open.significant_start { node.token_end = node.token_start }
                 else { node.token_end = parser.significant[significant_pos - 1] + 1 }
 
-                node.subtree_end = len(tree.nodes)
+                node.subtree_end = i32(len(tree.nodes))
             case EventToken:
                 significant_pos += 1
             case EventError:

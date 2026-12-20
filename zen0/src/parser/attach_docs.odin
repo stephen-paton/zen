@@ -13,10 +13,10 @@ import "../lexer"
 // Where several items start or end at the same token (which only happens after an error, such as an unclosed brace), the innermost one is documented
 attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
     // the innermost item starting at, and ending just after, each token (or -1)
-    starting := make([]int, len(token_list))
+    starting := make([]i32, len(token_list))
     defer delete(starting)
 
-    ending := make([]int, len(token_list))
+    ending := make([]i32, len(token_list))
     defer delete(ending)
 
     for i in 0..<len(token_list) {
@@ -24,26 +24,27 @@ attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
         ending[i] = -1
     }
 
-    first_item_start := len(token_list)
+    first_item_start := i32(len(token_list))
 
     // in preorder, so an inner item overwrites any outer one at the same token
     for node, i in tree.nodes {
         if !is_item(node.kind) { continue }
 
-        starting[node.token_start] = i
-        ending[node.token_end - 1] = i
+        starting[node.token_start] = i32(i)
+        ending[node.token_end - 1] = i32(i)
 
         first_item_start = min(first_item_start, node.token_start)
     }
 
     for token, i in token_list {
-        node_index := -1
+        token_index := i32(i)
+        node_index := i32(-1)
 
         #partial switch token.kind {
             case ._Comment_Doc_File:
-                if i < first_item_start { node_index = 0 }
+                if token_index < first_item_start { node_index = 0 }
                 else {
-                    append(&tree.diagnostics, { message = "a file doc comment must come before the first item", token_index = i })
+                    append(&tree.diagnostics, { message = "a file doc comment must come before the first item", token_index = token_index })
 
                     continue
                 }
@@ -64,11 +65,11 @@ attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
         }
 
         if node_index == -1 {
-            append(&tree.diagnostics, { message = "doc comment has nothing to document", token_index = i })
+            append(&tree.diagnostics, { message = "doc comment has nothing to document", token_index = token_index })
 
             continue
         }
 
-        append(&tree.docs, { token_index = i, node_index = node_index })
+        append(&tree.docs, { token_index = token_index, node_index = node_index })
     }
 }

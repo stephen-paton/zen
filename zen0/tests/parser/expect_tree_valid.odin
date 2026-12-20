@@ -14,17 +14,17 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []lexer.Token, tree: ^parse
     root := tree.nodes[0]
 
     testing.expect_value(t, root.token_start, 0, loc)
-    testing.expect_value(t, root.token_end, len(token_list), loc)
-    testing.expect_value(t, root.subtree_end, len(tree.nodes), loc)
+    testing.expect_value(t, root.token_end, i32(len(token_list)), loc)
+    testing.expect_value(t, root.subtree_end, i32(len(tree.nodes)), loc)
 
     for node, i in tree.nodes {
         testing.expect(t, node.token_start <= node.token_end, "node range is reversed", loc = loc)
-        testing.expect(t, node.subtree_end > i && node.subtree_end <= len(tree.nodes), "node subtree out of bounds", loc = loc)
+        testing.expect(t, int(node.subtree_end) > i && int(node.subtree_end) <= len(tree.nodes), "node subtree out of bounds", loc = loc)
 
         previous_end := node.token_start
         child := i + 1
 
-        for child < node.subtree_end {
+        for child < int(node.subtree_end) {
             c := tree.nodes[child]
 
             testing.expect(t, c.token_start >= previous_end, "child starts before its previous sibling ends", loc = loc)
@@ -32,7 +32,7 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []lexer.Token, tree: ^parse
             testing.expect(t, c.subtree_end <= node.subtree_end, "child subtree escapes its parent", loc = loc)
 
             previous_end = c.token_end
-            child = c.subtree_end
+            child = int(c.subtree_end)
         }
     }
 }

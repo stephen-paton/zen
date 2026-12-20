@@ -13,9 +13,9 @@ expect_tree :: proc(t: ^testing.T, src: string, token_list: []lexer.Token, tree:
     for node, i in tree.nodes {
         child := i + 1
 
-        for child < node.subtree_end {
+        for child < int(node.subtree_end) {
             depths[child] = depths[i] + 1
-            child = tree.nodes[child].subtree_end
+            child = int(tree.nodes[child].subtree_end)
         }
     }
 

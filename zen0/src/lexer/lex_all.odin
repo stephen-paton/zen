@@ -1,6 +1,11 @@
 package zen0__lexer
 
+// Lex all of `src`, ending with an `_EOF` token
+//
+// Token offsets are 32-bit, so `src` must be shorter than `max(i32)` bytes (the driver rejects larger files before lexing)
 lex_all :: proc(src: string) -> (token_list: [dynamic]Token) {
+    assert(len(src) < int(max(i32)), "source too large for 32-bit token offsets")
+
     lexer := Lexer { src = src }
 
     for {

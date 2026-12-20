@@ -6,7 +6,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
     start := lexer.pos
 
     if lexer.pos >= len(lexer.src) {
-        token = { kind = ._EOF, start = start, length = 0 }
+        token = { kind = ._EOF, start = i32(start), length = 0 }
 
         return
     }
@@ -128,7 +128,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             kind = ._Unknown
     }
 
-    token = { kind = kind, start = start, length = lexer.pos - start }
+    token = { kind = kind, start = i32(start), length = i32(lexer.pos - start) }
 
     return
 }

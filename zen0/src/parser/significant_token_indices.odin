@@ -5,7 +5,7 @@ import "../lexer"
 // Indices into `token_list` of the tokens that the parser sees, in order
 //
 // A run of newlines (with any trivia between them) that ends in `|:` is treated as trivia, along with the `|:`
-significant_token_indices :: proc(token_list: []lexer.Token) -> (indices: [dynamic]int) {
+significant_token_indices :: proc(token_list: []lexer.Token) -> (indices: [dynamic]i32) {
     for i := 0; i < len(token_list); i += 1 {
         kind := token_list[i].kind
 
@@ -23,7 +23,7 @@ significant_token_indices :: proc(token_list: []lexer.Token) -> (indices: [dynam
             }
 
             for j in i..<end {
-                if token_list[j].kind == ._Newline { append(&indices, j) }
+                if token_list[j].kind == ._Newline { append(&indices, i32(j)) }
             }
 
             i = end - 1
@@ -31,7 +31,7 @@ significant_token_indices :: proc(token_list: []lexer.Token) -> (indices: [dynam
             continue
         }
 
-        append(&indices, i)
+        append(&indices, i32(i))
     }
 
     return

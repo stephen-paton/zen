@@ -9,7 +9,7 @@ expect_lossless :: proc(t: ^testing.T, src: string, loc := #caller_location) {
     token_list := lexer.lex_all(src)
     defer delete(token_list)
 
-    pos := 0
+    pos := i32(0)
 
     for token in token_list {
         testing.expect_value(t, token.start, pos, loc)
@@ -19,6 +19,6 @@ expect_lossless :: proc(t: ^testing.T, src: string, loc := #caller_location) {
         pos = token.start + token.length
     }
 
-    testing.expect_value(t, pos, len(src), loc)
+    testing.expect_value(t, pos, i32(len(src)), loc)
     testing.expect_value(t, token_list[len(token_list) - 1].kind, ._EOF, loc)
 }
