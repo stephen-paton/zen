@@ -1,0 +1,6 @@
+package zen0__parser
+
+import "../lexer"
+
+// Where recovery stops in an `@if` branch (its `@do`, so the block still parses, or the end of the line)
+BRANCH_RECOVERY :: bit_set[lexer.TokenKind] { ._Keyword_Do, ._Newline, ._Brace_Close }

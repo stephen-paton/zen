@@ -11,12 +11,12 @@ parse_branch :: proc(parser: ^Parser) {
     bump(parser)
 
     if has_condition {
-        if _, ok := parse_expression(parser, in_condition = true); !ok { recover(parser, { ._Keyword_Do, ._Newline, ._Brace_Close }) }
+        if _, ok := parse_expression(parser, in_condition = true); !ok { recover(parser, BRANCH_RECOVERY) }
     }
 
     if !at(parser, ._Keyword_Do) {
         error(parser, "expected `@do`")
-        recover(parser, { ._Keyword_Do, ._Newline, ._Brace_Close })
+        recover(parser, BRANCH_RECOVERY)
     }
 
     if at(parser, ._Keyword_Do) { parse_block(parser) }

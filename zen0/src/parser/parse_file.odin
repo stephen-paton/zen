@@ -7,15 +7,15 @@ parse_file :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     skip_newlines(parser)
 
     for !at(parser, ._EOF) {
-        if at(parser, ._Keyword_Mut) || at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value) { parse_declaration(parser, { ._Newline }) }
+        if at(parser, ._Keyword_Mut) || at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value) { parse_declaration(parser, FILE_LINE_RECOVERY) }
         else {
             error(parser, "expected a declaration")
-            recover(parser, { ._Newline })
+            recover(parser, FILE_LINE_RECOVERY)
         }
 
         if !at(parser, ._Newline) && !at(parser, ._EOF) {
             error(parser, "expected a newline")
-            recover(parser, { ._Newline })
+            recover(parser, FILE_LINE_RECOVERY)
         }
 
         skip_newlines(parser)

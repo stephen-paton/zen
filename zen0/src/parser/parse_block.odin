@@ -26,7 +26,7 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
         if !at(parser, ._Newline) {
             error(parser, "expected a newline")
-            recover(parser, { ._Newline, ._Brace_Close })
+            recover(parser, BLOCK_LINE_RECOVERY)
         }
 
         skip_newlines(parser)
