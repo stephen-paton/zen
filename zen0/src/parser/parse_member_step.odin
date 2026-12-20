@@ -1,7 +1,5 @@
 package zen0__parser
 
-import "../shared"
-
 // Parse `.name` into the current node, returning the shape of the name (a value, if the name is missing)
 parse_member_step :: proc(parser: ^Parser) -> (shape: ExpressionShape) {
     bump(parser)
@@ -16,7 +14,7 @@ parse_member_step :: proc(parser: ^Parser) -> (shape: ExpressionShape) {
         bump(parser)
 
         _ = complete(parser, name, ._Name_Referenced)
-    } else { error(parser, shared.Problem_Expected { categories = { ._Name } }) }
+    } else { error_expected(parser, categories = { ._Name }) }
 
     return
 }

@@ -4,22 +4,22 @@ import "core:strings"
 
 // The text of `diagnostic`, for display (allocated with `allocator`, and owned by the caller)
 //
-// A `Problem_Expected` lists its categories and then its tokens, each in the order of their enum, and ends with what was found (so "expected a type, `:` or `=`, found `}`")
+// A `Diagnostic_Expected` lists its categories and then its tokens, each in the order of their enum, and ends with what was found (so "expected a type, `:` or `=`, found `}`")
 //
 // What was found is quoted from `src`, except a newline or the end of the file, which are described
 diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []Token, allocator := context.allocator) -> (message: string) {
-    switch problem in diagnostic.problem {
-        case Problem_Expected:
+    switch variant in diagnostic {
+        case Diagnostic_Expected:
             descriptions: [len(ExpectedCategory) + len(TokenKind)]string
             
             count := 0
 
-            for category in problem.categories {
+            for category in variant.categories {
                 descriptions[count] = expected_category_description(category)
                 count += 1
             }
 
-            for kind in problem.tokens {
+            for kind in variant.tokens {
                 descriptions[count] = token_kind_description(kind)
                 count += 1
             }
@@ -39,7 +39,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
 
             strings.write_string(&builder, ", found ")
 
-            found := token_list[diagnostic.token_index]
+            found := token_list[variant.token_index]
 
             if found.kind == ._Newline || found.kind == ._EOF { strings.write_string(&builder, token_kind_description(found.kind)) }
             else {
@@ -49,9 +49,9 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             }
 
             message = strings.to_string(builder)
-        case Problem_DocOrphan:
+        case Diagnostic_DocOrphan:
             message = strings.clone("doc comment has nothing to document", allocator)
-        case Problem_DocFileLate:
+        case Diagnostic_DocFileLate:
             message = strings.clone("a file doc comment must come before the first item", allocator)
     }
 

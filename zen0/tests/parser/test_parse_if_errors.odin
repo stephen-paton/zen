@@ -2,8 +2,6 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/shared"
-
 @(test)
 test_parse_if_errors :: proc(t: ^testing.T) {
     expect_expression(t, "@if a", {
@@ -11,7 +9,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._If, text = "@if a" },
         { depth = 2, kind = ._IfBranch, text = "@if a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-    }, { shared.Problem_Expected { tokens = { ._Keyword_Do } } })
+    }, { { message = "expected `@do`, found the end of the file", at = "" } })
 
     // anything between the condition and `@do` is wrapped, and the block still parses
     expect_expression(t, "@if a b @do { c }", {
@@ -22,7 +20,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = "b" },
         { depth = 3, kind = ._Block, text = "@do { c }" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
-    }, { shared.Problem_Expected { tokens = { ._Keyword_Do } } })
+    }, { { message = "expected `@do`, found `b`", at = "b" } })
 
     // a bad condition reports once
     expect_expression(t, "@if : x @do { a }", {
@@ -32,7 +30,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = ": x" },
         { depth = 3, kind = ._Block, text = "@do { a }" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-    }, { shared.Problem_Expected { categories = { ._Expression } } })
+    }, { { message = "expected an expression, found `:`", at = ":" } })
 
     // there is no `@else @if` (that is `@elif`)
     expect_expression(t, "@if a @do { b } @else @if c @do { d }", {
@@ -46,7 +44,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = "@if c" },
         { depth = 3, kind = ._Block, text = "@do { d }" },
         { depth = 4, kind = ._Name_Referenced, text = "d" },
-    }, { shared.Problem_Expected { tokens = { ._Keyword_Do } } })
+    }, { { message = "expected `@do`, found `@if`", at = "@if" } })
 
     // nothing follows an `@else`
     expect_expression(t, "@do { @if a @do { b } @else @do { c } @else @do { d } }", {
@@ -61,12 +59,12 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Block, text = "@do { c }" },
         { depth = 5, kind = ._Name_Referenced, text = "c" },
         { depth = 2, kind = ._Error, text = "@else @do { d }" },
-    }, { shared.Problem_Expected { tokens = { ._Newline } } })
+    }, { { message = "expected a newline, found `@else`", at = "@else" } })
 
     // an `@elif` cannot begin a line
     expect_expression(t, "@do { @elif a @do { b } }", {
         { depth = 0, kind = ._File, text = "@do { @elif a @do { b } }" },
         { depth = 1, kind = ._Block, text = "@do { @elif a @do { b } }" },
         { depth = 2, kind = ._Error, text = "@elif a @do { b }" },
-    }, { shared.Problem_Expected { categories = { ._Expression } } })
+    }, { { message = "expected an expression, found `@elif`", at = "@elif" } })
 }

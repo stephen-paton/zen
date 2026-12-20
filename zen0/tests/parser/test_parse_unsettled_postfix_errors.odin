@@ -2,8 +2,6 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/shared"
-
 @(test)
 test_parse_unsettled_postfix_errors :: proc(t: ^testing.T) {
     // a missing name in a step reports once
@@ -17,7 +15,7 @@ test_parse_unsettled_postfix_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Unsettled_Parens, text = "(x)" },
         { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-    }, { shared.Problem_Expected { categories = { ._Name } } })
+    }, { { message = "expected a name, found the end of the file", at = "" } })
 
     expect_expression(t, "g(a)(x", {
         { depth = 0, kind = ._File, text = "g(a)(x" },
@@ -29,5 +27,5 @@ test_parse_unsettled_postfix_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Unsettled_Parens, text = "(x" },
         { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-    }, { shared.Problem_Expected { tokens = { ._Paren_Close } } })
+    }, { { message = "expected `)`, found the end of the file", at = "" } })
 }

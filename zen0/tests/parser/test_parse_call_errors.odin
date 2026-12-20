@@ -2,8 +2,6 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/shared"
-
 @(test)
 test_parse_call_errors :: proc(t: ^testing.T) {
     expect_expression(t, "f(x", {
@@ -12,7 +10,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
-    }, { shared.Problem_Expected { tokens = { ._Paren_Close } } })
+    }, { { message = "expected `)`, found the end of the file", at = "" } })
 
     // a missing comma reports once, and the next argument still parses
     expect_expression(t, "f(x y, z)", {
@@ -24,7 +22,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Error, text = "y" },
         { depth = 2, kind = ._Argument, text = "z" },
         { depth = 3, kind = ._Name_Referenced, text = "z" },
-    }, { shared.Problem_Expected { tokens = { ._Comma, ._Paren_Close } } })
+    }, { { message = "expected `,` or `)`, found `y`", at = "y" } })
 
     // a missing comma across a newline is still a missing comma
     expect_expression(t, "f(x\ny)", {
@@ -34,7 +32,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Argument, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
         { depth = 2, kind = ._Error, text = "y" },
-    }, { shared.Problem_Expected { tokens = { ._Comma, ._Paren_Close } } })
+    }, { { message = "expected `,` or `)`, found `y`", at = "y" } })
 
     // an empty argument reports once
     expect_expression(t, "f(, x)", {
@@ -43,7 +41,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
-    }, { shared.Problem_Expected { categories = { ._Expression } } })
+    }, { { message = "expected an expression, found `,`", at = "," } })
 
     expect_expression(t, "f(n = )", {
         { depth = 0, kind = ._File, text = "f(n = )" },
@@ -51,7 +49,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "n =" },
         { depth = 3, kind = ._Name_Referenced, text = "n" },
-    }, { shared.Problem_Expected { categories = { ._Expression } } })
+    }, { { message = "expected an expression, found `)`", at = ")" } })
 
     // recovery stops at the enclosing `}` when the `)` is missing, so the block still closes
     expect_expression(t, "@do {\n    g(a b\n    c\n}", {
@@ -62,7 +60,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Argument, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Error, text = "b\n    c\n" },
-    }, { shared.Problem_Expected { tokens = { ._Comma, ._Paren_Close } }, shared.Problem_Expected { tokens = { ._Paren_Close } } })
+    }, { { message = "expected `,` or `)`, found `b`", at = "b" }, { message = "expected `)`, found `}`", at = "}" } })
 
     // recovery skips nested parentheses whole, so their newlines do not stop it
     expect_file(t, "_a :: f(\n    b,\n)\nc :: d", {
@@ -71,5 +69,5 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "c :: d" },
         { depth = 2, kind = ._Name_Declared, text = "c" },
         { depth = 2, kind = ._Name_Referenced, text = "d" },
-    }, { shared.Problem_Expected { categories = { ._Declaration } } })
+    }, { { message = "expected a declaration, found `_a`", at = "_a" } })
 }

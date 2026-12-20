@@ -2,20 +2,18 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/shared"
-
 @(test)
 test_parse_block_errors :: proc(t: ^testing.T) {
     expect_expression(t, "@do", {
         { depth = 0, kind = ._File, text = "@do" },
         { depth = 1, kind = ._Block, text = "@do" },
-    }, { shared.Problem_Expected { tokens = { ._Brace_Open } } })
+    }, { { message = "expected `{`, found the end of the file", at = "" } })
 
     expect_expression(t, "@do { a", {
         { depth = 0, kind = ._File, text = "@do { a" },
         { depth = 1, kind = ._Block, text = "@do { a" },
         { depth = 2, kind = ._Name_Referenced, text = "a" },
-    }, { shared.Problem_Expected { tokens = { ._Brace_Close } } })
+    }, { { message = "expected `}`, found the end of the file", at = "" } })
 
     // one line per line, and the next line still parses
     expect_expression(t, "@do {\n    a b\n    c\n}", {
@@ -24,7 +22,7 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Error, text = "b" },
         { depth = 2, kind = ._Name_Referenced, text = "c" },
-    }, { shared.Problem_Expected { tokens = { ._Newline } } })
+    }, { { message = "expected a newline, found `b`", at = "b" } })
 
     // recovery stops at the block's `}`
     expect_expression(t, "@do { a b }", {
@@ -32,14 +30,14 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do { a b }" },
         { depth = 2, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Error, text = "b" },
-    }, { shared.Problem_Expected { tokens = { ._Newline } } })
+    }, { { message = "expected a newline, found `b`", at = "b" } })
 
     expect_expression(t, "@do { : a\n    b }", {
         { depth = 0, kind = ._File, text = "@do { : a\n    b }" },
         { depth = 1, kind = ._Block, text = "@do { : a\n    b }" },
         { depth = 2, kind = ._Error, text = ": a" },
         { depth = 2, kind = ._Name_Referenced, text = "b" },
-    }, { shared.Problem_Expected { categories = { ._Expression } } })
+    }, { { message = "expected an expression, found `:`", at = ":" } })
 
     // a declaration's recovery also stops at the block's `}`
     expect_expression(t, "@do { x : }", {
@@ -47,14 +45,14 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do { x : }" },
         { depth = 2, kind = ._Declaration, text = "x :" },
         { depth = 3, kind = ._Name_Declared, text = "x" },
-    }, { shared.Problem_Expected { tokens = { ._Colon, ._Equals }, categories = { ._Type } } })
+    }, { { message = "expected a type, `:` or `=`, found `}`", at = "}" } })
 
     expect_expression(t, "@do { a = }", {
         { depth = 0, kind = ._File, text = "@do { a = }" },
         { depth = 1, kind = ._Block, text = "@do { a = }" },
         { depth = 2, kind = ._Assignment, text = "a =" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-    }, { shared.Problem_Expected { categories = { ._Expression } } })
+    }, { { message = "expected an expression, found `}`", at = "}" } })
 
     // assignment is a whole line, so it does not chain
     expect_expression(t, "@do { a = b = c }", {
@@ -64,12 +62,12 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "b" },
         { depth = 2, kind = ._Error, text = "= c" },
-    }, { shared.Problem_Expected { tokens = { ._Newline } } })
+    }, { { message = "expected a newline, found `=`", at = "=" } })
 
     expect_expression(t, "@do { @mut : a }", {
         { depth = 0, kind = ._File, text = "@do { @mut : a }" },
         { depth = 1, kind = ._Block, text = "@do { @mut : a }" },
         { depth = 2, kind = ._Declaration, text = "@mut : a" },
         { depth = 3, kind = ._Error, text = ": a" },
-    }, { shared.Problem_Expected { categories = { ._Name } } })
+    }, { { message = "expected a name, found `:`", at = ":" } })
 }

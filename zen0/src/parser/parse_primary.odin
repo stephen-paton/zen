@@ -40,7 +40,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
     }
 
     if !is_expression_start(current(parser)) {
-        error(parser, shared.Problem_Expected { categories = { ._Expression } })
+        error_expected(parser, categories = { ._Expression })
 
         return
     }

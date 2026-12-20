@@ -6,7 +6,7 @@ import "../../src/parser"
 import "../../src/shared"
 
 // Expect `src`, parsed as a whole file, to attach exactly the `expected` doc comments, with exactly the `expected_diagnostics`
-expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expected_diagnostics: []shared.Problem = {}, loc := #caller_location) {
+expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expected_diagnostics: []ExpectedDiagnostic = {}, loc := #caller_location) {
     fixture := make_fixture(src)
     defer delete_fixture(&fixture)
 
@@ -30,5 +30,5 @@ expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expecte
         testing.expect_value(t, node_text(src, fixture.token_list[:], node), expected[i].text, loc)
     }
 
-    expect_diagnostics(t, &tree, expected_diagnostics, loc)
+    expect_diagnostics(t, src, fixture.token_list[:], &tree, expected_diagnostics, loc)
 }

@@ -4,5 +4,5 @@ import "../shared"
 
 // Record a diagnostic
 Event_Error :: struct {
-    problem: shared.Problem,
+    diagnostic: shared.Diagnostic,
 }

@@ -36,7 +36,7 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
 
             _ = complete(parser, item, kind)
         } else {
-            error(parser, shared.Problem_Expected { categories = { ._Expression } })
+            error_expected(parser, categories = { ._Expression })
             recover(parser, PAREN_ITEM_RECOVERY)
         }
 
@@ -45,7 +45,7 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
         if current(parser) in end || at(parser, ._EOF) { break }
 
         if !at(parser, ._Comma) {
-            error(parser, shared.Problem_Expected { tokens = { ._Comma, ._Paren_Close } })
+            error_expected(parser, tokens = { ._Comma, ._Paren_Close })
             recover(parser, PAREN_ITEM_RECOVERY)
 
             if !at(parser, ._Comma) { break }
@@ -56,5 +56,5 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
     }
 
     if at(parser, ._Paren_Close) { bump(parser) }
-    else { error(parser, shared.Problem_Expected { tokens = { ._Paren_Close } }) }
+    else { error_expected(parser, tokens = { ._Paren_Close }) }
 }

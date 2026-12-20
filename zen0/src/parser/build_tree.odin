@@ -65,7 +65,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
             case Event_Token:
                 significant_pos += 1
             case Event_Error:
-                append(&tree.diagnostics, { problem = event.problem, token_index = parser.significant_indices[significant_pos] })
+                append(&tree.diagnostics, event.diagnostic)
         }
     }
 

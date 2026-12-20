@@ -102,9 +102,9 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        parser.error(p, shared.Problem_Expected { tokens = { ._Colon } })
+        parser.error_expected(p, tokens = { ._Colon })
 
         testing.expect(t, parser.at(p, ._Identifier_Value))
-        expect_events(t, p, { parser.Event_Error { problem = shared.Problem_Expected { tokens = { ._Colon } } } })
+        expect_events(t, p, { parser.Event_Error { diagnostic = shared.Diagnostic_Expected { tokens = { ._Colon }, token_index = 0 } } })
     }
 }

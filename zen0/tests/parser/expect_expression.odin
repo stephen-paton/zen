@@ -6,7 +6,7 @@ import "../../src/parser"
 import "../../src/shared"
 
 // Expect `src`, parsed as one expression inside a file, to produce exactly the `expected` tree and diagnostics
-expect_expression :: proc(t: ^testing.T, src: string, expected: []ExpectedNode, expected_diagnostics: []shared.Problem = {}, loc := #caller_location) {
+expect_expression :: proc(t: ^testing.T, src: string, expected: []ExpectedNode, expected_diagnostics: []ExpectedDiagnostic = {}, loc := #caller_location) {
     fixture := make_fixture(src)
     defer delete_fixture(&fixture)
 
@@ -23,5 +23,5 @@ expect_expression :: proc(t: ^testing.T, src: string, expected: []ExpectedNode, 
 
     expect_tree_valid(t, fixture.token_list[:], &tree, loc)
     expect_tree(t, src, fixture.token_list[:], &tree, expected, loc)
-    expect_diagnostics(t, &tree, expected_diagnostics, loc)
+    expect_diagnostics(t, src, fixture.token_list[:], &tree, expected_diagnostics, loc)
 }

@@ -4,9 +4,17 @@ import "core:testing"
 
 import "../../src/shared"
 
-// Expect the problems of the tree's diagnostics to be exactly `expected`, in order
-expect_diagnostics :: proc(t: ^testing.T, tree: ^shared.Tree, expected: []shared.Problem, loc := #caller_location) {
+// Expect the tree's diagnostics to be exactly `expected`, in order (each matched by its message and the text of the token it points at)
+expect_diagnostics :: proc(t: ^testing.T, src: string, token_list: []shared.Token, tree: ^shared.Tree, expected: []ExpectedDiagnostic, loc := #caller_location) {
     testing.expect_value(t, len(tree.diagnostics), len(expected), loc)
 
-    for i in 0..<min(len(tree.diagnostics), len(expected)) { testing.expect_value(t, tree.diagnostics[i].problem, expected[i], loc) }
+    for i in 0..<min(len(tree.diagnostics), len(expected)) {
+        diagnostic := tree.diagnostics[i]
+
+        message := shared.diagnostic_message(diagnostic, src, token_list)
+        defer delete(message)
+
+        testing.expect_value(t, message, expected[i].message, loc)
+        testing.expect_value(t, shared.token_text(src, token_list[diagnostic_token_index(diagnostic)]), expected[i].at, loc)
+    }
 }

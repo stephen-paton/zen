@@ -1,7 +1,5 @@
 package zen0__parser
 
-import "../shared"
-
 // Parse a group (`(expression)`), which takes the shape of the expression inside it
 //
 // The condition rule does not reach inside, and newlines around the expression mean nothing
@@ -21,12 +19,12 @@ parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
     skip_newlines(parser)
 
     if !at(parser, ._Paren_Close) && !at(parser, ._EOF) {
-        error(parser, shared.Problem_Expected { tokens = { ._Paren_Close } })
+        error_expected(parser, tokens = { ._Paren_Close })
         recover(parser, GROUP_RECOVERY)
     }
 
     if at(parser, ._Paren_Close) { bump(parser) }
-    else { error(parser, shared.Problem_Expected { tokens = { ._Paren_Close } }) }
+    else { error_expected(parser, tokens = { ._Paren_Close }) }
 
     completed = complete(parser, group, ._Group)
 

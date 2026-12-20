@@ -1,6 +1,8 @@
 package zen0__shared
 
-Diagnostic :: struct {
-    problem: Problem,
-    token_index: i32, // The token the diagnostic is about (for the parser, the significant token it was at when it reported)
+// Something reported about the source (each variant holds where it points)
+Diagnostic :: union #no_nil {
+    Diagnostic_Expected,
+    Diagnostic_DocOrphan,
+    Diagnostic_DocFileLate,
 }
