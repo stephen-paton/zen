@@ -4,12 +4,14 @@ package zen0__parser
 //
 // Items are separated by commas (with an optional trailing comma), and newlines between items and around commas mean nothing
 parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
+    // the closers that end the literal (its own `}`, or an enclosing `)` or `]` when the `}` is missing)
+    end := BRACE_ITEM_RECOVERY - { ._Comma }
     literal := start(parser)
 
     bump(parser)
     skip_newlines(parser)
 
-    for !at(parser, ._Brace_Close) && !at(parser, ._EOF) {
+    for (current(parser) not_in end) && !at(parser, ._EOF) {
         if is_expression_start(current(parser)) {
             item := start(parser)
 
@@ -23,13 +25,13 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
         skip_newlines(parser)
 
-        if at(parser, ._Brace_Close) || at(parser, ._EOF) { break }
+        if current(parser) in end || at(parser, ._EOF) { break }
 
         if !at(parser, ._Comma) {
             error(parser, Problem_Expected { tokens = { ._Comma, ._Brace_Close } })
             recover(parser, BRACE_ITEM_RECOVERY)
 
-            if at(parser, ._Brace_Close) || at(parser, ._EOF) { break }
+            if !at(parser, ._Comma) { break }
         }
 
         bump(parser)

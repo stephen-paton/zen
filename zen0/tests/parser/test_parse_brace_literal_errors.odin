@@ -74,4 +74,31 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Unsettled_BraceItem, text = "_b" },
         { depth = 3, kind = ._Name_Referenced, text = "_b" },
     }, { parser.Problem_Expected { tokens = { ._Comma, ._Brace_Close } } })
+
+    // recovery stops at an enclosing `)` when the `}` is missing, so the call and the next line still parse
+    expect_file(t, "f :: g({ _a _b )\nh :: d", {
+        { depth = 0, kind = ._File, text = "f :: g({ _a _b )\nh :: d" },
+        { depth = 1, kind = ._Declaration, text = "f :: g({ _a _b )" },
+        { depth = 2, kind = ._Name_Declared, text = "f" },
+        { depth = 2, kind = ._Call, text = "g({ _a _b )" },
+        { depth = 3, kind = ._Name_Referenced, text = "g" },
+        { depth = 3, kind = ._Argument, text = "{ _a _b" },
+        { depth = 4, kind = ._BraceLiteral, text = "{ _a _b" },
+        { depth = 5, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 6, kind = ._Name_Referenced, text = "_a" },
+        { depth = 5, kind = ._Error, text = "_b" },
+        { depth = 1, kind = ._Declaration, text = "h :: d" },
+        { depth = 2, kind = ._Name_Declared, text = "h" },
+        { depth = 2, kind = ._Name_Referenced, text = "d" },
+    }, { parser.Problem_Expected { tokens = { ._Comma, ._Brace_Close } }, parser.Problem_Expected { tokens = { ._Brace_Close } } })
+
+    expect_expression(t, "g({ _a, )", {
+        { depth = 0, kind = ._File, text = "g({ _a, )" },
+        { depth = 1, kind = ._Call, text = "g({ _a, )" },
+        { depth = 2, kind = ._Name_Referenced, text = "g" },
+        { depth = 2, kind = ._Argument, text = "{ _a," },
+        { depth = 3, kind = ._BraceLiteral, text = "{ _a," },
+        { depth = 4, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 5, kind = ._Name_Referenced, text = "_a" },
+    }, { parser.Problem_Expected { tokens = { ._Brace_Close } } })
 }
