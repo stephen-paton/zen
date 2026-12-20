@@ -4,7 +4,11 @@ NodeKind :: enum u8 {
     _Error,          // Anything malformed
     _File,           // The whole file
     _Declaration,    // `[@mut] name : [Type] : value` or `[@mut] name : [Type] = value`
-    _Name,           // A single identifier, `@` or `_`
+    _Name,           // The name a declaration declares
+    _NameRef,        // A use of a name (an identifier or `@`, including the name after a `.`)
+    _Blank,          // A bare `_` that is neither a whole assignment target nor a whole type
+    _Discard,        // A bare `_` as the whole target of an assignment (`_ = value`)
+    _Infer,          // A bare `_` as the whole type of a declaration (`name : _ = value`)
     _MemberAccess,   // `a.b`
     _Construction,   // `T val`
     _BraceLiteral,   // `{ item, item, }`

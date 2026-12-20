@@ -10,7 +10,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@if a" },
         { depth = 1, kind = ._If, text = "@if a" },
         { depth = 2, kind = ._Branch, text = "@if a" },
-        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._NameRef, text = "a" },
     }, { parser.Problem_Expected { tokens = { ._Keyword_Do } } })
 
     // anything between the condition and `@do` is wrapped, and the block still parses
@@ -18,10 +18,10 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@if a b @do { c }" },
         { depth = 1, kind = ._If, text = "@if a b @do { c }" },
         { depth = 2, kind = ._Branch, text = "@if a b @do { c }" },
-        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._NameRef, text = "a" },
         { depth = 3, kind = ._Error, text = "b" },
         { depth = 3, kind = ._Block, text = "@do { c }" },
-        { depth = 4, kind = ._Name, text = "c" },
+        { depth = 4, kind = ._NameRef, text = "c" },
     }, { parser.Problem_Expected { tokens = { ._Keyword_Do } } })
 
     // a bad condition reports once
@@ -31,7 +31,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Branch, text = "@if : x @do { a }" },
         { depth = 3, kind = ._Error, text = ": x" },
         { depth = 3, kind = ._Block, text = "@do { a }" },
-        { depth = 4, kind = ._Name, text = "a" },
+        { depth = 4, kind = ._NameRef, text = "a" },
     }, { parser.Problem_Expected { categories = { ._Expression } } })
 
     // there is no `@else @if` (that is `@elif`)
@@ -39,13 +39,13 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@if a @do { b } @else @if c @do { d }" },
         { depth = 1, kind = ._If, text = "@if a @do { b } @else @if c @do { d }" },
         { depth = 2, kind = ._Branch, text = "@if a @do { b }" },
-        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._NameRef, text = "a" },
         { depth = 3, kind = ._Block, text = "@do { b }" },
-        { depth = 4, kind = ._Name, text = "b" },
+        { depth = 4, kind = ._NameRef, text = "b" },
         { depth = 2, kind = ._Branch, text = "@else @if c @do { d }" },
         { depth = 3, kind = ._Error, text = "@if c" },
         { depth = 3, kind = ._Block, text = "@do { d }" },
-        { depth = 4, kind = ._Name, text = "d" },
+        { depth = 4, kind = ._NameRef, text = "d" },
     }, { parser.Problem_Expected { tokens = { ._Keyword_Do } } })
 
     // nothing follows an `@else`
@@ -54,12 +54,12 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do { @if a @do { b } @else @do { c } @else @do { d } }" },
         { depth = 2, kind = ._If, text = "@if a @do { b } @else @do { c }" },
         { depth = 3, kind = ._Branch, text = "@if a @do { b }" },
-        { depth = 4, kind = ._Name, text = "a" },
+        { depth = 4, kind = ._NameRef, text = "a" },
         { depth = 4, kind = ._Block, text = "@do { b }" },
-        { depth = 5, kind = ._Name, text = "b" },
+        { depth = 5, kind = ._NameRef, text = "b" },
         { depth = 3, kind = ._Branch, text = "@else @do { c }" },
         { depth = 4, kind = ._Block, text = "@do { c }" },
-        { depth = 5, kind = ._Name, text = "c" },
+        { depth = 5, kind = ._NameRef, text = "c" },
         { depth = 2, kind = ._Error, text = "@else @do { d }" },
     }, { parser.Problem_Expected { tokens = { ._Newline } } })
 

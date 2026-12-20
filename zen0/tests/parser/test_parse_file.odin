@@ -19,13 +19,13 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "Color" },
         { depth = 2, kind = ._Construction, text = "@.Enum { _red, _green }" },
         { depth = 3, kind = ._MemberAccess, text = "@.Enum" },
-        { depth = 4, kind = ._Name, text = "@" },
-        { depth = 4, kind = ._Name, text = "Enum" },
+        { depth = 4, kind = ._NameRef, text = "@" },
+        { depth = 4, kind = ._NameRef, text = "Enum" },
         { depth = 3, kind = ._BraceLiteral, text = "{ _red, _green }" },
         { depth = 4, kind = ._BraceItem, text = "_red" },
-        { depth = 5, kind = ._Name, text = "_red" },
+        { depth = 5, kind = ._NameRef, text = "_red" },
         { depth = 4, kind = ._BraceItem, text = "_green" },
-        { depth = 5, kind = ._Name, text = "_green" },
+        { depth = 5, kind = ._NameRef, text = "_green" },
     })
 
     // a type, and the runtime form
@@ -34,8 +34,8 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "x : U8 = y" },
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._TypeAnnotation, text = "U8" },
-        { depth = 3, kind = ._Name, text = "U8" },
-        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 3, kind = ._NameRef, text = "U8" },
+        { depth = 2, kind = ._NameRef, text = "y" },
     })
 
     expect_file(t, "x : U8 : y", {
@@ -43,8 +43,8 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "x : U8 : y" },
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._TypeAnnotation, text = "U8" },
-        { depth = 3, kind = ._Name, text = "U8" },
-        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 3, kind = ._NameRef, text = "U8" },
+        { depth = 2, kind = ._NameRef, text = "y" },
     })
 
     // a declaration without a value (whether that is allowed where it appears is decided after parsing)
@@ -53,29 +53,29 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "x : U8" },
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._TypeAnnotation, text = "U8" },
-        { depth = 3, kind = ._Name, text = "U8" },
+        { depth = 3, kind = ._NameRef, text = "U8" },
         { depth = 1, kind = ._Declaration, text = "y :: z" },
         { depth = 2, kind = ._Name, text = "y" },
-        { depth = 2, kind = ._Name, text = "z" },
+        { depth = 2, kind = ._NameRef, text = "z" },
     })
 
-        expect_file(t, "@mut x : U8 = y", {
+    expect_file(t, "@mut x : U8 = y", {
         { depth = 0, kind = ._File, text = "@mut x : U8 = y" },
         { depth = 1, kind = ._Declaration, text = "@mut x : U8 = y" },
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._TypeAnnotation, text = "U8" },
-        { depth = 3, kind = ._Name, text = "U8" },
-        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 3, kind = ._NameRef, text = "U8" },
+        { depth = 2, kind = ._NameRef, text = "y" },
     })
 
-    // `_` in the type slot (it means infer there, which is decided later)
+    // `_` as the whole type slot means infer
     expect_file(t, "x : _ = y", {
         { depth = 0, kind = ._File, text = "x : _ = y" },
         { depth = 1, kind = ._Declaration, text = "x : _ = y" },
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._TypeAnnotation, text = "_" },
-        { depth = 3, kind = ._Name, text = "_" },
-        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 3, kind = ._Infer, text = "_" },
+        { depth = 2, kind = ._NameRef, text = "y" },
     })
 
     expect_file(t, "f :: @.Proc @do {\n    a\n}", {
@@ -84,10 +84,10 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "f" },
         { depth = 2, kind = ._Construction, text = "@.Proc @do {\n    a\n}" },
         { depth = 3, kind = ._MemberAccess, text = "@.Proc" },
-        { depth = 4, kind = ._Name, text = "@" },
-        { depth = 4, kind = ._Name, text = "Proc" },
+        { depth = 4, kind = ._NameRef, text = "@" },
+        { depth = 4, kind = ._NameRef, text = "Proc" },
         { depth = 3, kind = ._Block, text = "@do {\n    a\n}" },
-        { depth = 4, kind = ._Name, text = "a" },
+        { depth = 4, kind = ._NameRef, text = "a" },
     })
 
     // `:=` is two tokens, so spacing inside it means nothing
@@ -95,7 +95,7 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "x : = y" },
         { depth = 1, kind = ._Declaration, text = "x : = y" },
         { depth = 2, kind = ._Name, text = "x" },
-        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 2, kind = ._NameRef, text = "y" },
     })
 
     // a construction in the type slot stops at the second `:`
@@ -105,9 +105,9 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._TypeAnnotation, text = "A b" },
         { depth = 3, kind = ._Construction, text = "A b" },
-        { depth = 4, kind = ._Name, text = "A" },
-        { depth = 4, kind = ._Name, text = "b" },
-        { depth = 2, kind = ._Name, text = "c" },
+        { depth = 4, kind = ._NameRef, text = "A" },
+        { depth = 4, kind = ._NameRef, text = "b" },
+        { depth = 2, kind = ._NameRef, text = "c" },
     })
 
     // newlines separate declarations, and blank lines around them mean nothing
@@ -115,10 +115,10 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "\na :: b\n\n\nc :: d\n" },
         { depth = 1, kind = ._Declaration, text = "a :: b" },
         { depth = 2, kind = ._Name, text = "a" },
-        { depth = 2, kind = ._Name, text = "b" },
+        { depth = 2, kind = ._NameRef, text = "b" },
         { depth = 1, kind = ._Declaration, text = "c :: d" },
         { depth = 2, kind = ._Name, text = "c" },
-        { depth = 2, kind = ._Name, text = "d" },
+        { depth = 2, kind = ._NameRef, text = "d" },
     })
 
     // newlines inside a brace literal do not end the declaration
@@ -128,14 +128,14 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "Color" },
         { depth = 2, kind = ._Construction, text = "@.Enum {\n    _red,\n}" },
         { depth = 3, kind = ._MemberAccess, text = "@.Enum" },
-        { depth = 4, kind = ._Name, text = "@" },
-        { depth = 4, kind = ._Name, text = "Enum" },
+        { depth = 4, kind = ._NameRef, text = "@" },
+        { depth = 4, kind = ._NameRef, text = "Enum" },
         { depth = 3, kind = ._BraceLiteral, text = "{\n    _red,\n}" },
         { depth = 4, kind = ._BraceItem, text = "_red" },
-        { depth = 5, kind = ._Name, text = "_red" },
+        { depth = 5, kind = ._NameRef, text = "_red" },
         { depth = 1, kind = ._Declaration, text = "x :: y" },
         { depth = 2, kind = ._Name, text = "x" },
-        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 2, kind = ._NameRef, text = "y" },
     })
 
     // `|:` continues a declaration onto the next line
@@ -144,7 +144,7 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "x :: A\n|: b" },
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._Construction, text = "A\n|: b" },
-        { depth = 3, kind = ._Name, text = "A" },
-        { depth = 3, kind = ._Name, text = "b" },
+        { depth = 3, kind = ._NameRef, text = "A" },
+        { depth = 3, kind = ._NameRef, text = "b" },
     })
 }

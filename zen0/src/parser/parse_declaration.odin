@@ -41,7 +41,7 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) -> (c
     if has_type {
         type := start(parser)
 
-        parse_expression(parser)
+        if type_value, ok := parse_expression(parser); ok { retag_blank(parser, type_value, ._Infer) }
 
         _ = complete(parser, type, ._TypeAnnotation)
     }

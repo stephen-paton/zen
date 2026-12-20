@@ -12,7 +12,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Error, text = "_a :: b" },
         { depth = 1, kind = ._Declaration, text = "c :: d" },
         { depth = 2, kind = ._Name, text = "c" },
-        { depth = 2, kind = ._Name, text = "d" },
+        { depth = 2, kind = ._NameRef, text = "d" },
     }, { parser.Problem_Expected { categories = { ._Declaration } } })
 
     expect_file(t, "x", {
@@ -28,7 +28,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Error, text = "= y" },
         { depth = 1, kind = ._Declaration, text = "z :: w" },
         { depth = 2, kind = ._Name, text = "z" },
-        { depth = 2, kind = ._Name, text = "w" },
+        { depth = 2, kind = ._NameRef, text = "w" },
     }, { parser.Problem_Expected { tokens = { ._Colon } } })
 
     // a declaration without a value still needs a type
@@ -38,7 +38,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 1, kind = ._Declaration, text = "y :: z" },
         { depth = 2, kind = ._Name, text = "y" },
-        { depth = 2, kind = ._Name, text = "z" },
+        { depth = 2, kind = ._NameRef, text = "z" },
     }, { parser.Problem_Expected { tokens = { ._Colon, ._Equals }, categories = { ._Type } } })
 
     // a declaration ends after its type, so anything else on the line is not part of it
@@ -47,7 +47,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "x : U8" },
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 2, kind = ._TypeAnnotation, text = "U8" },
-        { depth = 3, kind = ._Name, text = "U8" },
+        { depth = 3, kind = ._NameRef, text = "U8" },
         { depth = 1, kind = ._Error, text = ", y" },
     }, { parser.Problem_Expected { tokens = { ._Newline } } })
 
@@ -57,7 +57,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "x" },
         { depth = 1, kind = ._Declaration, text = "y :: z" },
         { depth = 2, kind = ._Name, text = "y" },
-        { depth = 2, kind = ._Name, text = "z" },
+        { depth = 2, kind = ._NameRef, text = "z" },
     }, { parser.Problem_Expected { categories = { ._Expression } } })
 
     // a bad value reports once, and is wrapped up to the end of the line
@@ -76,7 +76,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Error, text = "}" },
         { depth = 1, kind = ._Declaration, text = "y :: z" },
         { depth = 2, kind = ._Name, text = "y" },
-        { depth = 2, kind = ._Name, text = "z" },
+        { depth = 2, kind = ._NameRef, text = "z" },
     }, { parser.Problem_Expected { categories = { ._Expression } } })
 
     // the drop is not allowed at the top level
@@ -90,7 +90,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "a :: b c :: d" },
         { depth = 1, kind = ._Declaration, text = "a :: b" },
         { depth = 2, kind = ._Name, text = "a" },
-        { depth = 2, kind = ._Name, text = "b" },
+        { depth = 2, kind = ._NameRef, text = "b" },
         { depth = 1, kind = ._Error, text = "c :: d" },
     }, { parser.Problem_Expected { tokens = { ._Newline } } })
 
@@ -100,6 +100,6 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Error, text = "_a :: {\n    b,\n}" },
         { depth = 1, kind = ._Declaration, text = "c :: d" },
         { depth = 2, kind = ._Name, text = "c" },
-        { depth = 2, kind = ._Name, text = "d" },
+        { depth = 2, kind = ._NameRef, text = "d" },
     }, { parser.Problem_Expected { categories = { ._Declaration } } })
 }

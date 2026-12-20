@@ -22,6 +22,8 @@ parse_line :: proc(parser: ^Parser) {
 
     if !at(parser, ._Equals) { return }
 
+    retag_blank(parser, target, ._Discard)
+
     assignment := precede(parser, target)
 
     bump(parser)

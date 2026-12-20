@@ -12,15 +12,15 @@ test_parse_block :: proc(t: ^testing.T) {
     expect_expression(t, "@do { a }", {
         { depth = 0, kind = ._File, text = "@do { a }" },
         { depth = 1, kind = ._Block, text = "@do { a }" },
-        { depth = 2, kind = ._Name, text = "a" },
+        { depth = 2, kind = ._NameRef, text = "a" },
     })
 
     // lines are separated by newlines, and blank lines mean nothing
     expect_expression(t, "@do {\n\n    a\n\n    b\n\n}", {
         { depth = 0, kind = ._File, text = "@do {\n\n    a\n\n    b\n\n}" },
         { depth = 1, kind = ._Block, text = "@do {\n\n    a\n\n    b\n\n}" },
-        { depth = 2, kind = ._Name, text = "a" },
-        { depth = 2, kind = ._Name, text = "b" },
+        { depth = 2, kind = ._NameRef, text = "a" },
+        { depth = 2, kind = ._NameRef, text = "b" },
     })
 
     // every kind of line
@@ -29,19 +29,19 @@ test_parse_block :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do {\n    x :: a\n    @mut y : U8 = b\n    y = c\n    _ = d\n    y\n}" },
         { depth = 2, kind = ._Declaration, text = "x :: a" },
         { depth = 3, kind = ._Name, text = "x" },
-        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._NameRef, text = "a" },
         { depth = 2, kind = ._Declaration, text = "@mut y : U8 = b" },
         { depth = 3, kind = ._Name, text = "y" },
         { depth = 3, kind = ._TypeAnnotation, text = "U8" },
-        { depth = 4, kind = ._Name, text = "U8" },
-        { depth = 3, kind = ._Name, text = "b" },
+        { depth = 4, kind = ._NameRef, text = "U8" },
+        { depth = 3, kind = ._NameRef, text = "b" },
         { depth = 2, kind = ._Assignment, text = "y = c" },
-        { depth = 3, kind = ._Name, text = "y" },
-        { depth = 3, kind = ._Name, text = "c" },
+        { depth = 3, kind = ._NameRef, text = "y" },
+        { depth = 3, kind = ._NameRef, text = "c" },
         { depth = 2, kind = ._Assignment, text = "_ = d" },
-        { depth = 3, kind = ._Name, text = "_" },
-        { depth = 3, kind = ._Name, text = "d" },
-        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 3, kind = ._Discard, text = "_" },
+        { depth = 3, kind = ._NameRef, text = "d" },
+        { depth = 2, kind = ._NameRef, text = "y" },
     })
 
     // an assignment's target is any expression (whether it can be assigned to is decided later)
@@ -50,9 +50,9 @@ test_parse_block :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do { a.b = c }" },
         { depth = 2, kind = ._Assignment, text = "a.b = c" },
         { depth = 3, kind = ._MemberAccess, text = "a.b" },
-        { depth = 4, kind = ._Name, text = "a" },
-        { depth = 4, kind = ._Name, text = "b" },
-        { depth = 3, kind = ._Name, text = "c" },
+        { depth = 4, kind = ._NameRef, text = "a" },
+        { depth = 4, kind = ._NameRef, text = "b" },
+        { depth = 3, kind = ._NameRef, text = "c" },
     })
 
     // a block is a value, so blocks nest
@@ -60,7 +60,7 @@ test_parse_block :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@do { @do { a } }" },
         { depth = 1, kind = ._Block, text = "@do { @do { a } }" },
         { depth = 2, kind = ._Block, text = "@do { a }" },
-        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._NameRef, text = "a" },
     })
 
     // a block after a type is a construction (the procedure form)
@@ -68,10 +68,10 @@ test_parse_block :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@.Proc @do {\n    a\n}" },
         { depth = 1, kind = ._Construction, text = "@.Proc @do {\n    a\n}" },
         { depth = 2, kind = ._MemberAccess, text = "@.Proc" },
-        { depth = 3, kind = ._Name, text = "@" },
-        { depth = 3, kind = ._Name, text = "Proc" },
+        { depth = 3, kind = ._NameRef, text = "@" },
+        { depth = 3, kind = ._NameRef, text = "Proc" },
         { depth = 2, kind = ._Block, text = "@do {\n    a\n}" },
-        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._NameRef, text = "a" },
     })
 
     // newlines inside a brace literal do not end the line
@@ -82,6 +82,6 @@ test_parse_block :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name, text = "x" },
         { depth = 3, kind = ._BraceLiteral, text = "{\n        _a,\n    }" },
         { depth = 4, kind = ._BraceItem, text = "_a" },
-        { depth = 5, kind = ._Name, text = "_a" },
+        { depth = 5, kind = ._NameRef, text = "_a" },
     })
 }

@@ -13,16 +13,16 @@ test_parse_brace_literal :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "{ _a }" },
         { depth = 1, kind = ._BraceLiteral, text = "{ _a }" },
         { depth = 2, kind = ._BraceItem, text = "_a" },
-        { depth = 3, kind = ._Name, text = "_a" },
+        { depth = 3, kind = ._NameRef, text = "_a" },
     })
 
     expect_expression(t, "{ _a, _b }", {
         { depth = 0, kind = ._File, text = "{ _a, _b }" },
         { depth = 1, kind = ._BraceLiteral, text = "{ _a, _b }" },
         { depth = 2, kind = ._BraceItem, text = "_a" },
-        { depth = 3, kind = ._Name, text = "_a" },
+        { depth = 3, kind = ._NameRef, text = "_a" },
         { depth = 2, kind = ._BraceItem, text = "_b" },
-        { depth = 3, kind = ._Name, text = "_b" },
+        { depth = 3, kind = ._NameRef, text = "_b" },
     })
 
     // the trailing comma is optional
@@ -30,9 +30,9 @@ test_parse_brace_literal :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "{ _a, _b, }" },
         { depth = 1, kind = ._BraceLiteral, text = "{ _a, _b, }" },
         { depth = 2, kind = ._BraceItem, text = "_a" },
-        { depth = 3, kind = ._Name, text = "_a" },
+        { depth = 3, kind = ._NameRef, text = "_a" },
         { depth = 2, kind = ._BraceItem, text = "_b" },
-        { depth = 3, kind = ._Name, text = "_b" },
+        { depth = 3, kind = ._NameRef, text = "_b" },
     })
 
     // newlines between items and around commas mean nothing
@@ -40,16 +40,16 @@ test_parse_brace_literal :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "{\n    _a,\n    _b,\n}" },
         { depth = 1, kind = ._BraceLiteral, text = "{\n    _a,\n    _b,\n}" },
         { depth = 2, kind = ._BraceItem, text = "_a" },
-        { depth = 3, kind = ._Name, text = "_a" },
+        { depth = 3, kind = ._NameRef, text = "_a" },
         { depth = 2, kind = ._BraceItem, text = "_b" },
-        { depth = 3, kind = ._Name, text = "_b" },
+        { depth = 3, kind = ._NameRef, text = "_b" },
     })
 
     expect_expression(t, "{\n    _a\n}", {
         { depth = 0, kind = ._File, text = "{\n    _a\n}" },
         { depth = 1, kind = ._BraceLiteral, text = "{\n    _a\n}" },
         { depth = 2, kind = ._BraceItem, text = "_a" },
-        { depth = 3, kind = ._Name, text = "_a" },
+        { depth = 3, kind = ._NameRef, text = "_a" },
     })
 
     // items are whole expressions, including nested literals
@@ -58,12 +58,12 @@ test_parse_brace_literal :: proc(t: ^testing.T) {
         { depth = 1, kind = ._BraceLiteral, text = "{ U8 x, { _a } }" },
         { depth = 2, kind = ._BraceItem, text = "U8 x" },
         { depth = 3, kind = ._Construction, text = "U8 x" },
-        { depth = 4, kind = ._Name, text = "U8" },
-        { depth = 4, kind = ._Name, text = "x" },
+        { depth = 4, kind = ._NameRef, text = "U8" },
+        { depth = 4, kind = ._NameRef, text = "x" },
         { depth = 2, kind = ._BraceItem, text = "{ _a }" },
         { depth = 3, kind = ._BraceLiteral, text = "{ _a }" },
         { depth = 4, kind = ._BraceItem, text = "_a" },
-        { depth = 5, kind = ._Name, text = "_a" },
+        { depth = 5, kind = ._NameRef, text = "_a" },
     })
 
     // the milestone form
@@ -71,12 +71,12 @@ test_parse_brace_literal :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@.Enum { _a, _b }" },
         { depth = 1, kind = ._Construction, text = "@.Enum { _a, _b }" },
         { depth = 2, kind = ._MemberAccess, text = "@.Enum" },
-        { depth = 3, kind = ._Name, text = "@" },
-        { depth = 3, kind = ._Name, text = "Enum" },
+        { depth = 3, kind = ._NameRef, text = "@" },
+        { depth = 3, kind = ._NameRef, text = "Enum" },
         { depth = 2, kind = ._BraceLiteral, text = "{ _a, _b }" },
         { depth = 3, kind = ._BraceItem, text = "_a" },
-        { depth = 4, kind = ._Name, text = "_a" },
+        { depth = 4, kind = ._NameRef, text = "_a" },
         { depth = 3, kind = ._BraceItem, text = "_b" },
-        { depth = 4, kind = ._Name, text = "_b" },
+        { depth = 4, kind = ._NameRef, text = "_b" },
     })
 }
