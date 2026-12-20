@@ -2,7 +2,7 @@ package zen0__parser
 
 // Build the tree from the parser's events, consuming them in the process
 //
-// An `EventStart` reached through a `forward_parent_distance` is turned into a tombstone
+// An `Event_Start` reached through a `forward_parent_distance` is turned into a tombstone
 build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
     stack: [dynamic]OpenNode
     defer delete(stack)
@@ -15,8 +15,8 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
 
     for i in 0..<len(parser.events) {
         switch event in parser.events[i] {
-            case EventTombstone:
-            case EventStart:
+            case Event_Tombstone:
+            case Event_Start:
                 clear(&kinds)
 
                 append(&kinds, event.kind)
@@ -28,13 +28,13 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                     for distance != 0 {
                         j += distance
 
-                        parent := parser.events[j].(EventStart)
+                        parent := parser.events[j].(Event_Start)
 
                         append(&kinds, parent.kind)
 
                         distance = parent.forward_parent_distance
 
-                        parser.events[j] = EventTombstone {}
+                        parser.events[j] = Event_Tombstone {}
                     }
                 }
 
@@ -49,7 +49,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                     append(&tree.nodes, { kind = kind, token_start = token_start })
                     append(&stack, { node_index = len(tree.nodes) - 1, significant_start = significant_pos })
                 }
-            case EventFinish:
+            case Event_Finish:
                 assert(len(stack) > 0, "finish without start")
 
                 open := pop(&stack)
@@ -60,9 +60,9 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                 else { node.token_end = parser.significant[significant_pos - 1] + 1 }
 
                 node.subtree_end = i32(len(tree.nodes))
-            case EventToken:
+            case Event_Token:
                 significant_pos += 1
-            case EventError:
+            case Event_Error:
                 append(&tree.diagnostics, { message = event.message, token_index = parser.significant[significant_pos] })
         }
     }

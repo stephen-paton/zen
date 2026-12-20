@@ -4,7 +4,7 @@ package zen0__parser
 bump :: proc(parser: ^Parser) {
     assert(!at(parser, ._EOF), "bump at EOF")
 
-    append(&parser.events, EventToken {})
+    append(&parser.events, Event_Token {})
 
     parser.pos += 1
 }

@@ -1,6 +1,6 @@
 package zen0__parser
 
 // Record a diagnostic
-EventError :: struct {
+Event_Error :: struct {
     message: string,
 }

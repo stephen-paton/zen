@@ -1,9 +1,9 @@
 package zen0__parser
 
 Event :: union #no_nil {
-    EventTombstone,
-    EventStart,
-    EventFinish,
-    EventToken,
-    EventError,
+    Event_Tombstone,
+    Event_Start,
+    Event_Finish,
+    Event_Token,
+    Event_Error,
 }

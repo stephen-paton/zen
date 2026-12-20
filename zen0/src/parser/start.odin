@@ -4,7 +4,7 @@ package zen0__parser
 start :: proc(parser: ^Parser) -> (marker: Marker) {
     marker = { event_index = len(parser.events) }
 
-    append(&parser.events, EventTombstone {})
+    append(&parser.events, Event_Tombstone {})
 
     return
 }

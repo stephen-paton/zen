@@ -28,7 +28,7 @@ test_parser_core :: proc(t: ^testing.T) {
         parser.bump(p)
         testing.expect(t, parser.at(p, ._EOF))
 
-        expect_events(t, p, { parser.EventToken {}, parser.EventToken {}, parser.EventToken {} })
+        expect_events(t, p, { parser.Event_Token {}, parser.Event_Token {}, parser.Event_Token {} })
     }
 
     {
@@ -41,9 +41,9 @@ test_parser_core :: proc(t: ^testing.T) {
         _ = parser.complete(p, m, ._File)
 
         expect_events(t, p, {
-            parser.EventStart { kind = ._File },
-            parser.EventToken {},
-            parser.EventFinish {},
+            parser.Event_Start { kind = ._File },
+            parser.Event_Token {},
+            parser.Event_Finish {},
         })
     }
 
@@ -68,8 +68,8 @@ test_parser_core :: proc(t: ^testing.T) {
         parser.abandon(p, m)
 
         expect_events(t, p, {
-            parser.EventTombstone {},
-            parser.EventToken {},
+            parser.Event_Tombstone {},
+            parser.Event_Token {},
         })
     }
 
@@ -87,12 +87,12 @@ test_parser_core :: proc(t: ^testing.T) {
         _ = parser.complete(p, outer, ._File)
 
         expect_events(t, p, {
-            parser.EventStart { kind = ._Declaration, forward_parent_distance = 3 },
-            parser.EventToken {},
-            parser.EventFinish {},
-            parser.EventStart { kind = ._File },
-            parser.EventToken {},
-            parser.EventFinish {},
+            parser.Event_Start { kind = ._Declaration, forward_parent_distance = 3 },
+            parser.Event_Token {},
+            parser.Event_Finish {},
+            parser.Event_Start { kind = ._File },
+            parser.Event_Token {},
+            parser.Event_Finish {},
         })
     }
 
@@ -104,6 +104,6 @@ test_parser_core :: proc(t: ^testing.T) {
         parser.error(p, "expected thing")
 
         testing.expect(t, parser.at(p, ._Identifier_Value))
-        expect_events(t, p, { parser.EventError { message = "expected thing" } })
+        expect_events(t, p, { parser.Event_Error { message = "expected thing" } })
     }
 }
