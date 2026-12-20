@@ -12,7 +12,7 @@ parse_line :: proc(parser: ^Parser) {
         return
     }
 
-    target, ok := parse_expression(parser)
+    target, _, ok := parse_expression(parser)
 
     if !ok {
         recover(parser, BLOCK_LINE_RECOVERY)
@@ -28,7 +28,7 @@ parse_line :: proc(parser: ^Parser) {
 
     bump(parser)
 
-    if _, value_ok := parse_expression(parser); !value_ok { recover(parser, BLOCK_LINE_RECOVERY) }
+    if _, _, value_ok := parse_expression(parser); !value_ok { recover(parser, BLOCK_LINE_RECOVERY) }
 
     _ = complete(parser, assignment, ._Assignment)
 }

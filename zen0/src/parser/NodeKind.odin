@@ -13,6 +13,12 @@ NodeKind :: enum u8 {
     _Construction,        // `T val`
     _BraceLiteral,        // `{ item, item, }`
     _Unsettled_BraceItem, // One item of a brace literal (unsettled until the type it constructs is known)
+    _Group,               // `(expression)` (it takes the shape of the expression inside it)
+    _Call,                // `f(argument, argument, )`, where `f` is a value
+    _Argument,            // One argument of a call (`value` or `name = value`)
+    _Unsettled_Postfix,   // A `(` after something that may be a type or a value, with every postfix step after it (grouped once the checker knows which)
+    _Unsettled_Parens,    // One `( item, item, )` step of an `_Unsettled_Postfix`
+    _Unsettled_ParenItem, // One item of an `_Unsettled_Parens` (`value` or `name = value`)
     _TypeAnnotation,      // The type slot of a declaration (`: Type :`)
     _Block,               // `@do { line\n line }`
     _Assignment,          // `target = value` (a whole line)

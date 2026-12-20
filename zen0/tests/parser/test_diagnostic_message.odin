@@ -11,6 +11,7 @@ test_diagnostic_message :: proc(t: ^testing.T) {
 
     // the last two are joined by "or", and any others by commas
     expect_message(t, "a", parser.Problem_Expected { tokens = { ._Comma, ._Brace_Close } }, "expected `,` or `}`, found `a`")
+    expect_message(t, "}", parser.Problem_Expected { tokens = { ._Comma, ._Paren_Close } }, "expected `,` or `)`, found `}`")
     expect_message(t, "a", parser.Problem_Expected { tokens = { ._Dot, ._Colon, ._Equals } }, "expected `.`, `:` or `=`, found `a`")
 
     // categories come before tokens, and each comes in the order of its enum

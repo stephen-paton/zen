@@ -100,6 +100,14 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
             lexer.pos += 1
 
             kind = ._Comma
+        case char == '(':
+            lexer.pos += 1
+
+            kind = ._Paren_Open
+        case char == ')':
+            lexer.pos += 1
+
+            kind = ._Paren_Close
         case char == '{':
             lexer.pos += 1
 

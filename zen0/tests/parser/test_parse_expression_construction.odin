@@ -38,6 +38,16 @@ test_parse_expression_construction :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "x" },
     })
 
+    // a construction may itself be a type, so the result keeps constructing
+    expect_expression(t, "A b c", {
+        { depth = 0, kind = ._File, text = "A b c" },
+        { depth = 1, kind = ._Construction, text = "A b c" },
+        { depth = 2, kind = ._Construction, text = "A b" },
+        { depth = 3, kind = ._Name_Referenced, text = "A" },
+        { depth = 3, kind = ._Name_Referenced, text = "b" },
+        { depth = 2, kind = ._Name_Referenced, text = "c" },
+    })
+
     // a lowercase name is not type-shaped, so `y` is not consumed
     expect_expression(t, "x y", {
         { depth = 0, kind = ._File, text = "x y" },

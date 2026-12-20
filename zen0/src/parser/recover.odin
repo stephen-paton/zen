@@ -4,7 +4,7 @@ import "../lexer"
 
 // Wrap everything up to the next token in `stop` in an `_Error` node
 //
-// Nested braces and brackets are skipped whole, so a token in `stop` inside them does not end the skip
+// Nested parentheses, braces and brackets are skipped whole, so a token in `stop` inside them does not end the skip
 recover :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) {
     m := start(parser)
 
@@ -15,9 +15,9 @@ recover :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) {
         if depth == 0 && current(parser) in stop { break }
 
         #partial switch current(parser) {
-            case ._Brace_Open, ._Bracket_Open:
+            case ._Paren_Open, ._Brace_Open, ._Bracket_Open:
                 depth += 1
-            case ._Brace_Close, ._Bracket_Close:
+            case ._Paren_Close, ._Brace_Close, ._Bracket_Close:
                 if depth > 0 { depth -= 1 }
         }
 

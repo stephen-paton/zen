@@ -6,11 +6,13 @@ import "core:testing"
 test_punctuation :: proc(t: ^testing.T) {
     input: string
 
-    input = ":=,{}[]"
+    input = ":=,(){}[]"
     expect_tokens(t, input, {
         { kind = ._Colon, text = ":" },
         { kind = ._Equals, text = "=" },
         { kind = ._Comma, text = "," },
+        { kind = ._Paren_Open, text = "(" },
+        { kind = ._Paren_Close, text = ")" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Brace_Close, text = "}" },
         { kind = ._Bracket_Open, text = "[" },

@@ -1,13 +1,21 @@
 package zen0__parser
 
-// Parse a name (an identifier or `@`), a bare `_`, a brace literal, a block or an `@if`
+// Parse a name (an identifier or `@`), a bare `_`, a group, a brace literal, a block or an `@if`
 //
 // A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
-parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: bool, ok: bool) {
+parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
+    if at(parser, ._Paren_Open) {
+        completed, shape = parse_group(parser)
+        ok = true
+
+        return
+    }
+
     if at(parser, ._Brace_Open) {
         completed = parse_brace_literal(parser)
+        shape = ._Value
         ok = true
 
         return
@@ -15,6 +23,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: 
 
     if at(parser, ._Keyword_Do) {
         completed = parse_block(parser)
+        shape = ._Unsettled
         ok = true
 
         return
@@ -22,6 +31,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: 
 
     if at(parser, ._Keyword_If) {
         completed = parse_if(parser)
+        shape = ._Unsettled
         ok = true
 
         return
@@ -33,7 +43,9 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: 
         return
     }
 
-    is_type = at(parser, ._Identifier_Type)
+    shape = ._Value
+
+    if at(parser, ._Identifier_Type) { shape = ._Type }
 
     kind := NodeKind._Name_Referenced
 

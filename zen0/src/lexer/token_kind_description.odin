@@ -17,6 +17,10 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`=`"
         case ._Comma:
             description = "`,`"
+        case ._Paren_Open:
+            description = "`(`"
+        case ._Paren_Close:
+            description = "`)`"
         case ._Brace_Open:
             description = "`{`"
         case ._Brace_Close:

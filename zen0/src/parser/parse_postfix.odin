@@ -1,31 +1,50 @@
 package zen0__parser
 
-// Parse a primary followed by any number of member accesses (`a.b.c`)
+// Parse a primary followed by any number of postfix steps (`.name` or `( items )`)
 //
-// `ends_in_type` is whether the last name is a type identifier (so the result is type-shaped)
-parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, ends_in_type: bool, ok: bool) {
-    completed, ends_in_type, ok = parse_primary(parser)
+// A `(` after a value is a call (`f(x)`), and a `(` after a type is left for `parse_expression` (as the value of a construction)
+//
+// A `(` after anything that may be either begins an `_Unsettled_Postfix`, which takes every postfix step after it without grouping them
+parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
+    completed, shape, ok = parse_primary(parser)
 
     if !ok { return }
 
-    for at(parser, ._Dot) {
-        access := precede(parser, completed)
+    for {
+        if at(parser, ._Dot) {
+            access := precede(parser, completed)
 
-        bump(parser)
+            shape = parse_member_step(parser)
 
-        ends_in_type = false
+            completed = complete(parser, access, ._MemberAccess)
+        } else if at(parser, ._Paren_Open) {
+            switch shape {
+                case ._Type:
+                    return
+                case ._Value:
+                    call := precede(parser, completed)
 
-        if at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value) {
-            ends_in_type = at(parser, ._Identifier_Type)
+                    parse_paren_items(parser, ._Argument)
 
-            name := start(parser)
+                    completed = complete(parser, call, ._Call)
+                    shape = ._Unsettled
+                case ._Unsettled:
+                    unsettled := precede(parser, completed)
 
-            bump(parser)
+                    for {
+                        if at(parser, ._Paren_Open) {
+                            parens := start(parser)
 
-            _ = complete(parser, name, ._Name_Referenced)
-        } else { error(parser, Problem_Expected { categories = { ._Name } }) }
+                            parse_paren_items(parser, ._Unsettled_ParenItem)
 
-        completed = complete(parser, access, ._MemberAccess)
+                            _ = complete(parser, parens, ._Unsettled_Parens)
+                        } else if at(parser, ._Dot) { _ = parse_member_step(parser) }
+                        else { break }
+                    }
+
+                    completed = complete(parser, unsettled, ._Unsettled_Postfix)
+            }
+        } else { break }
     }
 
     return

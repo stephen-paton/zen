@@ -8,6 +8,8 @@ TokenKind :: enum u8 {
     _Colon,              // `:`
     _Equals,             // `=`
     _Comma,              // `,`
+    _Paren_Open,         // `(`
+    _Paren_Close,        // `)`
     _Brace_Open,         // `{`
     _Brace_Close,        // `}`
     _Bracket_Open,       // `[`
