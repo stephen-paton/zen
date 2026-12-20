@@ -6,7 +6,7 @@ package zen0__parser
 parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     conditional := start(parser)
 
-    parse_branch(parser)
+    parse_if_branch(parser)
 
     for {
         offset := 0
@@ -18,7 +18,7 @@ parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         if next != ._Keyword_Elif && next != ._Keyword_Else { break }
 
         skip_newlines(parser)
-        parse_branch(parser)
+        parse_if_branch(parser)
 
         if next == ._Keyword_Else { break }
     }

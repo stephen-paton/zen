@@ -25,7 +25,7 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`[`"
         case ._Bracket_Close:
             description = "`]`"
-        case ._Builtin_Library:
+        case ._BuiltinLibrary:
             description = "`@`"
         case ._Keyword:
             description = "a keyword"

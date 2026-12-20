@@ -23,7 +23,7 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) -> (c
 
     bump(parser)
 
-    _ = complete(parser, name, ._Name)
+    _ = complete(parser, name, ._Name_Declared)
 
     if !at(parser, ._Colon) {
         error(parser, Problem_Expected { tokens = { ._Colon } })
@@ -41,7 +41,7 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) -> (c
     if has_type {
         type := start(parser)
 
-        if type_value, ok := parse_expression(parser); ok { retag_blank(parser, type_value, ._Infer) }
+        if type_value, ok := parse_expression(parser); ok { settle_blank(parser, type_value, ._Infer) }
 
         _ = complete(parser, type, ._TypeAnnotation)
     }

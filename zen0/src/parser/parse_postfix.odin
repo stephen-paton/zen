@@ -22,7 +22,7 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, ends_in_t
 
             bump(parser)
 
-            _ = complete(parser, name, ._NameRef)
+            _ = complete(parser, name, ._Name_Referenced)
         } else { error(parser, Problem_Expected { categories = { ._Name } }) }
 
         completed = complete(parser, access, ._MemberAccess)

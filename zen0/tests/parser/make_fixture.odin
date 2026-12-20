@@ -5,8 +5,8 @@ import "../../src/parser"
 
 make_fixture :: proc(src: string) -> (fixture: ParserFixture) {
     fixture.token_list = lexer.lex_all(src)
-    fixture.significant = parser.significant_token_indices(fixture.token_list[:])
-    fixture.parser = { token_list = fixture.token_list[:], significant = fixture.significant[:] }
+    fixture.significant_indices = parser.significant_token_indices(fixture.token_list[:])
+    fixture.parser = { token_list = fixture.token_list[:], significant_indices = fixture.significant_indices[:] }
 
     return
 }

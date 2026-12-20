@@ -119,7 +119,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
         case char == '@':
             lexer.pos += 1
 
-            kind = ._Builtin_Library
+            kind = ._BuiltinLibrary
         case:
             _, size := utf8.decode_rune_in_string(lexer.src[lexer.pos:])
 

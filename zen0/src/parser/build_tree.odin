@@ -42,7 +42,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                     token_start := i32(0)
 
                     if len(stack) == 0 { assert(len(tree.nodes) == 0, "more than one root node") }
-                    else { token_start = parser.significant[significant_pos] }
+                    else { token_start = parser.significant_indices[significant_pos] }
 
                     assert(len(tree.nodes) < int(max(i32)), "too many nodes for 32-bit indices")
 
@@ -57,13 +57,13 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
 
                 if len(stack) == 0 { node.token_end = i32(len(parser.token_list)) }
                 else if significant_pos == open.significant_start { node.token_end = node.token_start }
-                else { node.token_end = parser.significant[significant_pos - 1] + 1 }
+                else { node.token_end = parser.significant_indices[significant_pos - 1] + 1 }
 
                 node.subtree_end = i32(len(tree.nodes))
             case Event_Token:
                 significant_pos += 1
             case Event_Error:
-                append(&tree.diagnostics, { problem = event.problem, token_index = parser.significant[significant_pos] })
+                append(&tree.diagnostics, { problem = event.problem, token_index = parser.significant_indices[significant_pos] })
         }
     }
 

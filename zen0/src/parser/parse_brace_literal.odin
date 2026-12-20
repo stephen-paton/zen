@@ -15,7 +15,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
             parse_expression(parser)
 
-            _ = complete(parser, item, ._BraceItem)
+            _ = complete(parser, item, ._Unsettled_BraceItem)
         } else {
             error(parser, Problem_Expected { categories = { ._Item } })
             recover(parser, BRACE_ITEM_RECOVERY)

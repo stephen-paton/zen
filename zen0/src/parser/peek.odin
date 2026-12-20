@@ -6,7 +6,7 @@ import "../lexer"
 peek :: proc(parser: ^Parser, offset: int) -> (kind: lexer.TokenKind) {
     kind = ._EOF
 
-    if parser.pos + offset < len(parser.significant) { kind = parser.token_list[parser.significant[parser.pos + offset]].kind }
+    if parser.pos + offset < len(parser.significant_indices) { kind = parser.token_list[parser.significant_indices[parser.pos + offset]].kind }
 
     return
 }

@@ -12,7 +12,7 @@ TokenKind :: enum u8 {
     _Brace_Close,        // `}`
     _Bracket_Open,       // `[`
     _Bracket_Close,      // `]`
-    _Builtin_Library,    // `@`
+    _BuiltinLibrary,     // `@`
     _Keyword,            // `@[A-Za-z0-9_]+` (any keyword without a kind of its own)
     _Keyword_Do,         // `@do`
     _Keyword_If,         // `@if`

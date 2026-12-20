@@ -2,7 +2,7 @@ package zen0__parser
 
 // Parse a name (an identifier or `@`), a bare `_`, a brace literal, a block or an `@if`
 //
-// A bare `_` is completed as `_Blank` (and retagged by `retag_blank` where its role is known)
+// A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
 parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: bool, ok: bool) {
@@ -35,9 +35,9 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: 
 
     is_type = at(parser, ._Identifier_Type)
 
-    kind := NodeKind._NameRef
+    kind := NodeKind._Name_Referenced
 
-    if at(parser, ._Underscore) { kind = ._Blank }
+    if at(parser, ._Underscore) { kind = ._Unsettled_Blank }
 
     name := start(parser)
 

@@ -72,7 +72,7 @@ test_punctuation :: proc(t: ^testing.T) {
         { kind = ._Colon, text = ":" },
         { kind = ._Colon, text = ":" },
         { kind = ._Whitespace, text = " " },
-        { kind = ._Builtin_Library, text = "@" },
+        { kind = ._BuiltinLibrary, text = "@" },
         { kind = ._Dot, text = "." },
         { kind = ._Identifier_Type, text = "Enum" },
         { kind = ._Whitespace, text = " " },

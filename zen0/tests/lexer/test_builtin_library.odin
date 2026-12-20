@@ -8,14 +8,14 @@ test_builtin_library :: proc(t: ^testing.T) {
 
     input = "@"
     expect_tokens(t, input, {
-        { kind = ._Builtin_Library, text = "@" },
+        { kind = ._BuiltinLibrary, text = "@" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "@.Bool"
     expect_tokens(t, input, {
-        { kind = ._Builtin_Library, text = "@" },
+        { kind = ._BuiltinLibrary, text = "@" },
         { kind = ._Dot, text = "." },
         { kind = ._Identifier_Type, text = "Bool" },
         { kind = ._EOF, text = "" }
@@ -24,7 +24,7 @@ test_builtin_library :: proc(t: ^testing.T) {
 
     input = "@ for"
     expect_tokens(t, input, {
-        { kind = ._Builtin_Library, text = "@" },
+        { kind = ._BuiltinLibrary, text = "@" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Identifier_Value, text = "for" },
         { kind = ._EOF, text = "" }
@@ -33,8 +33,8 @@ test_builtin_library :: proc(t: ^testing.T) {
 
     input = "@@"
     expect_tokens(t, input, {
-        { kind = ._Builtin_Library, text = "@" },
-        { kind = ._Builtin_Library, text = "@" },
+        { kind = ._BuiltinLibrary, text = "@" },
+        { kind = ._BuiltinLibrary, text = "@" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
