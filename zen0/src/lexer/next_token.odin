@@ -61,7 +61,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
 
             consume_identifier_chars(lexer)
 
-            kind = ._Keyword
+            kind = keyword_kind(lexer.src[start:lexer.pos])
         case char == '_' && is_identifier_char(peek(lexer, 1)):
             lexer.pos += 2
 

@@ -13,7 +13,12 @@ TokenKind :: enum u8 {
     _Bracket_Open,       // `[`
     _Bracket_Close,      // `]`
     _Builtin_Library,    // `@`
-    _Keyword,            // `@[A-Za-z0-9_]+`
+    _Keyword,            // `@[A-Za-z0-9_]+` (any keyword without a kind of its own)
+    _Keyword_Do,         // `@do`
+    _Keyword_If,         // `@if`
+    _Keyword_Elif,       // `@elif`
+    _Keyword_Else,       // `@else`
+    _Keyword_Mut,        // `@mut`
     _Whitespace,
     _Continuation,       // `|:` a newline followed by this is treated as whitespace
     _Newline,
