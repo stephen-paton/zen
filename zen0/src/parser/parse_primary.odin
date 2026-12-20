@@ -26,7 +26,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: 
     }
 
     if !is_expression_start(current(parser)) {
-        error(parser, "expected an expression")
+        error(parser, Problem_Expected { categories = { ._Expression } })
 
         return
     }

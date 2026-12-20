@@ -17,7 +17,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
             _ = complete(parser, item, ._BraceItem)
         } else {
-            error(parser, "expected an item")
+            error(parser, Problem_Expected { categories = { ._Item } })
             recover(parser, BRACE_ITEM_RECOVERY)
         }
 
@@ -26,7 +26,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         if at(parser, ._Brace_Close) || at(parser, ._EOF) { break }
 
         if !at(parser, ._Comma) {
-            error(parser, "expected `,` or `}`")
+            error(parser, Problem_Expected { tokens = { ._Comma, ._Brace_Close } })
             recover(parser, BRACE_ITEM_RECOVERY)
 
             if at(parser, ._Brace_Close) || at(parser, ._EOF) { break }
@@ -37,7 +37,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     }
 
     if at(parser, ._Brace_Close) { bump(parser) }
-    else { error(parser, "expected `}`") }
+    else { error(parser, Problem_Expected { tokens = { ._Brace_Close } }) }
 
     completed = complete(parser, literal, ._BraceLiteral)
 

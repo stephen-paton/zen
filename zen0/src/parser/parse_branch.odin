@@ -15,7 +15,7 @@ parse_branch :: proc(parser: ^Parser) {
     }
 
     if !at(parser, ._Keyword_Do) {
-        error(parser, "expected `@do`")
+        error(parser, Problem_Expected { tokens = { ._Keyword_Do } })
         recover(parser, BRANCH_RECOVERY)
     }
 

@@ -9,12 +9,12 @@ parse_file :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     for !at(parser, ._EOF) {
         if at(parser, ._Keyword_Mut) || at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value) { parse_declaration(parser, FILE_LINE_RECOVERY) }
         else {
-            error(parser, "expected a declaration")
+            error(parser, Problem_Expected { categories = { ._Declaration } })
             recover(parser, FILE_LINE_RECOVERY)
         }
 
         if !at(parser, ._Newline) && !at(parser, ._EOF) {
-            error(parser, "expected a newline")
+            error(parser, Problem_Expected { tokens = { ._Newline } })
             recover(parser, FILE_LINE_RECOVERY)
         }
 

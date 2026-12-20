@@ -6,7 +6,7 @@ import "../../src/lexer"
 import "../../src/parser"
 
 // Expect `src`, parsed as a whole file, to attach exactly the `expected` doc comments, with exactly the `expected_diagnostics`
-expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expected_diagnostics: []string = {}, loc := #caller_location) {
+expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expected_diagnostics: []parser.Problem = {}, loc := #caller_location) {
     fixture := make_fixture(src)
     defer delete_fixture(&fixture)
 

@@ -2,6 +2,8 @@ package zen0__tests__parser
 
 import "core:testing"
 
+import "../../src/parser"
+
 @(test)
 test_attach_docs :: proc(t: ^testing.T) {
     expect_docs(t, "|> Next\nx :: a", {
@@ -59,5 +61,5 @@ test_attach_docs :: proc(t: ^testing.T) {
     // where several items end at the same token (only after an error), the innermost one is documented
     expect_docs(t, "x :: { _a |< Innermost", {
         { comment = "|< Innermost", kind = ._BraceItem, text = "_a" },
-    }, { "expected `}`" })
+    }, { parser.Problem_Expected { tokens = { ._Brace_Close } } })
 }

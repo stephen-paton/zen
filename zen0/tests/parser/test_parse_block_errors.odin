@@ -2,18 +2,20 @@ package zen0__tests__parser
 
 import "core:testing"
 
+import "../../src/parser"
+
 @(test)
 test_parse_block_errors :: proc(t: ^testing.T) {
     expect_expression(t, "@do", {
         { depth = 0, kind = ._File, text = "@do" },
         { depth = 1, kind = ._Block, text = "@do" },
-    }, { "expected `{`" })
+    }, { parser.Problem_Expected { tokens = { ._Brace_Open } } })
 
     expect_expression(t, "@do { a", {
         { depth = 0, kind = ._File, text = "@do { a" },
         { depth = 1, kind = ._Block, text = "@do { a" },
         { depth = 2, kind = ._Name, text = "a" },
-    }, { "expected `}`" })
+    }, { parser.Problem_Expected { tokens = { ._Brace_Close } } })
 
     // one line per line, and the next line still parses
     expect_expression(t, "@do {\n    a b\n    c\n}", {
@@ -22,7 +24,7 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name, text = "a" },
         { depth = 2, kind = ._Error, text = "b" },
         { depth = 2, kind = ._Name, text = "c" },
-    }, { "expected a newline" })
+    }, { parser.Problem_Expected { tokens = { ._Newline } } })
 
     // recovery stops at the block's `}`
     expect_expression(t, "@do { a b }", {
@@ -30,14 +32,14 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do { a b }" },
         { depth = 2, kind = ._Name, text = "a" },
         { depth = 2, kind = ._Error, text = "b" },
-    }, { "expected a newline" })
+    }, { parser.Problem_Expected { tokens = { ._Newline } } })
 
     expect_expression(t, "@do { : a\n    b }", {
         { depth = 0, kind = ._File, text = "@do { : a\n    b }" },
         { depth = 1, kind = ._Block, text = "@do { : a\n    b }" },
         { depth = 2, kind = ._Error, text = ": a" },
         { depth = 2, kind = ._Name, text = "b" },
-    }, { "expected an expression" })
+    }, { parser.Problem_Expected { categories = { ._Expression } } })
 
     // a declaration's recovery also stops at the block's `}`
     expect_expression(t, "@do { x : }", {
@@ -45,14 +47,14 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do { x : }" },
         { depth = 2, kind = ._Declaration, text = "x :" },
         { depth = 3, kind = ._Name, text = "x" },
-    }, { "expected a type, `:` or `=`" })
+    }, { parser.Problem_Expected { tokens = { ._Colon, ._Equals }, categories = { ._Type } } })
 
     expect_expression(t, "@do { a = }", {
         { depth = 0, kind = ._File, text = "@do { a = }" },
         { depth = 1, kind = ._Block, text = "@do { a = }" },
         { depth = 2, kind = ._Assignment, text = "a =" },
         { depth = 3, kind = ._Name, text = "a" },
-    }, { "expected an expression" })
+    }, { parser.Problem_Expected { categories = { ._Expression } } })
 
     // assignment is a whole line, so it does not chain
     expect_expression(t, "@do { a = b = c }", {
@@ -62,12 +64,12 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name, text = "a" },
         { depth = 3, kind = ._Name, text = "b" },
         { depth = 2, kind = ._Error, text = "= c" },
-    }, { "expected a newline" })
+    }, { parser.Problem_Expected { tokens = { ._Newline } } })
 
     expect_expression(t, "@do { @mut : a }", {
         { depth = 0, kind = ._File, text = "@do { @mut : a }" },
         { depth = 1, kind = ._Block, text = "@do { @mut : a }" },
         { depth = 2, kind = ._Declaration, text = "@mut : a" },
         { depth = 3, kind = ._Error, text = ": a" },
-    }, { "expected a name" })
+    }, { parser.Problem_Expected { categories = { ._Name } } })
 }

@@ -44,7 +44,7 @@ attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
             case ._Comment_Doc_File:
                 if token_index < first_item_start { node_index = 0 }
                 else {
-                    append(&tree.diagnostics, { message = "a file doc comment must come before the first item", token_index = token_index })
+                    append(&tree.diagnostics, { problem = Problem_DocFileLate {}, token_index = token_index })
 
                     continue
                 }
@@ -65,7 +65,7 @@ attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
         }
 
         if node_index == -1 {
-            append(&tree.diagnostics, { message = "doc comment has nothing to document", token_index = token_index })
+            append(&tree.diagnostics, { problem = Problem_DocOrphan {}, token_index = token_index })
 
             continue
         }

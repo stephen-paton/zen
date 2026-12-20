@@ -2,6 +2,8 @@ package zen0__tests__parser
 
 import "core:testing"
 
+import "../../src/parser"
+
 @(test)
 test_parse_if_errors :: proc(t: ^testing.T) {
     expect_expression(t, "@if a", {
@@ -9,7 +11,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._If, text = "@if a" },
         { depth = 2, kind = ._Branch, text = "@if a" },
         { depth = 3, kind = ._Name, text = "a" },
-    }, { "expected `@do`" })
+    }, { parser.Problem_Expected { tokens = { ._Keyword_Do } } })
 
     // anything between the condition and `@do` is wrapped, and the block still parses
     expect_expression(t, "@if a b @do { c }", {
@@ -20,7 +22,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = "b" },
         { depth = 3, kind = ._Block, text = "@do { c }" },
         { depth = 4, kind = ._Name, text = "c" },
-    }, { "expected `@do`" })
+    }, { parser.Problem_Expected { tokens = { ._Keyword_Do } } })
 
     // a bad condition reports once
     expect_expression(t, "@if : x @do { a }", {
@@ -30,7 +32,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = ": x" },
         { depth = 3, kind = ._Block, text = "@do { a }" },
         { depth = 4, kind = ._Name, text = "a" },
-    }, { "expected an expression" })
+    }, { parser.Problem_Expected { categories = { ._Expression } } })
 
     // there is no `@else @if` (that is `@elif`)
     expect_expression(t, "@if a @do { b } @else @if c @do { d }", {
@@ -44,7 +46,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = "@if c" },
         { depth = 3, kind = ._Block, text = "@do { d }" },
         { depth = 4, kind = ._Name, text = "d" },
-    }, { "expected `@do`" })
+    }, { parser.Problem_Expected { tokens = { ._Keyword_Do } } })
 
     // nothing follows an `@else`
     expect_expression(t, "@do { @if a @do { b } @else @do { c } @else @do { d } }", {
@@ -59,12 +61,12 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Block, text = "@do { c }" },
         { depth = 5, kind = ._Name, text = "c" },
         { depth = 2, kind = ._Error, text = "@else @do { d }" },
-    }, { "expected a newline" })
+    }, { parser.Problem_Expected { tokens = { ._Newline } } })
 
     // an `@elif` cannot begin a line
     expect_expression(t, "@do { @elif a @do { b } }", {
         { depth = 0, kind = ._File, text = "@do { @elif a @do { b } }" },
         { depth = 1, kind = ._Block, text = "@do { @elif a @do { b } }" },
         { depth = 2, kind = ._Error, text = "@elif a @do { b }" },
-    }, { "expected an expression" })
+    }, { parser.Problem_Expected { categories = { ._Expression } } })
 }

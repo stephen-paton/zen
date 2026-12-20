@@ -23,7 +23,7 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, ends_in_t
             bump(parser)
 
             _ = complete(parser, name, ._Name)
-        } else { error(parser, "expected a name after `.`") }
+        } else { error(parser, Problem_Expected { categories = { ._Name } }) }
 
         completed = complete(parser, access, ._MemberAccess)
     }

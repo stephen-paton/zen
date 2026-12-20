@@ -258,7 +258,7 @@ test_build_tree :: proc(t: ^testing.T) {
         root := parser.start(p)
 
         parser.bump(p)
-        parser.error(p, "expected thing")
+        parser.error(p, parser.Problem_Expected { tokens = { ._Colon } })
         parser.bump(p)
         
         _ = parser.complete(p, root, ._File)
@@ -267,7 +267,7 @@ test_build_tree :: proc(t: ^testing.T) {
         defer parser.delete_tree(&tree)
 
         if testing.expect_value(t, len(tree.diagnostics), 1) {
-            testing.expect_value(t, tree.diagnostics[0].message, "expected thing")
+            testing.expect_value(t, tree.diagnostics[0].problem, parser.Problem_Expected { tokens = { ._Colon } })
             testing.expect_value(t, tree.diagnostics[0].token_index, 2) // `b`
         }
     }

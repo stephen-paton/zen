@@ -11,7 +11,7 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) -> (c
     if at(parser, ._Keyword_Mut) { bump(parser) }
 
     if !at(parser, ._Identifier_Type) && !at(parser, ._Identifier_Value) {
-        error(parser, "expected a name")
+        error(parser, Problem_Expected { categories = { ._Name } })
         recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)
@@ -26,7 +26,7 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) -> (c
     _ = complete(parser, name, ._Name)
 
     if !at(parser, ._Colon) {
-        error(parser, "expected `:`")
+        error(parser, Problem_Expected { tokens = { ._Colon } })
         recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)
@@ -53,7 +53,7 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[lexer.TokenKind]) -> (c
             return
         }
 
-        error(parser, "expected a type, `:` or `=`")
+        error(parser, Problem_Expected { tokens = { ._Colon, ._Equals }, categories = { ._Type } })
         recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)

@@ -5,7 +5,7 @@ import "core:testing"
 import "../../src/parser"
 
 // Expect `src`, parsed as one expression inside a file, to produce exactly the `expected` tree and diagnostics
-expect_expression :: proc(t: ^testing.T, src: string, expected: []ExpectedNode, expected_diagnostics: []string = {}, loc := #caller_location) {
+expect_expression :: proc(t: ^testing.T, src: string, expected: []ExpectedNode, expected_diagnostics: []parser.Problem = {}, loc := #caller_location) {
     fixture := make_fixture(src)
     defer delete_fixture(&fixture)
 
