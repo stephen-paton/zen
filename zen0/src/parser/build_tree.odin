@@ -11,7 +11,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
     kinds: [dynamic]NodeKind
     defer delete(kinds)
 
-    sig_pos := 0
+    significant_pos := 0
 
     for i in 0..<len(parser.events) {
         switch event in parser.events[i] {
@@ -42,10 +42,10 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                     token_start := 0
 
                     if len(stack) == 0 { assert(len(tree.nodes) == 0, "more than one root node") }
-                    else { token_start = parser.significant[sig_pos] }
+                    else { token_start = parser.significant[significant_pos] }
 
-                    append(&tree.nodes, Node { kind = kind, token_start = token_start })
-                    append(&stack, OpenNode { node_index = len(tree.nodes) - 1, significant_start = sig_pos })
+                    append(&tree.nodes, { kind = kind, token_start = token_start })
+                    append(&stack, { node_index = len(tree.nodes) - 1, significant_start = significant_pos })
                 }
             case EventFinish:
                 assert(len(stack) > 0, "finish without start")
@@ -54,14 +54,14 @@ build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
                 node := &tree.nodes[open.node_index]
 
                 if len(stack) == 0 { node.token_end = len(parser.token_list) }
-                else if sig_pos == open.significant_start { node.token_end = node.token_start }
-                else { node.token_end = parser.significant[sig_pos - 1] + 1 }
+                else if significant_pos == open.significant_start { node.token_end = node.token_start }
+                else { node.token_end = parser.significant[significant_pos - 1] + 1 }
 
                 node.subtree_end = len(tree.nodes)
             case EventToken:
-                sig_pos += 1
+                significant_pos += 1
             case EventError:
-                append(&tree.diagnostics, Diagnostic { message = event.message, token_index = parser.significant[sig_pos] })
+                append(&tree.diagnostics, { message = event.message, token_index = parser.significant[significant_pos] })
         }
     }
 

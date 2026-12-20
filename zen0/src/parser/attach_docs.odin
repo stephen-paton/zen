@@ -1,0 +1,74 @@
+package zen0__parser
+
+import "../lexer"
+
+// Attach each doc comment to the item it documents, recording a diagnostic for any that documents nothing
+//
+// `|>` documents the next item (with whitespace, newlines and comments between them)
+//
+// `|<` documents the previous item (with whitespace, newlines, comments and commas between them)
+//
+// `|^` documents the file (and must come before the first item)
+//
+// Where several items start or end at the same token (which only happens after an error, such as an unclosed brace), the innermost one is documented
+attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
+    // the innermost item starting at, and ending just after, each token (or -1)
+    starting := make([]int, len(token_list))
+    defer delete(starting)
+
+    ending := make([]int, len(token_list))
+    defer delete(ending)
+
+    for i in 0..<len(token_list) {
+        starting[i] = -1
+        ending[i] = -1
+    }
+
+    first_item_start := len(token_list)
+
+    // in preorder, so an inner item overwrites any outer one at the same token
+    for node, i in tree.nodes {
+        if !is_item(node.kind) { continue }
+
+        starting[node.token_start] = i
+        ending[node.token_end - 1] = i
+
+        first_item_start = min(first_item_start, node.token_start)
+    }
+
+    for token, i in token_list {
+        node_index := -1
+
+        #partial switch token.kind {
+            case ._Comment_Doc_File:
+                if i < first_item_start { node_index = 0 }
+                else {
+                    append(&tree.diagnostics, { message = "a file doc comment must come before the first item", token_index = i })
+
+                    continue
+                }
+            case ._Comment_Doc_Next:
+                j := i + 1
+
+                for j < len(token_list) && is_doc_gap(token_list[j].kind) { j += 1 }
+
+                if j < len(token_list) { node_index = starting[j] }
+            case ._Comment_Doc_Prev:
+                j := i - 1
+
+                for j >= 0 && (is_doc_gap(token_list[j].kind) || token_list[j].kind == ._Comma) { j -= 1 }
+
+                if j >= 0 { node_index = ending[j] }
+            case:
+                continue
+        }
+
+        if node_index == -1 {
+            append(&tree.diagnostics, { message = "doc comment has nothing to document", token_index = i })
+
+            continue
+        }
+
+        append(&tree.docs, { token_index = i, node_index = node_index })
+    }
+}
