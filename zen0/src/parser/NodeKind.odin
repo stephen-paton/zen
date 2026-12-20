@@ -8,4 +8,5 @@ NodeKind :: enum u8 {
     _MemberAccess, // `a.b`
     _Construction, // `T val`
     _BraceLiteral, // `{ item, item, }`
+    _BraceItem,    // One item of a brace literal (its meaning is decided later, by the type it constructs)
 }
