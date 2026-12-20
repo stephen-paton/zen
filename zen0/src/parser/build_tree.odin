@@ -1,14 +1,16 @@
 package zen0__parser
 
+import "../shared"
+
 // Build the tree from the parser's events, consuming them in the process
 //
 // An `Event_Start` reached through a `forward_parent_distance` is turned into a tombstone
-build_tree :: proc(parser: ^Parser) -> (tree: Tree) {
+build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
     stack: [dynamic]OpenNode
     defer delete(stack)
 
     // a node and its forward parents, innermost first
-    kinds: [dynamic]NodeKind
+    kinds: [dynamic]shared.NodeKind
     defer delete(kinds)
 
     significant_pos := 0

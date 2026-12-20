@@ -1,4 +1,4 @@
-package zen0__parser
+package zen0__shared
 
 delete_tree :: proc(tree: ^Tree) {
     delete(tree.nodes)

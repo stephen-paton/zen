@@ -2,7 +2,9 @@ package zen0__lexer
 
 import "core:unicode/utf8"
 
-next_token :: proc(lexer: ^Lexer) -> (token: Token) {
+import "../shared"
+
+next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
     start := lexer.pos
 
     if lexer.pos >= len(lexer.src) {
@@ -11,7 +13,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: Token) {
         return
     }
 
-    kind: TokenKind
+    kind: shared.TokenKind
 
     char := lexer.src[lexer.pos]
 

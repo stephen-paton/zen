@@ -1,4 +1,4 @@
-package zen0__lexer
+package zen0__shared
 
 Token :: struct {
     kind: TokenKind,

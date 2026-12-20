@@ -1,18 +1,16 @@
-package zen0__parser
+package zen0__shared
 
 import "core:strings"
-
-import "../lexer"
 
 // The text of `diagnostic`, for display (allocated with `allocator`, and owned by the caller)
 //
 // A `Problem_Expected` lists its categories and then its tokens, each in the order of their enum, and ends with what was found (so "expected a type, `:` or `=`, found `}`")
 //
 // What was found is quoted from `src`, except a newline or the end of the file, which are described
-diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []lexer.Token, allocator := context.allocator) -> (message: string) {
+diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []Token, allocator := context.allocator) -> (message: string) {
     switch problem in diagnostic.problem {
         case Problem_Expected:
-            descriptions: [len(ExpectedCategory) + len(lexer.TokenKind)]string
+            descriptions: [len(ExpectedCategory) + len(TokenKind)]string
             
             count := 0
 
@@ -22,7 +20,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []le
             }
 
             for kind in problem.tokens {
-                descriptions[count] = lexer.token_kind_description(kind)
+                descriptions[count] = token_kind_description(kind)
                 count += 1
             }
 
@@ -43,10 +41,10 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []le
 
             found := token_list[diagnostic.token_index]
 
-            if found.kind == ._Newline || found.kind == ._EOF { strings.write_string(&builder, lexer.token_kind_description(found.kind)) }
+            if found.kind == ._Newline || found.kind == ._EOF { strings.write_string(&builder, token_kind_description(found.kind)) }
             else {
                 strings.write_string(&builder, "`")
-                strings.write_string(&builder, lexer.token_text(src, found))
+                strings.write_string(&builder, token_text(src, found))
                 strings.write_string(&builder, "`")
             }
 

@@ -3,6 +3,7 @@ package zen0__tests__parser
 import "core:testing"
 
 import "../../src/parser"
+import "../../src/shared"
 
 @(test)
 test_build_tree :: proc(t: ^testing.T) {
@@ -23,7 +24,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -44,7 +45,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -71,7 +72,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -99,7 +100,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -139,7 +140,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -178,7 +179,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -207,7 +208,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -236,7 +237,7 @@ test_build_tree :: proc(t: ^testing.T) {
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
@@ -258,16 +259,16 @@ test_build_tree :: proc(t: ^testing.T) {
         root := parser.start(p)
 
         parser.bump(p)
-        parser.error(p, parser.Problem_Expected { tokens = { ._Colon } })
+        parser.error(p, shared.Problem_Expected { tokens = { ._Colon } })
         parser.bump(p)
         
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)
-        defer parser.delete_tree(&tree)
+        defer shared.delete_tree(&tree)
 
         if testing.expect_value(t, len(tree.diagnostics), 1) {
-            testing.expect_value(t, tree.diagnostics[0].problem, parser.Problem_Expected { tokens = { ._Colon } })
+            testing.expect_value(t, tree.diagnostics[0].problem, shared.Problem_Expected { tokens = { ._Colon } })
             testing.expect_value(t, tree.diagnostics[0].token_index, 2) // `b`
         }
     }

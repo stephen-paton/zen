@@ -1,4 +1,4 @@
-package zen0__parser
+package zen0__shared
 
 // How `category` reads in a message
 expected_category_description :: proc(category: ExpectedCategory) -> (description: string) {

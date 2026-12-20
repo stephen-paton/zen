@@ -1,4 +1,4 @@
-package zen0__lexer
+package zen0__shared
 
 // How `kind` reads in a message
 token_kind_description :: proc(kind: TokenKind) -> (description: string) {

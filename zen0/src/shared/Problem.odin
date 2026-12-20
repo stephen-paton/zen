@@ -1,4 +1,4 @@
-package zen0__parser
+package zen0__shared
 
 // What a diagnostic is about
 Problem :: union #no_nil {

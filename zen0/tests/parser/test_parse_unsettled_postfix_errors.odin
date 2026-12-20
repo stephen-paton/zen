@@ -2,7 +2,7 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/parser"
+import "../../src/shared"
 
 @(test)
 test_parse_unsettled_postfix_errors :: proc(t: ^testing.T) {
@@ -17,7 +17,7 @@ test_parse_unsettled_postfix_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Unsettled_Parens, text = "(x)" },
         { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-    }, { parser.Problem_Expected { categories = { ._Name } } })
+    }, { shared.Problem_Expected { categories = { ._Name } } })
 
     expect_expression(t, "g(a)(x", {
         { depth = 0, kind = ._File, text = "g(a)(x" },
@@ -29,5 +29,5 @@ test_parse_unsettled_postfix_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Unsettled_Parens, text = "(x" },
         { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-    }, { parser.Problem_Expected { tokens = { ._Paren_Close } } })
+    }, { shared.Problem_Expected { tokens = { ._Paren_Close } } })
 }

@@ -2,11 +2,11 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/lexer"
 import "../../src/parser"
+import "../../src/shared"
 
 // Expect `src`, parsed as a whole file, to attach exactly the `expected` doc comments, with exactly the `expected_diagnostics`
-expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expected_diagnostics: []parser.Problem = {}, loc := #caller_location) {
+expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expected_diagnostics: []shared.Problem = {}, loc := #caller_location) {
     fixture := make_fixture(src)
     defer delete_fixture(&fixture)
 
@@ -15,7 +15,7 @@ expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expecte
     parser.parse_file(p)
 
     tree := parser.build_tree(p)
-    defer parser.delete_tree(&tree)
+    defer shared.delete_tree(&tree)
 
     parser.attach_docs(&tree, fixture.token_list[:])
 
@@ -25,7 +25,7 @@ expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expecte
         doc := tree.docs[i]
         node := tree.nodes[doc.node_index]
 
-        testing.expect_value(t, lexer.token_text(src, fixture.token_list[doc.token_index]), expected[i].comment, loc)
+        testing.expect_value(t, shared.token_text(src, fixture.token_list[doc.token_index]), expected[i].comment, loc)
         testing.expect_value(t, node.kind, expected[i].kind, loc)
         testing.expect_value(t, node_text(src, fixture.token_list[:], node), expected[i].text, loc)
     }

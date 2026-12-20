@@ -1,11 +1,11 @@
 package zen0__parser
 
-import "../lexer"
+import "../shared"
 
 // Indices into `token_list` of the tokens that the parser sees, in order
 //
 // A run of newlines (with any trivia between them) that ends in `|:` is treated as trivia, along with the `|:`
-significant_token_indices :: proc(token_list: []lexer.Token) -> (indices: [dynamic]i32) {
+significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dynamic]i32) {
     for i := 0; i < len(token_list); i += 1 {
         kind := token_list[i].kind
 

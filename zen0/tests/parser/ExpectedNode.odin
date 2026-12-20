@@ -1,9 +1,9 @@
 package zen0__tests__parser
 
-import "../../src/parser"
+import "../../src/shared"
 
 ExpectedNode :: struct {
     depth: int,
-    kind: parser.NodeKind,
+    kind: shared.NodeKind,
     text: string,
 }

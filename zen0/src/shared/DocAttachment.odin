@@ -1,4 +1,4 @@
-package zen0__parser
+package zen0__shared
 
 // A doc comment and the node it documents
 DocAttachment :: struct {

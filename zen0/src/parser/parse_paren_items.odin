@@ -1,10 +1,12 @@
 package zen0__parser
 
+import "../shared"
+
 // Parse `( item, item, )`, completing each item as a node of `kind`
 //
 // An item is `value` or `name = value` (the name any single identifier), items are separated by commas (with an optional trailing comma),
 // and newlines between items and around commas mean nothing
-parse_paren_items :: proc(parser: ^Parser, kind: NodeKind) {
+parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
     // the closers that end the list (its own `)`, or an enclosing `}` or `]` when the `)` is missing)
     end := PAREN_ITEM_RECOVERY - { ._Comma }
 
@@ -34,7 +36,7 @@ parse_paren_items :: proc(parser: ^Parser, kind: NodeKind) {
 
             _ = complete(parser, item, kind)
         } else {
-            error(parser, Problem_Expected { categories = { ._Expression } })
+            error(parser, shared.Problem_Expected { categories = { ._Expression } })
             recover(parser, PAREN_ITEM_RECOVERY)
         }
 
@@ -43,7 +45,7 @@ parse_paren_items :: proc(parser: ^Parser, kind: NodeKind) {
         if current(parser) in end || at(parser, ._EOF) { break }
 
         if !at(parser, ._Comma) {
-            error(parser, Problem_Expected { tokens = { ._Comma, ._Paren_Close } })
+            error(parser, shared.Problem_Expected { tokens = { ._Comma, ._Paren_Close } })
             recover(parser, PAREN_ITEM_RECOVERY)
 
             if !at(parser, ._Comma) { break }
@@ -54,5 +56,5 @@ parse_paren_items :: proc(parser: ^Parser, kind: NodeKind) {
     }
 
     if at(parser, ._Paren_Close) { bump(parser) }
-    else { error(parser, Problem_Expected { tokens = { ._Paren_Close } }) }
+    else { error(parser, shared.Problem_Expected { tokens = { ._Paren_Close } }) }
 }

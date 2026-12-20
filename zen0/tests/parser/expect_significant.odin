@@ -4,6 +4,7 @@ import "core:testing"
 
 import "../../src/lexer"
 import "../../src/parser"
+import "../../src/shared"
 
 // Expect the significant tokens of `src` to be exactly `expected`
 expect_significant :: proc(t: ^testing.T, src: string, expected: []ExpectedToken, loc := #caller_location) {
@@ -19,6 +20,6 @@ expect_significant :: proc(t: ^testing.T, src: string, expected: []ExpectedToken
         token := token_list[indices[i]]
 
         testing.expect_value(t, token.kind, expected[i].kind, loc)
-        testing.expect_value(t, lexer.token_text(src, token), expected[i].text, loc)
+        testing.expect_value(t, shared.token_text(src, token), expected[i].text, loc)
     }
 }

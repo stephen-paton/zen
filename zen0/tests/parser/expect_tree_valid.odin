@@ -2,13 +2,12 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/lexer"
-import "../../src/parser"
+import "../../src/shared"
 
 // Expect the tree to be well formed
 //
 // (the root covers every token, so the tree is lossless, every child lies within its parent, and siblings are in order without overlapping)
-expect_tree_valid :: proc(t: ^testing.T, token_list: []lexer.Token, tree: ^parser.Tree, loc := #caller_location) {
+expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shared.Tree, loc := #caller_location) {
     if !testing.expect(t, len(tree.nodes) > 0, "tree has no root", loc = loc) { return }
 
     root := tree.nodes[0]

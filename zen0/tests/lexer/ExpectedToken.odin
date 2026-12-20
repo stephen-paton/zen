@@ -1,8 +1,8 @@
 package zen0__tests__lexer
 
-import "../../src/lexer"
+import "../../src/shared"
 
 ExpectedToken :: struct {
-    kind: lexer.TokenKind,
+    kind: shared.TokenKind,
     text: string,
 }

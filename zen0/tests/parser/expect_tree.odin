@@ -2,11 +2,10 @@ package zen0__tests__parser
 
 import "core:testing"
 
-import "../../src/lexer"
-import "../../src/parser"
+import "../../src/shared"
 
 // Expect the tree, in preorder, to be exactly `expected`
-expect_tree :: proc(t: ^testing.T, src: string, token_list: []lexer.Token, tree: ^parser.Tree, expected: []ExpectedNode, loc := #caller_location) {
+expect_tree :: proc(t: ^testing.T, src: string, token_list: []shared.Token, tree: ^shared.Tree, expected: []ExpectedNode, loc := #caller_location) {
     depths := make([]int, len(tree.nodes))
     defer delete(depths)
 

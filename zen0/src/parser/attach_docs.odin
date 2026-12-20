@@ -1,6 +1,6 @@
 package zen0__parser
 
-import "../lexer"
+import "../shared"
 
 // Attach each doc comment to the item it documents, recording a diagnostic for any that documents nothing
 //
@@ -11,7 +11,7 @@ import "../lexer"
 // `|^` documents the file (and must come before the first item)
 //
 // Where several items start or end at the same token (which only happens after an error, such as an unclosed brace), the innermost one is documented
-attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
+attach_docs :: proc(tree: ^shared.Tree, token_list: []shared.Token) {
     // the innermost item starting at, and ending just after, each token (or -1)
     starting := make([]i32, len(token_list))
     defer delete(starting)
@@ -44,7 +44,7 @@ attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
             case ._Comment_Doc_File:
                 if token_index < first_item_start { node_index = 0 }
                 else {
-                    append(&tree.diagnostics, { problem = Problem_DocFileLate {}, token_index = token_index })
+                    append(&tree.diagnostics, { problem = shared.Problem_DocFileLate {}, token_index = token_index })
 
                     continue
                 }
@@ -65,7 +65,7 @@ attach_docs :: proc(tree: ^Tree, token_list: []lexer.Token) {
         }
 
         if node_index == -1 {
-            append(&tree.diagnostics, { problem = Problem_DocOrphan {}, token_index = token_index })
+            append(&tree.diagnostics, { problem = shared.Problem_DocOrphan {}, token_index = token_index })
 
             continue
         }

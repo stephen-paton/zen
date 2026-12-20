@@ -1,4 +1,4 @@
-package zen0__parser
+package zen0__shared
 
 // Something expected that many different tokens could begin
 ExpectedCategory :: enum u8 {

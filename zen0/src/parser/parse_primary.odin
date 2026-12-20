@@ -1,5 +1,7 @@
 package zen0__parser
 
+import "../shared"
+
 // Parse a name (an identifier or `@`), a bare `_`, a group, a brace literal, a block or an `@if`
 //
 // A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
@@ -38,7 +40,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
     }
 
     if !is_expression_start(current(parser)) {
-        error(parser, Problem_Expected { categories = { ._Expression } })
+        error(parser, shared.Problem_Expected { categories = { ._Expression } })
 
         return
     }
@@ -47,7 +49,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
 
     if at(parser, ._Identifier_Type) { shape = ._Type }
 
-    kind := NodeKind._Name_Referenced
+    kind := shared.NodeKind._Name_Referenced
 
     if at(parser, ._Underscore) { kind = ._Unsettled_Blank }
 

@@ -1,4 +1,4 @@
-package zen0__parser
+package zen0__shared
 
 NodeKind :: enum u8 {
     _Error,               // Anything malformed

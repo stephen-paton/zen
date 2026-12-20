@@ -1,7 +1,9 @@
 package zen0__lexer
 
+import "../shared"
+
 // The kind of the keyword `text` (including its `@`), or `_Keyword` if it has no kind of its own
-keyword_kind :: proc(text: string) -> (kind: TokenKind) {
+keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
     switch text {
         case "@do":
             kind = ._Keyword_Do

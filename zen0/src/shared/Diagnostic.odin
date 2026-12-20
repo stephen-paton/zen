@@ -1,4 +1,4 @@
-package zen0__parser
+package zen0__shared
 
 Diagnostic :: struct {
     problem: Problem,
