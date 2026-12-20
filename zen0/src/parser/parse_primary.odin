@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parse a name (an identifier, `@` or `_`), a brace literal or a block
+// Parse a name (an identifier, `@` or `_`), a brace literal, a block or an `@if`
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
 parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: bool, ok: bool) {
@@ -13,6 +13,13 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, is_type: 
 
     if at(parser, ._Keyword_Do) {
         completed = parse_block(parser)
+        ok = true
+
+        return
+    }
+
+    if at(parser, ._Keyword_If) {
+        completed = parse_if(parser)
         ok = true
 
         return

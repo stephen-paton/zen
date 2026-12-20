@@ -1,0 +1,149 @@
+package zen0__tests__parser
+
+import "core:testing"
+
+@(test)
+test_parse_if :: proc(t: ^testing.T) {
+    expect_expression(t, "@if a @do { b }", {
+        { depth = 0, kind = ._File, text = "@if a @do { b }" },
+        { depth = 1, kind = ._If, text = "@if a @do { b }" },
+        { depth = 2, kind = ._Branch, text = "@if a @do { b }" },
+        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._Block, text = "@do { b }" },
+        { depth = 4, kind = ._Name, text = "b" },
+    })
+
+    expect_expression(t, "@if a @do { b } @elif c @do { d } @elif e @do { f } @else @do { g }", {
+        { depth = 0, kind = ._File, text = "@if a @do { b } @elif c @do { d } @elif e @do { f } @else @do { g }" },
+        { depth = 1, kind = ._If, text = "@if a @do { b } @elif c @do { d } @elif e @do { f } @else @do { g }" },
+        { depth = 2, kind = ._Branch, text = "@if a @do { b }" },
+        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._Block, text = "@do { b }" },
+        { depth = 4, kind = ._Name, text = "b" },
+        { depth = 2, kind = ._Branch, text = "@elif c @do { d }" },
+        { depth = 3, kind = ._Name, text = "c" },
+        { depth = 3, kind = ._Block, text = "@do { d }" },
+        { depth = 4, kind = ._Name, text = "d" },
+        { depth = 2, kind = ._Branch, text = "@elif e @do { f }" },
+        { depth = 3, kind = ._Name, text = "e" },
+        { depth = 3, kind = ._Block, text = "@do { f }" },
+        { depth = 4, kind = ._Name, text = "f" },
+        { depth = 2, kind = ._Branch, text = "@else @do { g }" },
+        { depth = 3, kind = ._Block, text = "@do { g }" },
+        { depth = 4, kind = ._Name, text = "g" },
+    })
+
+    // newlines before an `@elif` or `@else` mean nothing
+    expect_expression(t, "@if a @do {\n    b\n}\n\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}", {
+        { depth = 0, kind = ._File, text = "@if a @do {\n    b\n}\n\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}" },
+        { depth = 1, kind = ._If, text = "@if a @do {\n    b\n}\n\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}" },
+        { depth = 2, kind = ._Branch, text = "@if a @do {\n    b\n}" },
+        { depth = 3, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._Block, text = "@do {\n    b\n}" },
+        { depth = 4, kind = ._Name, text = "b" },
+        { depth = 2, kind = ._Branch, text = "@elif c @do {\n    d\n}" },
+        { depth = 3, kind = ._Name, text = "c" },
+        { depth = 3, kind = ._Block, text = "@do {\n    d\n}" },
+        { depth = 4, kind = ._Name, text = "d" },
+        { depth = 2, kind = ._Branch, text = "@else @do {\n    e\n}" },
+        { depth = 3, kind = ._Block, text = "@do {\n    e\n}" },
+        { depth = 4, kind = ._Name, text = "e" },
+    })
+
+    // the condition rule (a type followed by `@do` is not a construction in a condition)
+    expect_expression(t, "@if A @do { b }", {
+        { depth = 0, kind = ._File, text = "@if A @do { b }" },
+        { depth = 1, kind = ._If, text = "@if A @do { b }" },
+        { depth = 2, kind = ._Branch, text = "@if A @do { b }" },
+        { depth = 3, kind = ._Name, text = "A" },
+        { depth = 3, kind = ._Block, text = "@do { b }" },
+        { depth = 4, kind = ._Name, text = "b" },
+    })
+
+    // the rule reaches into the value of a construction
+    expect_expression(t, "@if A B @do { c }", {
+        { depth = 0, kind = ._File, text = "@if A B @do { c }" },
+        { depth = 1, kind = ._If, text = "@if A B @do { c }" },
+        { depth = 2, kind = ._Branch, text = "@if A B @do { c }" },
+        { depth = 3, kind = ._Construction, text = "A B" },
+        { depth = 4, kind = ._Name, text = "A" },
+        { depth = 4, kind = ._Name, text = "B" },
+        { depth = 3, kind = ._Block, text = "@do { c }" },
+        { depth = 4, kind = ._Name, text = "c" },
+    })
+
+    // the rule is lifted inside a brace literal in the condition
+    expect_expression(t, "@if A { B @do { c } } @do { d }", {
+        { depth = 0, kind = ._File, text = "@if A { B @do { c } } @do { d }" },
+        { depth = 1, kind = ._If, text = "@if A { B @do { c } } @do { d }" },
+        { depth = 2, kind = ._Branch, text = "@if A { B @do { c } } @do { d }" },
+        { depth = 3, kind = ._Construction, text = "A { B @do { c } }" },
+        { depth = 4, kind = ._Name, text = "A" },
+        { depth = 4, kind = ._BraceLiteral, text = "{ B @do { c } }" },
+        { depth = 5, kind = ._BraceItem, text = "B @do { c }" },
+        { depth = 6, kind = ._Construction, text = "B @do { c }" },
+        { depth = 7, kind = ._Name, text = "B" },
+        { depth = 7, kind = ._Block, text = "@do { c }" },
+        { depth = 8, kind = ._Name, text = "c" },
+        { depth = 3, kind = ._Block, text = "@do { d }" },
+        { depth = 4, kind = ._Name, text = "d" },
+    })
+
+    // a block is an expression, so it can be a condition
+    expect_expression(t, "@if @do { a } @do { b }", {
+        { depth = 0, kind = ._File, text = "@if @do { a } @do { b }" },
+        { depth = 1, kind = ._If, text = "@if @do { a } @do { b }" },
+        { depth = 2, kind = ._Branch, text = "@if @do { a } @do { b }" },
+        { depth = 3, kind = ._Block, text = "@do { a }" },
+        { depth = 4, kind = ._Name, text = "a" },
+        { depth = 3, kind = ._Block, text = "@do { b }" },
+        { depth = 4, kind = ._Name, text = "b" },
+    })
+
+    // an `@if` is an expression, so it can be constructed from
+    expect_file(t, "x :: U8 @if a @do { b } @else @do { c }", {
+        { depth = 0, kind = ._File, text = "x :: U8 @if a @do { b } @else @do { c }" },
+        { depth = 1, kind = ._Declaration, text = "x :: U8 @if a @do { b } @else @do { c }" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._Construction, text = "U8 @if a @do { b } @else @do { c }" },
+        { depth = 3, kind = ._Name, text = "U8" },
+        { depth = 3, kind = ._If, text = "@if a @do { b } @else @do { c }" },
+        { depth = 4, kind = ._Branch, text = "@if a @do { b }" },
+        { depth = 5, kind = ._Name, text = "a" },
+        { depth = 5, kind = ._Block, text = "@do { b }" },
+        { depth = 6, kind = ._Name, text = "b" },
+        { depth = 4, kind = ._Branch, text = "@else @do { c }" },
+        { depth = 5, kind = ._Block, text = "@do { c }" },
+        { depth = 6, kind = ._Name, text = "c" },
+    })
+
+    // the newlines after a chain are not part of it
+    expect_file(t, "x :: @if a @do { b }\n\ny :: c", {
+        { depth = 0, kind = ._File, text = "x :: @if a @do { b }\n\ny :: c" },
+        { depth = 1, kind = ._Declaration, text = "x :: @if a @do { b }" },
+        { depth = 2, kind = ._Name, text = "x" },
+        { depth = 2, kind = ._If, text = "@if a @do { b }" },
+        { depth = 3, kind = ._Branch, text = "@if a @do { b }" },
+        { depth = 4, kind = ._Name, text = "a" },
+        { depth = 4, kind = ._Block, text = "@do { b }" },
+        { depth = 5, kind = ._Name, text = "b" },
+        { depth = 1, kind = ._Declaration, text = "y :: c" },
+        { depth = 2, kind = ._Name, text = "y" },
+        { depth = 2, kind = ._Name, text = "c" },
+    })
+
+    // a chain as a line of a block, with the next line after it
+    expect_expression(t, "@do {\n    @if a @do { b }\n    @else @do { c }\n    d\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    @if a @do { b }\n    @else @do { c }\n    d\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    @if a @do { b }\n    @else @do { c }\n    d\n}" },
+        { depth = 2, kind = ._If, text = "@if a @do { b }\n    @else @do { c }" },
+        { depth = 3, kind = ._Branch, text = "@if a @do { b }" },
+        { depth = 4, kind = ._Name, text = "a" },
+        { depth = 4, kind = ._Block, text = "@do { b }" },
+        { depth = 5, kind = ._Name, text = "b" },
+        { depth = 3, kind = ._Branch, text = "@else @do { c }" },
+        { depth = 4, kind = ._Block, text = "@do { c }" },
+        { depth = 5, kind = ._Name, text = "c" },
+        { depth = 2, kind = ._Name, text = "d" },
+    })
+}
