@@ -5,4 +5,12 @@ Diagnostic :: union #no_nil {
     Diagnostic_Expected,
     Diagnostic_DocOrphan,
     Diagnostic_DocFileLate,
+    Diagnostic_NumberDigit,
+    Diagnostic_NumberSeparator,
+    Diagnostic_NumberNoDigits,
+    Diagnostic_NumberNoPower,
+    Diagnostic_NumberNoBase,
+    Diagnostic_NumberPoint,
+    Diagnostic_NumberScaleRepeated,
+    Diagnostic_NumberBase,
 }

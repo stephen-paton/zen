@@ -8,8 +8,9 @@ import "../../src/shared"
 
 // Expect the significant tokens of `src` to be exactly `expected`
 expect_significant :: proc(t: ^testing.T, src: string, expected: []ExpectedToken, loc := #caller_location) {
-    token_list := lexer.lex_all(src)
+    token_list, lexer_diagnostics := lexer.lex_all(src)
     defer delete(token_list)
+    defer delete(lexer_diagnostics)
 
     indices := parser.significant_token_indices(token_list[:])
     defer delete(indices)

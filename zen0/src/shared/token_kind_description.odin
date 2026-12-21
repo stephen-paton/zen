@@ -55,6 +55,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "a value identifier"
         case ._Identifier_Variant:
             description = "a variant identifier"
+        case ._Number:
+            description = "a number"
         case ._Comment:
             description = "a comment"
         case ._Comment_Doc_File:

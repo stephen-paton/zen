@@ -6,8 +6,9 @@ import "../../src/lexer"
 
 // Expect `src` to lex to a list of contiguous non-empty tokens, ending with an empty `_EOF` token at the end of `src`
 expect_lossless :: proc(t: ^testing.T, src: string, loc := #caller_location) {
-    token_list := lexer.lex_all(src)
+    token_list, diagnostics := lexer.lex_all(src)
     defer delete(token_list)
+    defer delete(diagnostics)
 
     pos := i32(0)
 

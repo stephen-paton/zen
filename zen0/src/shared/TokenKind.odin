@@ -27,6 +27,7 @@ TokenKind :: enum u8 {
     _Identifier_Type,    // `[A-Z][A-Za-z0-9_]*`
     _Identifier_Value,   // `[a-z][A-Za-z0-9_]*`
     _Identifier_Variant, // `_[A-Za-z0-9_]+`
+    _Number,             // `[0-9]` then letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly after a `p` (judged by `validate_number`)
     _Comment,            // `|-` to end of line (or optional closer `-|`)
     _Comment_Doc_File,   // `|^` to end of line
     _Comment_Doc_Next,   // `|>` to end of line

@@ -5,10 +5,13 @@ import "core:testing"
 import "../../src/lexer"
 import "../../src/shared"
 
-// Expect `src` to lex to the `expected` token list
+// Expect `src` to lex to the `expected` token list, with no diagnostics
 expect_tokens :: proc(t: ^testing.T, src: string, expected: []ExpectedToken, loc := #caller_location) {
-    token_list := lexer.lex_all(src)
+    token_list, diagnostics := lexer.lex_all(src)
     defer delete(token_list)
+    defer delete(diagnostics)
+
+    testing.expect_value(t, len(diagnostics), 0, loc)
 
     testing.expect_value(t, len(token_list), len(expected), loc)
 

@@ -5,6 +5,8 @@ import "core:unicode/utf8"
 import "../shared"
 
 next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
+    defer lexer.token_index += 1
+
     start := lexer.pos
 
     if lexer.pos >= len(lexer.src) {
@@ -82,6 +84,13 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             consume_identifier_chars(lexer)
 
             kind = ._Identifier_Value
+        case char >= '0' && char <= '9':
+            lexer.pos += 1
+
+            consume_number_chars(lexer)
+            validate_number(lexer, start)
+
+            kind = ._Number
         case char == '.':
             lexer.pos += 1
 
