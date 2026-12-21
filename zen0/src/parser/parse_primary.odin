@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Parse a name (an identifier or `@`), a bare `_`, a group, a brace literal, a block or an `@if`
+// Parse a name (an identifier or `@`), a bare `_`, a number, a group, a brace literal, a block or an `@if`
 //
 // A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
 //
@@ -10,6 +10,18 @@ import "../shared"
 parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
     if at(parser, ._Paren_Open) {
         completed, shape = parse_group(parser)
+        ok = true
+
+        return
+    }
+
+    if at(parser, ._Number) {
+        literal := start(parser)
+
+        bump(parser)
+
+        completed = complete(parser, literal, ._Literal_Number)
+        shape = ._Value
         ok = true
 
         return
