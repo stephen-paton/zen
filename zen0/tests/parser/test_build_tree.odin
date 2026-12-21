@@ -135,7 +135,7 @@ test_build_tree :: proc(t: ^testing.T) {
         parser.bump(p) // _a
         parser.bump(p) // }
 
-        _ = parser.complete(p, literal, ._BraceLiteral)
+        _ = parser.complete(p, literal, ._Literal_Brace)
         _ = parser.complete(p, construction, ._Construction)
         _ = parser.complete(p, root, ._File)
 
@@ -147,7 +147,7 @@ test_build_tree :: proc(t: ^testing.T) {
             { depth = 0, kind = ._File, text = src },
             { depth = 1, kind = ._Construction, text = src },
             { depth = 2, kind = ._MemberAccess, text = "@.Enum" },
-            { depth = 2, kind = ._BraceLiteral, text = "{ _a }" }
+            { depth = 2, kind = ._Literal_Brace, text = "{ _a }" }
         })
     }
 

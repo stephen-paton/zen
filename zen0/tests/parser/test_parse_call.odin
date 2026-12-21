@@ -87,7 +87,7 @@ test_parse_call :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "f" },
         { depth = 3, kind = ._Argument, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-        { depth = 2, kind = ._BraceLiteral, text = "{ _a }" },
+        { depth = 2, kind = ._Literal_Brace, text = "{ _a }" },
         { depth = 3, kind = ._Unsettled_BraceItem, text = "_a" },
         { depth = 4, kind = ._Name_Referenced, text = "_a" },
     })

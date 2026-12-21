@@ -79,7 +79,7 @@ test_parse_if :: proc(t: ^testing.T) {
         { depth = 2, kind = ._IfBranch, text = "@if A { B @do { c } } @do { d }" },
         { depth = 3, kind = ._Construction, text = "A { B @do { c } }" },
         { depth = 4, kind = ._Name_Referenced, text = "A" },
-        { depth = 4, kind = ._BraceLiteral, text = "{ B @do { c } }" },
+        { depth = 4, kind = ._Literal_Brace, text = "{ B @do { c } }" },
         { depth = 5, kind = ._Unsettled_BraceItem, text = "B @do { c }" },
         { depth = 6, kind = ._Construction, text = "B @do { c }" },
         { depth = 7, kind = ._Name_Referenced, text = "B" },

@@ -11,7 +11,7 @@ NodeKind :: enum u8 {
     _Infer,               // A bare `_` as the whole type of a declaration (`name : _ = value`)
     _MemberAccess,        // `a.b`
     _Construction,        // `T val`
-    _BraceLiteral,        // `{ item, item, }`
+    _Literal_Brace,       // `{ item, item, }`
     _Unsettled_BraceItem, // One item of a brace literal (unsettled until the type it constructs is known)
     _Group,               // `(expression)` (it takes the shape of the expression inside it)
     _Call,                // `f(argument, argument, )`, where `f` is a value

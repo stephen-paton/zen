@@ -41,7 +41,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     if at(parser, ._Brace_Close) { bump(parser) }
     else { error_expected(parser, tokens = { ._Brace_Close }) }
 
-    completed = complete(parser, literal, ._BraceLiteral)
+    completed = complete(parser, literal, ._Literal_Brace)
 
     return
 }

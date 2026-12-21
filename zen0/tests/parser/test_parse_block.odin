@@ -80,7 +80,7 @@ test_parse_block :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do {\n    x :: {\n        _a,\n    }\n}" },
         { depth = 2, kind = ._Declaration, text = "x :: {\n        _a,\n    }" },
         { depth = 3, kind = ._Name_Declared, text = "x" },
-        { depth = 3, kind = ._BraceLiteral, text = "{\n        _a,\n    }" },
+        { depth = 3, kind = ._Literal_Brace, text = "{\n        _a,\n    }" },
         { depth = 4, kind = ._Unsettled_BraceItem, text = "_a" },
         { depth = 5, kind = ._Name_Referenced, text = "_a" },
     })
