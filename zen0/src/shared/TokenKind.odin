@@ -2,7 +2,7 @@ package zen0__shared
 
 // The kind of a token
 TokenKind :: enum u8 {
-    _Unknown,                    // A character no other token starts with (one character, decoded as UTF-8)
+    _Unknown,                    // A character that no token can begin with here (one character, decoded as UTF-8)
     _EOF,                        // The end of the file (zero length)
     _Dot,                        // `.`
     _Underscore,                 // `_`
@@ -15,6 +15,12 @@ TokenKind :: enum u8 {
     _Brace_Close,                // `}`
     _Bracket_Open,               // `[`
     _Bracket_Close,              // `]`
+    _Equals_Equals,              // `==`
+    _Bang_Equals,                // `!=`
+    _LessThan,                   // `<`
+    _LessThan_Equals,            // `<=`
+    _GreaterThan,                // `>`
+    _GreaterThan_Equals,         // `>=`
     _Plus,                       // `+`
     _Plus_Percent,               // `+%`
     _Plus_Pipe,                  // `+|`

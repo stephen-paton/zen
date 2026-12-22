@@ -29,6 +29,18 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`[`"
         case ._Bracket_Close:
             description = "`]`"
+        case ._Equals_Equals:
+            description = "`==`"
+        case ._Bang_Equals:
+            description = "`!=`"
+        case ._LessThan:
+            description = "`<`"
+        case ._LessThan_Equals:
+            description = "`<=`"
+        case ._GreaterThan:
+            description = "`>`"
+        case ._GreaterThan_Equals:
+            description = "`>=`"
         case ._Plus:
             description = "`+`"
         case ._Plus_Percent:

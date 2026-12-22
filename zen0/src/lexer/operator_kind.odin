@@ -5,6 +5,20 @@ import "../shared"
 // Returns the kind of the operator `text` (which must be one of the operators `lex_operator` consumes)
 operator_kind :: proc(text: string) -> (kind: shared.TokenKind) {
     switch text {
+        case "=":
+            kind = ._Equals
+        case "==":
+            kind = ._Equals_Equals
+        case "!=":
+            kind = ._Bang_Equals
+        case "<":
+            kind = ._LessThan
+        case "<=":
+            kind = ._LessThan_Equals
+        case ">":
+            kind = ._GreaterThan
+        case ">=":
+            kind = ._GreaterThan_Equals
         case "+":
             kind = ._Plus
         case "+%":
