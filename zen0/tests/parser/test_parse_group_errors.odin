@@ -27,10 +27,10 @@ test_parse_group_errors :: proc(t: ^testing.T) {
     expect_expression(t, "@do {\n    x :: (a, b\n    c\n}", {
         { depth = 0, kind = ._File, text = "@do {\n    x :: (a, b\n    c\n}" },
         { depth = 1, kind = ._Block, text = "@do {\n    x :: (a, b\n    c\n}" },
-        { depth = 2, kind = ._Declaration, text = "x :: (a, b\n    c\n" },
+        { depth = 2, kind = ._Declaration, text = "x :: (a, b\n    c" },
         { depth = 3, kind = ._Name_Declared, text = "x" },
-        { depth = 3, kind = ._Group, text = "(a, b\n    c\n" },
+        { depth = 3, kind = ._Group, text = "(a, b\n    c" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 4, kind = ._Error, text = ", b\n    c\n" },
+        { depth = 4, kind = ._Error, text = ", b\n    c" },
     }, { { message = "expected `)`, found `,`", at = "," }, { message = "expected `)`, found `}`", at = "}" } })
 }

@@ -13,7 +13,7 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
 
     expect_expression(t, "{ _a,\n", {
         { depth = 0, kind = ._File, text = "{ _a,\n" },
-        { depth = 1, kind = ._Literal_Brace, text = "{ _a,\n" },
+        { depth = 1, kind = ._Literal_Brace, text = "{ _a," },
         { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
     }, { { message = "expected `}`, found the end of the file", at = "" } })

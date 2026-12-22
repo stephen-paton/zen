@@ -12,6 +12,9 @@ NodeKind :: enum u8 {
     _Infer,               // A bare `_` as the whole type of a declaration (`name : _ = value`)
     _MemberAccess,        // `a.b`
     _Construction,        // `T val`
+    _Operation_Binary,    // `a + b` (any binary operator)
+    _Operation_Prefix,    // `-a` (any prefix operator)
+    _Unsettled_Operators, // An expression whose grouping is unsettled, its operators and operands left ungrouped (something that may be a type or a value is followed by `-`, `-%` or `-|`)
     _Literal_Number,      // `123`, `0h1.8x2p3` (any `_Number` token)
     _Literal_String,      // `"text"`, or a run of `|"` lines (with any `@raw` before an opener)
     _Interpolation,       // `@(expression)` in a string
@@ -26,6 +29,7 @@ NodeKind :: enum u8 {
     _TypeAnnotation,      // The type slot of a declaration (`: Type :`)
     _Block,               // `@do { line\n line }`
     _Assignment,          // `target = value` (a whole line)
+    _Assignment_Compound, // `target += value` (any compound operator, a whole line)
     _If,                  // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`
     _IfBranch,            // One arm of an `@if` (its keyword says whether a condition comes before the block)
 }

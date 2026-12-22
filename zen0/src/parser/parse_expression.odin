@@ -2,25 +2,24 @@ package zen0__parser
 
 // Parses an expression
 //
-// Anything that may be a type, followed by the start of another expression, is a construction (`T val`), where the
-// value is itself a whole expression (so `T x.y` is `T (x.y)`, and `A B c` is `A (B c)`)
-//
-// A construction may itself be a type, so the result keeps constructing (`A b c` is `(A b) c`)
+// If something that may be either a type or a value is followed by `-`, `-%` or `-|`, the operator may be binary (the
+// left is a value) or begin the value of a construction (the left is a type), and the two readings group the rest of
+// the expression differently, so the whole expression becomes one `_Unsettled_Operators` node, its operators and
+// operands left ungrouped for the checker (any grouping already closed off before that point is kept)
 //
 // In a condition, `@do` never begins a value (it begins the body instead)
 parse_expression :: proc(parser: ^Parser, in_condition := false) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    completed, shape, ok = parse_postfix(parser)
+    expression := start(parser)
 
-    if !ok { return }
+    unsettled: bool
 
-    for shape != ._Value && is_expression_start(current(parser)) && !(in_condition && at(parser, ._Keyword_Do)) {
-        construction := precede(parser, completed)
+    completed, shape, ok, unsettled = parse_binary(parser, 1, in_condition)
 
-        parse_expression(parser, in_condition)
-
-        completed = complete(parser, construction, ._Construction)
+    if unsettled {
+        completed = complete(parser, expression, ._Unsettled_Operators)
         shape = ._Unsettled
     }
+    else { abandon(parser, expression) }
 
     return
 }

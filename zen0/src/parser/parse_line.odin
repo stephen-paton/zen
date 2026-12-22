@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parses one line of a block (a declaration, an assignment or an expression)
+// Parses one line of a block (a declaration, an assignment, a compound assignment or an expression)
 //
 // A line starting with `@mut`, or with a name followed by `:`, is a declaration
 parse_line :: proc(parser: ^Parser) {
@@ -20,7 +20,9 @@ parse_line :: proc(parser: ^Parser) {
         return
     }
 
-    if !at(parser, ._Equals) { return }
+    is_compound := current(parser) in COMPOUND_ASSIGNMENT_OPERATORS
+
+    if !at(parser, ._Equals) && !is_compound { return }
 
     settle_blank(parser, target, ._Discard)
 
@@ -30,5 +32,6 @@ parse_line :: proc(parser: ^Parser) {
 
     if _, _, value_ok := parse_expression(parser); !value_ok { recover(parser, BLOCK_LINE_RECOVERY) }
 
-    _ = complete(parser, assignment, ._Assignment)
+    if is_compound { _ = complete(parser, assignment, ._Assignment_Compound) }
+    else { _ = complete(parser, assignment, ._Assignment) }
 }
