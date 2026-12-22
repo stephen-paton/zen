@@ -1,0 +1,28 @@
+package zen0__parser
+
+// Where the interpolation whose `@(` is the next significant token ends, as an index into `significant_indices`
+//
+// It ends at its own `)`, or (if the lexer closed it at the end of its line) at the first significant token after that line
+interpolation_end :: proc(parser: ^Parser) -> (end_pos: int) {
+    stop_index := int(parser.significant_indices[parser.pos]) + 1
+    depth := 0
+
+    for ; ; stop_index += 1 {
+        kind := parser.token_list[stop_index].kind
+
+        if kind == ._Newline || kind == ._EOF { break }
+
+        if kind == ._Interpolation_Open { depth += 1 }
+        else if kind == ._Interpolation_Close {
+            if depth == 0 { break }
+
+            depth -= 1
+        }
+    }
+
+    end_pos = parser.pos + 1
+
+    for int(parser.significant_indices[end_pos]) < stop_index { end_pos += 1 }
+
+    return
+}

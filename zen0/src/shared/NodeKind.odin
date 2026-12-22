@@ -12,6 +12,8 @@ NodeKind :: enum u8 {
     _MemberAccess,        // `a.b`
     _Construction,        // `T val`
     _Literal_Number,      // `123`, `0h1.8x2p3` (any `_Number` token)
+    _Literal_String,      // `"text"`, or a run of `|"` lines (with any `@raw` before an opener)
+    _Interpolation,       // `@(expression)` in a string
     _Literal_Brace,       // `{ item, item, }`
     _Unsettled_BraceItem, // One item of a brace literal (unsettled until the type it constructs is known)
     _Group,               // `(expression)` (it takes the shape of the expression inside it)
