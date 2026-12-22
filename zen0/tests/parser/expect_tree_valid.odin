@@ -6,8 +6,8 @@ import "../../src/shared"
 
 // Expects the tree to be well formed
 //
-// (the root covers every token, so the tree is lossless, every child lies within its parent, and siblings are in order
-// without overlapping)
+// Well formed means the root covers every token (so the tree is lossless), every child lies within its parent, and
+// siblings are in order without overlapping
 expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shared.Tree, loc := #caller_location) {
     if !testing.expect(t, len(tree.nodes) > 0, "tree has no root", loc = loc) { return }
 
