@@ -179,6 +179,8 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             lexer.pos += 1
 
             kind = ._Bracket_Close
+        case char == '+' || char == '-' || char == '*' || char == '/' || char == '%':
+            kind = lex_operator(lexer)
         case char == '@':
             lexer.pos += 1
 

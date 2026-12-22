@@ -24,7 +24,7 @@ test_continuation :: proc(t: ^testing.T) {
     input = "|:-c"
     expect_tokens(t, input, {
         { kind = ._Continuation, text = "|:" },
-        { kind = ._Unknown, text = "-" },
+        { kind = ._Minus, text = "-" },
         { kind = ._Identifier_Value, text = "c" },
         { kind = ._EOF, text = "" }
     })

@@ -2,42 +2,82 @@ package zen0__shared
 
 // The kind of a token
 TokenKind :: enum u8 {
-    _Unknown,             // A character no other token starts with (one character, decoded as UTF-8)
-    _EOF,                 // The end of the file (zero length)
-    _Dot,                 // `.`
-    _Underscore,          // `_`
-    _Colon,               // `:`
-    _Equals,              // `=`
-    _Comma,               // `,`
-    _Paren_Open,          // `(`
-    _Paren_Close,         // `)`
-    _Brace_Open,          // `{`
-    _Brace_Close,         // `}`
-    _Bracket_Open,        // `[`
-    _Bracket_Close,       // `]`
-    _BuiltinLibrary,      // `@`
-    _Keyword,             // `@[A-Za-z0-9_]+` (any keyword without a kind of its own)
-    _Keyword_Do,          // `@do`
-    _Keyword_If,          // `@if`
-    _Keyword_Elif,        // `@elif`
-    _Keyword_Else,        // `@else`
-    _Keyword_Mut,         // `@mut`
-    _Keyword_Raw,         // `@raw`
-    _Whitespace,          // `[ \t]+`
-    _Continuation,        // `|:` (the run of newlines before it is treated as trivia, so the line continues)
-    _Newline,             // `\n` or `\r\n`
-    _Identifier_Type,     // `[A-Z][A-Za-z0-9_]*`
-    _Identifier_Value,    // `[a-z][A-Za-z0-9_]*`
-    _Identifier_Variant,  // `_[A-Za-z0-9_]+`
-    _Number,              // `[0-9]` then letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly after a `p` (judged by `validate_number`)
-    _String_Open,         // `"` that opens an inline string
-    _String_Close,        // `"` that closes an inline string
-    _String_Line,         // `|"` (a line of a string, running to the end of the line)
-    _String_Text,         // A run of a string's text (with any escapes, judged by `validate_string_text`)
-    _Interpolation_Open,  // `@(` in a string's text (an expression follows)
-    _Interpolation_Close, // `)` that closes an interpolation
-    _Comment,             // `|-` to end of line (or optional closer `-|`)
-    _Comment_Doc_File,    // `|^` to end of line
-    _Comment_Doc_Next,    // `|>` to end of line
-    _Comment_Doc_Prev,    // `|<` to end of line
+    _Unknown,                    // A character no other token starts with (one character, decoded as UTF-8)
+    _EOF,                        // The end of the file (zero length)
+    _Dot,                        // `.`
+    _Underscore,                 // `_`
+    _Colon,                      // `:`
+    _Equals,                     // `=`
+    _Comma,                      // `,`
+    _Paren_Open,                 // `(`
+    _Paren_Close,                // `)`
+    _Brace_Open,                 // `{`
+    _Brace_Close,                // `}`
+    _Bracket_Open,               // `[`
+    _Bracket_Close,              // `]`
+    _Plus,                       // `+`
+    _Plus_Percent,               // `+%`
+    _Plus_Pipe,                  // `+|`
+    _Plus_Equals,                // `+=`
+    _Plus_Percent_Equals,        // `+%=`
+    _Plus_Pipe_Equals,           // `+|=`
+    _Minus,                      // `-`
+    _Minus_Percent,              // `-%`
+    _Minus_Pipe,                 // `-|`
+    _Minus_Equals,               // `-=`
+    _Minus_Percent_Equals,       // `-%=`
+    _Minus_Pipe_Equals,          // `-|=`
+    _Star,                       // `*`
+    _Star_Percent,               // `*%`
+    _Star_Pipe,                  // `*|`
+    _Star_Equals,                // `*=`
+    _Star_Percent_Equals,        // `*%=`
+    _Star_Pipe_Equals,           // `*|=`
+    _Star_Star,                  // `**`
+    _Star_Star_Percent,          // `**%`
+    _Star_Star_Pipe,             // `**|`
+    _Star_Star_Equals,           // `**=`
+    _Star_Star_Percent_Equals,   // `**%=`
+    _Star_Star_Pipe_Equals,      // `**|=`
+    _Slash,                      // `/`
+    _Slash_Percent,              // `/%`
+    _Slash_Pipe,                 // `/|`
+    _Slash_Equals,               // `/=`
+    _Slash_Percent_Equals,       // `/%=`
+    _Slash_Pipe_Equals,          // `/|=`
+    _Slash_Slash,                // `//`
+    _Slash_Slash_Percent,        // `//%`
+    _Slash_Slash_Pipe,           // `//|`
+    _Slash_Slash_Equals,         // `//=`
+    _Slash_Slash_Percent_Equals, // `//%=`
+    _Slash_Slash_Pipe_Equals,    // `//|=`
+    _Percent,                    // `%`
+    _Percent_Equals,             // `%=`
+    _Percent_Percent,            // `%%`
+    _Percent_Percent_Equals,     // `%%=`
+    _BuiltinLibrary,             // `@`
+    _Keyword,                    // `@[A-Za-z0-9_]+` (any keyword without a kind of its own)
+    _Keyword_Do,                 // `@do`
+    _Keyword_If,                 // `@if`
+    _Keyword_Elif,               // `@elif`
+    _Keyword_Else,               // `@else`
+    _Keyword_Mut,                // `@mut`
+    _Keyword_Raw,                // `@raw`
+    _Whitespace,                 // `[ \t]+`
+    _Continuation,               // `|:` (the run of newlines before it is treated as trivia, so the line continues)
+    _Newline,                    // `\n` or `\r\n`
+    _Identifier_Type,            // `[A-Z][A-Za-z0-9_]*`
+    _Identifier_Value,           // `[a-z][A-Za-z0-9_]*`
+    _Identifier_Variant,         // `_[A-Za-z0-9_]+`
+    _Number,                     // `[0-9]` then letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly after a `p` (judged by `validate_number`)
+    _String_Open,                // `"` that opens an inline string
+    _String_Close,               // `"` that closes an inline string
+    _String_Line,                // `|"` (a line of a string, running to the end of the line)
+    _String_Text,                // A run of a string's text (with any escapes, judged by `validate_string_text`)
+    _Interpolation_Open,         // `@(` in a string's text (an expression follows)
+    _Interpolation_Close,        // `)` that closes an interpolation
+    _Comment,                    // `|-` to end of line (or optional closer `-|`)
+    _Comment_Doc_File,           // `|^` to end of line
+    _Comment_Doc_Next,           // `|>` to end of line
+    _Comment_Doc_Prev,           // `|<` to end of line
 }

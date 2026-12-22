@@ -29,6 +29,86 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`[`"
         case ._Bracket_Close:
             description = "`]`"
+        case ._Plus:
+            description = "`+`"
+        case ._Plus_Percent:
+            description = "`+%`"
+        case ._Plus_Pipe:
+            description = "`+|`"
+        case ._Plus_Equals:
+            description = "`+=`"
+        case ._Plus_Percent_Equals:
+            description = "`+%=`"
+        case ._Plus_Pipe_Equals:
+            description = "`+|=`"
+        case ._Minus:
+            description = "`-`"
+        case ._Minus_Percent:
+            description = "`-%`"
+        case ._Minus_Pipe:
+            description = "`-|`"
+        case ._Minus_Equals:
+            description = "`-=`"
+        case ._Minus_Percent_Equals:
+            description = "`-%=`"
+        case ._Minus_Pipe_Equals:
+            description = "`-|=`"
+        case ._Star:
+            description = "`*`"
+        case ._Star_Percent:
+            description = "`*%`"
+        case ._Star_Pipe:
+            description = "`*|`"
+        case ._Star_Equals:
+            description = "`*=`"
+        case ._Star_Percent_Equals:
+            description = "`*%=`"
+        case ._Star_Pipe_Equals:
+            description = "`*|=`"
+        case ._Star_Star:
+            description = "`**`"
+        case ._Star_Star_Percent:
+            description = "`**%`"
+        case ._Star_Star_Pipe:
+            description = "`**|`"
+        case ._Star_Star_Equals:
+            description = "`**=`"
+        case ._Star_Star_Percent_Equals:
+            description = "`**%=`"
+        case ._Star_Star_Pipe_Equals:
+            description = "`**|=`"
+        case ._Slash:
+            description = "`/`"
+        case ._Slash_Percent:
+            description = "`/%`"
+        case ._Slash_Pipe:
+            description = "`/|`"
+        case ._Slash_Equals:
+            description = "`/=`"
+        case ._Slash_Percent_Equals:
+            description = "`/%=`"
+        case ._Slash_Pipe_Equals:
+            description = "`/|=`"
+        case ._Slash_Slash:
+            description = "`//`"
+        case ._Slash_Slash_Percent:
+            description = "`//%`"
+        case ._Slash_Slash_Pipe:
+            description = "`//|`"
+        case ._Slash_Slash_Equals:
+            description = "`//=`"
+        case ._Slash_Slash_Percent_Equals:
+            description = "`//%=`"
+        case ._Slash_Slash_Pipe_Equals:
+            description = "`//|=`"
+        case ._Percent:
+            description = "`%`"
+        case ._Percent_Equals:
+            description = "`%=`"
+        case ._Percent_Percent:
+            description = "`%%`"
+        case ._Percent_Percent_Equals:
+            description = "`%%=`"
         case ._BuiltinLibrary:
             description = "`@`"
         case ._Keyword:

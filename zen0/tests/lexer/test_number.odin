@@ -235,7 +235,7 @@ test_number :: proc(t: ^testing.T) {
     input = "1x10p-3-4"
     expect_tokens(t, input, {
         { kind = ._Number, text = "1x10p-3" },
-        { kind = ._Unknown, text = "-" },
+        { kind = ._Minus, text = "-" },
         { kind = ._Number, text = "4" },
         { kind = ._EOF, text = "" }
     })
@@ -244,7 +244,7 @@ test_number :: proc(t: ^testing.T) {
     input = "0h1e-3"
     expect_tokens(t, input, {
         { kind = ._Number, text = "0h1e" },
-        { kind = ._Unknown, text = "-" },
+        { kind = ._Minus, text = "-" },
         { kind = ._Number, text = "3" },
         { kind = ._EOF, text = "" }
     })
@@ -253,7 +253,7 @@ test_number :: proc(t: ^testing.T) {
     input = "1+2"
     expect_tokens(t, input, {
         { kind = ._Number, text = "1" },
-        { kind = ._Unknown, text = "+" },
+        { kind = ._Plus, text = "+" },
         { kind = ._Number, text = "2" },
         { kind = ._EOF, text = "" }
     })
