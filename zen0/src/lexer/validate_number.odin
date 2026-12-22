@@ -10,8 +10,6 @@ import "../shared"
 // The whole part and the fraction are in the prefix's base (decimal without one), and the scale's base and power are
 // always decimal
 validate_number :: proc(lexer: ^Lexer, start: int) {
-    Part :: enum { _Whole, _Fraction, _Base, _Power }
-
     text := lexer.src[start:lexer.pos]
 
     part := Part._Whole
@@ -128,4 +126,13 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     else if part == ._Base {
         append(&lexer.diagnostics, shared.Diagnostic_NumberNoPower { token_index = lexer.token_index, pos = i32(start + x_index) })
     }
+}
+
+// A part of a number, in the order they come
+@(private="file")
+Part :: enum {
+    _Whole,    // The digits before any `.`
+    _Fraction, // The digits after the `.`
+    _Base,     // The scale's base (after `x`)
+    _Power,    // The scale's power (after `p` and any sign)
 }
