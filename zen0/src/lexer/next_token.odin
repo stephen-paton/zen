@@ -9,10 +9,12 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
     start := lexer.pos
 
-    if len(lexer.modes) > 0 {
-        string_kind, ok := next_string_token(lexer)
+    if len(lexer.modes) > 0 && is_line_end(lexer) { close_modes(lexer) }
 
-        if ok {
+    if len(lexer.modes) > 0 {
+        if _, is_string := lexer.modes[len(lexer.modes) - 1].(LexerMode_String); is_string {
+            string_kind := next_string_token(lexer)
+
             token = { kind = string_kind, start = i32(start), length = i32(lexer.pos - start) }
 
             return
@@ -138,11 +140,28 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
         case char == '(':
             lexer.pos += 1
 
+            if len(lexer.modes) > 0 {
+                interpolation := &lexer.modes[len(lexer.modes) - 1].(LexerMode_Interpolation)
+
+                interpolation.depth += 1
+            }
+
             kind = ._Paren_Open
         case char == ')':
             lexer.pos += 1
 
             kind = ._Paren_Close
+
+            if len(lexer.modes) > 0 {
+                interpolation := &lexer.modes[len(lexer.modes) - 1].(LexerMode_Interpolation)
+
+                if interpolation.depth == 0 {
+                    pop(&lexer.modes)
+
+                    kind = ._Interpolation_Close
+                }
+                else { interpolation.depth -= 1 }
+            }
         case char == '{':
             lexer.pos += 1
 

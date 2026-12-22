@@ -85,6 +85,8 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             message = strings.clone("a scale's base must be at least 2", allocator)
         case Diagnostic_StringUnclosed:
             message = strings.clone("string has no closing `\"`", allocator)
+        case Diagnostic_InterpolationUnclosed:
+            message = strings.clone("`@(` has no closing `)`", allocator)
         case Diagnostic_StringEscape:
             text := token_list[variant.token_index]
             text_end := text.start + text.length

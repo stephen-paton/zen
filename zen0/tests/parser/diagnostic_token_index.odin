@@ -29,6 +29,8 @@ diagnostic_token_index :: proc(diagnostic: shared.Diagnostic) -> (token_index: i
             token_index = variant.token_index
         case shared.Diagnostic_StringUnclosed:
             token_index = variant.token_index
+        case shared.Diagnostic_InterpolationUnclosed:
+            token_index = variant.token_index
         case shared.Diagnostic_StringEscape:
             token_index = variant.token_index
         case shared.Diagnostic_StringUnicodeOpen:

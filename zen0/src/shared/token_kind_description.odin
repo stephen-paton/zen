@@ -67,6 +67,10 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`|\"`"
         case ._String_Text:
             description = "string text"
+        case ._Interpolation_Open:
+            description = "`@(`"
+        case ._Interpolation_Close:
+            description = "`)`"
         case ._Comment:
             description = "a comment"
         case ._Comment_Doc_File:

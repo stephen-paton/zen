@@ -2,19 +2,11 @@ package zen0__lexer
 
 import "../shared"
 
-// Lex the next part of the string the lexer is inside of (its text, or the `"` that closes it)
+// Lex the next part of the string the lexer is inside of (its text, a `@(` that opens an interpolation, or the `"` that closes it)
 //
-// At the end of a line (or the file) the string ends without a token, so `ok` is false and the caller lexes on as code (an inline string reports that it has no closing `"`)
-next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind, ok: bool) {
+// The caller closes everything the lexer is inside of at the end of a line, so the lexer is never there
+next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
     mode := lexer.modes[len(lexer.modes) - 1].(LexerMode_String)
-
-    if is_line_end(lexer) {
-        if !mode.is_line { append(&lexer.diagnostics, shared.Diagnostic_StringUnclosed { token_index = mode.opener_index }) }
-
-        pop(&lexer.modes)
-
-        return
-    }
 
     if !mode.is_line && lexer.src[lexer.pos] == '"' {
         lexer.pos += 1
@@ -22,7 +14,16 @@ next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind, ok: bool) {
         pop(&lexer.modes)
 
         kind = ._String_Close
-        ok = true
+
+        return
+    }
+
+    if !mode.is_raw && lexer.src[lexer.pos] == '@' && peek(lexer, 1) == '(' {
+        lexer.pos += 2
+
+        append(&lexer.modes, LexerMode_Interpolation { opener_index = lexer.token_index })
+
+        kind = ._Interpolation_Open
 
         return
     }
@@ -34,7 +35,6 @@ next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind, ok: bool) {
     if !mode.is_raw { validate_string_text(lexer, start) }
 
     kind = ._String_Text
-    ok = true
 
     return
 }
