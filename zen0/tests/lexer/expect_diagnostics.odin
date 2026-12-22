@@ -5,7 +5,7 @@ import "core:testing"
 import "../../src/lexer"
 import "../../src/shared"
 
-// Expect the lexer's diagnostics for `src` to be exactly `expected`, in order (each matched by its message, its number and where in that number it points)
+// Expect the lexer's diagnostics for `src` to be exactly `expected`, in order (each matched by its message, its token and where in that token it points)
 expect_diagnostics :: proc(t: ^testing.T, src: string, expected: []ExpectedDiagnostic, loc := #caller_location) {
     token_list, diagnostics := lexer.lex_all(src)
     defer delete(token_list)
@@ -21,14 +21,10 @@ expect_diagnostics :: proc(t: ^testing.T, src: string, expected: []ExpectedDiagn
 
         testing.expect_value(t, message, expected[i].message, loc)
 
-        token_index, pos, ok := number_diagnostic_location(diagnostic)
+        token_index, pos := diagnostic_location(diagnostic, token_list[:])
+        token := token_list[token_index]
 
-        if !testing.expect(t, ok, "not a number diagnostic", loc = loc) { continue }
-
-        number := token_list[token_index]
-
-        testing.expect_value(t, number.kind, shared.TokenKind._Number, loc)
-        testing.expect_value(t, shared.token_text(src, number), expected[i].number, loc)
-        testing.expect_value(t, src[pos:number.start + number.length], expected[i].at, loc)
+        testing.expect_value(t, shared.token_text(src, token), expected[i].token, loc)
+        testing.expect_value(t, src[pos:token.start + token.length], expected[i].at, loc)
     }
 }

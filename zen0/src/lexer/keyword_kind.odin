@@ -15,6 +15,8 @@ keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
             kind = ._Keyword_Else
         case "@mut":
             kind = ._Keyword_Mut
+        case "@raw":
+            kind = ._Keyword_Raw
         case:
             kind = ._Keyword
     }

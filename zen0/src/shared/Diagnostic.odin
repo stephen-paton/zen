@@ -13,4 +13,11 @@ Diagnostic :: union #no_nil {
     Diagnostic_NumberPoint,
     Diagnostic_NumberScaleRepeated,
     Diagnostic_NumberBase,
+    Diagnostic_StringUnclosed,
+    Diagnostic_StringEscape,
+    Diagnostic_StringUnicodeOpen,
+    Diagnostic_StringUnicodeClose,
+    Diagnostic_StringUnicodeDigits,
+    Diagnostic_StringUnicodeValue,
+    Diagnostic_RawMisplaced,
 }

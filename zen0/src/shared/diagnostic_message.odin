@@ -1,6 +1,7 @@
 package zen0__shared
 
 import "core:strings"
+import "core:unicode/utf8"
 
 // The text of `diagnostic`, for display (allocated with `allocator`, and owned by the caller)
 //
@@ -9,6 +10,8 @@ import "core:strings"
 // What was found is quoted from `src`, except a newline or the end of the file, which are described
 //
 // A number diagnostic quotes the characters it points at, and a missing digit is described after what comes directly before it (the prefix, `x`, `p`, or `p` and its sign)
+//
+// A string escape diagnostic quotes the escape it points at
 diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []Token, allocator := context.allocator) -> (message: string) {
     switch variant in diagnostic {
         case Diagnostic_Expected:
@@ -80,6 +83,30 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             message = strings.clone("a number has at most one scale", allocator)
         case Diagnostic_NumberBase:
             message = strings.clone("a scale's base must be at least 2", allocator)
+        case Diagnostic_StringUnclosed:
+            message = strings.clone("string has no closing `\"`", allocator)
+        case Diagnostic_StringEscape:
+            text := token_list[variant.token_index]
+            text_end := text.start + text.length
+
+            if variant.pos + 1 >= text_end { message = strings.clone("`\\` has nothing after it", allocator) }
+            else {
+                _, size := utf8.decode_rune_in_string(src[variant.pos + 1:text_end])
+
+                message = strings.concatenate({ "`", src[variant.pos:variant.pos + 1 + i32(size)], "` isn't an escape" }, allocator)
+            }
+        case Diagnostic_StringUnicodeOpen:
+            message = strings.clone("`\\u` needs `{` and hex digits", allocator)
+        case Diagnostic_StringUnicodeClose:
+            message = strings.clone("expected a hex digit or `}`", allocator)
+        case Diagnostic_StringUnicodeDigits:
+            message = strings.clone("`\\u{…}` needs 1 to 6 hex digits", allocator)
+        case Diagnostic_StringUnicodeValue:
+            close := i32(strings.index_byte(src[variant.pos:], '}'))
+
+            message = strings.concatenate({ "`", src[variant.pos:variant.pos + close + 1], "` isn't a Unicode scalar value" }, allocator)
+        case Diagnostic_RawMisplaced:
+            message = strings.clone("`@raw` must come directly before a string", allocator)
     }
 
     return

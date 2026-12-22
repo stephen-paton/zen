@@ -8,7 +8,8 @@ import "../shared"
 lex_all :: proc(src: string) -> (token_list: [dynamic]shared.Token, diagnostics: [dynamic]shared.Diagnostic) {
     assert(len(src) < int(max(i32)), "source too large for 32-bit token offsets")
 
-    lexer := Lexer { src = src }
+    lexer := Lexer { src = src, raw_index = -1 }
+    defer delete(lexer.modes)
 
     for {
         token := next_token(&lexer)

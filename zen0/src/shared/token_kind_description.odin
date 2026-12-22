@@ -43,6 +43,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`@else`"
         case ._Keyword_Mut:
             description = "`@mut`"
+        case ._Keyword_Raw:
+            description = "`@raw`"
         case ._Whitespace:
             description = "whitespace"
         case ._Continuation:
@@ -57,6 +59,14 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "a variant identifier"
         case ._Number:
             description = "a number"
+        case ._String_Open:
+            description = "`\"`"
+        case ._String_Close:
+            description = "`\"`"
+        case ._String_Line:
+            description = "`|\"`"
+        case ._String_Text:
+            description = "string text"
         case ._Comment:
             description = "a comment"
         case ._Comment_Doc_File:

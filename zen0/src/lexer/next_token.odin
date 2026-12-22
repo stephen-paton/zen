@@ -9,7 +9,19 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
     start := lexer.pos
 
+    if len(lexer.modes) > 0 {
+        string_kind, ok := next_string_token(lexer)
+
+        if ok {
+            token = { kind = string_kind, start = i32(start), length = i32(lexer.pos - start) }
+
+            return
+        }
+    }
+
     if lexer.pos >= len(lexer.src) {
+        track_raw(lexer, ._EOF)
+
         token = { kind = ._EOF, start = i32(start), length = 0 }
 
         return
@@ -54,6 +66,12 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             lex_comment_body(lexer, closable = false)
 
             kind = ._Comment_Doc_Next
+        case char == '|' && peek(lexer, 1) == '"':
+            lexer.pos += 2
+
+            open_string(lexer, is_line = true)
+
+            kind = ._String_Line
         case char == '|' && peek(lexer, 1) == '<':
             lexer.pos += 2
 
@@ -91,6 +109,12 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             validate_number(lexer, start)
 
             kind = ._Number
+        case char == '"':
+            lexer.pos += 1
+
+            open_string(lexer, is_line = false)
+
+            kind = ._String_Open
         case char == '.':
             lexer.pos += 1
 
@@ -146,6 +170,8 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
             kind = ._Unknown
     }
+
+    track_raw(lexer, kind)
 
     token = { kind = kind, start = i32(start), length = i32(lexer.pos - start) }
 
