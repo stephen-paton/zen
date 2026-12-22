@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Parse a declaration (`[@mut] name : [Type] : value`, `[@mut] name : [Type] = value` or `[@mut] name : Type`)
+// Parses a declaration (`[@mut] name : [Type] : value`, `[@mut] name : [Type] = value` or `[@mut] name : Type`)
 //
 // On an error, everything up to the next token in `stop` is wrapped in an `_Error` node inside the declaration
 parse_declaration :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) -> (completed: CompletedMarker) {

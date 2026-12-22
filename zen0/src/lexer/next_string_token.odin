@@ -2,7 +2,8 @@ package zen0__lexer
 
 import "../shared"
 
-// Lex the next part of the string the lexer is inside of (its text, a `@(` that opens an interpolation, or the `"` that closes it)
+// Lexes the next part of the string the lexer is inside of (its text, a `@(` that opens an interpolation, or the `"`
+// that closes it)
 //
 // The caller closes everything the lexer is inside of at the end of a line, so the lexer is never there
 next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {

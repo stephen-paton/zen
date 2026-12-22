@@ -1,6 +1,6 @@
 package zen0__shared
 
-// How `kind` reads in a message
+// Returns how `kind` reads in a message
 token_kind_description :: proc(kind: TokenKind) -> (description: string) {
     switch kind {
         case ._Unknown:

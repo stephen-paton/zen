@@ -2,7 +2,7 @@ package zen0__lexer
 
 import "../shared"
 
-// Close everything the lexer is inside of, at the end of a line (or the file), reporting the innermost thing left open
+// Closes everything the lexer is inside of, at the end of a line (or the file), reporting the innermost thing left open
 //
 // A `|"` line is closed by the end of its line, so it is never what is left open
 close_modes :: proc(lexer: ^Lexer) {

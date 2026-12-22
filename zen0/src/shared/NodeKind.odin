@@ -1,5 +1,6 @@
 package zen0__shared
 
+// The kind of a node
 NodeKind :: enum u8 {
     _Error,               // Anything malformed
     _File,                // The whole file

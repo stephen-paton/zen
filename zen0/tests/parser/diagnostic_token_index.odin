@@ -2,7 +2,7 @@ package zen0__tests__parser
 
 import "../../src/shared"
 
-// The token `diagnostic` points at
+// Returns the token `diagnostic` points at
 diagnostic_token_index :: proc(diagnostic: shared.Diagnostic) -> (token_index: i32) {
     switch variant in diagnostic {
         case shared.Diagnostic_Expected:

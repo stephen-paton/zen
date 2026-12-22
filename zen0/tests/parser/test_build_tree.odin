@@ -10,7 +10,7 @@ test_build_tree :: proc(t: ^testing.T) {
     // the root owns everything, including leading and trailing trivia
     {
         src := "  a |- c\n"
-        
+
         fixture := make_fixture(src)
         defer delete_fixture(&fixture)
 
@@ -38,7 +38,7 @@ test_build_tree :: proc(t: ^testing.T) {
 
         fixture := make_fixture(src)
         defer delete_fixture(&fixture)
-        
+
         p := &fixture.parser
 
         root := parser.start(p)
@@ -162,7 +162,7 @@ test_build_tree :: proc(t: ^testing.T) {
 
         root := parser.start(p)
         m := parser.start(p)
-        
+
         parser.bump(p)
 
         first := parser.complete(p, m, ._Declaration)
@@ -261,7 +261,7 @@ test_build_tree :: proc(t: ^testing.T) {
         parser.bump(p)
         parser.error_expected(p, tokens = { ._Colon })
         parser.bump(p)
-        
+
         _ = parser.complete(p, root, ._File)
 
         tree := parser.build_tree(p)

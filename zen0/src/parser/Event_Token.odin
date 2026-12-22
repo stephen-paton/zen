@@ -1,4 +1,4 @@
 package zen0__parser
 
-// Put the next significant token into the current node
+// The next significant token, to be put into the current node
 Event_Token :: struct {}

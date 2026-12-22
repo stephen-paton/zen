@@ -2,9 +2,10 @@ package zen0__lexer
 
 import "../shared"
 
-// Report the first bad escape in the string text from `start` to `lexer.pos` (if it has one)
+// Reports the first bad escape in the string text from `start` to `lexer.pos` (if it has one)
 //
-// The escapes are `\n`, `\t`, `\r`, `\\`, `\"`, `\@` and `\u{…}` (1 to 6 hex digits, in either case, naming a Unicode scalar value)
+// The escapes are `\n`, `\t`, `\r`, `\\`, `\"`, `\@` and `\u{…}` (1 to 6 hex digits, in either case, naming a Unicode
+// scalar value)
 validate_string_text :: proc(lexer: ^Lexer, start: int) {
     text := lexer.src[start:lexer.pos]
 

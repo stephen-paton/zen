@@ -2,11 +2,12 @@ package zen0__parser
 
 import "../shared"
 
-// Indices into `token_list` of the tokens that the parser sees, in order
+// Returns the indices into `token_list` of the tokens that the parser sees, in order
 //
 // A run of newlines (with any trivia between them) that ends in `|:` is treated as trivia, along with the `|:`
 //
-// A run of newlines that ends where a `|"` line starts is treated as trivia too (the line continues the one before it, so a string can run across lines)
+// A run of newlines that ends where a `|"` line starts is treated as trivia too (the line continues the one before it,
+// so a string can run across lines)
 //
 // A `@raw` that isn't directly before a string is treated as trivia (the lexer has reported it)
 significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dynamic]i32) {

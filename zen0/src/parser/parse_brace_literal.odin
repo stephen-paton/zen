@@ -1,8 +1,9 @@
 package zen0__parser
 
-// Parse a brace literal (`{ item, item, }`)
+// Parses a brace literal (`{ item, item, }`)
 //
-// Items are separated by commas (with an optional trailing comma), and newlines between items and around commas mean nothing
+// Items are separated by commas (with an optional trailing comma), and newlines between items and around commas mean
+// nothing
 parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     // the closers that end the literal (its own `}`, or an enclosing `)` or `]` when the `}` is missing)
     end := BRACE_ITEM_RECOVERY - { ._Comma }
@@ -18,7 +19,8 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
             parse_expression(parser)
 
             _ = complete(parser, item, ._Unsettled_BraceItem)
-        } else {
+        }
+        else {
             error_expected(parser, categories = { ._Item })
             recover(parser, BRACE_ITEM_RECOVERY)
         }

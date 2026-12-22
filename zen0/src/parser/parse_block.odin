@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parse a block (`@do { line\n line }`)
+// Parses a block (`@do { line\n line }`)
 //
 // Lines are separated by newlines, and blank lines mean nothing
 parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {

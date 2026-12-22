@@ -1,5 +1,6 @@
 package zen0__tests__lexer
 
+// A diagnostic the lexer is expected to report
 ExpectedDiagnostic :: struct {
     message: string, // What `diagnostic_message` renders
     token: string,   // The source text of the token the diagnostic points at

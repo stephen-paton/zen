@@ -2,11 +2,13 @@ package zen0__lexer
 
 import "../shared"
 
-// Report the first problem in the number from `start` to `lexer.pos` (if it has one), reading left to right
+// Reports the first problem in the number from `start` to `lexer.pos` (if it has one), reading left to right
 //
-// A number is a whole part, then an optional `.` and fraction, then an optional scale (`x` and a base, then `p`, an optional sign and a power), and every part needs a digit (a `_` must sit between two digits of the same part)
+// A number is a whole part, then an optional `.` and fraction, then an optional scale (`x` and a base, then `p`, an
+// optional sign and a power), and every part needs a digit (a `_` must sit between two digits of the same part)
 //
-// The whole part and the fraction are in the prefix's base (decimal without one), and the scale's base and power are always decimal
+// The whole part and the fraction are in the prefix's base (decimal without one), and the scale's base and power are
+// always decimal
 validate_number :: proc(lexer: ^Lexer, start: int) {
     Part :: enum { _Whole, _Fraction, _Base, _Power }
 
@@ -15,7 +17,7 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     part := Part._Whole
     part_base, has_prefix := prefix_base(text)
     digit_count := 0
-    separator_start := -1                    // The first `_` of the run since the last digit (or `-1` if there is none)
+    separator_start := -1 // The first `_` of the run since the last digit (or `-1` if there is none)
     x_index := 0
     base_start := 0
 

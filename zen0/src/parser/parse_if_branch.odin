@@ -1,8 +1,9 @@
 package zen0__parser
 
-// Parse one arm of an `@if` chain (`@if c @do { ... }`, `@elif c @do { ... }` or `@else @do { ... }`)
+// Parses one arm of an `@if` chain (`@if c @do { ... }`, `@elif c @do { ... }` or `@else @do { ... }`)
 //
-// On an error, everything up to the next `@do` (or the end of the line) is wrapped in an `_Error` node, so the block still parses
+// On an error, everything up to the next `@do` (or the end of the line) is wrapped in an `_Error` node, so the block
+// still parses
 parse_if_branch :: proc(parser: ^Parser) {
     branch := start(parser)
 

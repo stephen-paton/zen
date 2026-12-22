@@ -1,6 +1,6 @@
 package zen0__lexer
 
-// Whether the decimal digits of a scale's base (with any `_`) are at least 2
+// Returns whether the decimal digits of a scale's base (with any `_`) are at least 2
 is_scale_base_valid :: proc(digits: string) -> (is: bool) {
     value_start := -1
 

@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parse a group (`(expression)`), which takes the shape of the expression inside it
+// Parses a group (`(expression)`), which takes the shape of the expression inside it
 //
 // The condition rule does not reach inside, and newlines around the expression mean nothing
 //

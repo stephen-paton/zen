@@ -4,6 +4,7 @@ import "../../src/lexer"
 import "../../src/parser"
 import "../../src/shared"
 
+// Returns a parser over `src`, with the storage it borrows (freed by `delete_fixture`)
 make_fixture :: proc(src: string) -> (fixture: ParserFixture) {
     lexer_diagnostics: [dynamic]shared.Diagnostic
     fixture.token_list, lexer_diagnostics = lexer.lex_all(src)

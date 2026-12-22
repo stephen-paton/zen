@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Parse a name (an identifier or `@`), a bare `_`, a number, a string, a group, a brace literal, a block or an `@if`
+// Parses a name (an identifier or `@`), a bare `_`, a number, a string, a group, a brace literal, a block or an `@if`
 //
 // A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
 //

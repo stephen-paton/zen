@@ -5,7 +5,7 @@ import "../../src/shared"
 
 // A parser over `src`, with the storage it borrows
 ParserFixture :: struct {
-    token_list: [dynamic]shared.Token,
-    significant_indices: [dynamic]i32,
-    parser: parser.Parser,
+    token_list: [dynamic]shared.Token, // Every token of `src` (the storage `parser.token_list` borrows)
+    significant_indices: [dynamic]i32, // The indices of the significant tokens (the storage `parser.significant_indices` borrows)
+    parser: parser.Parser,             // The parser over them
 }

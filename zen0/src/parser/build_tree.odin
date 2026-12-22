@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Build the tree from the parser's events, consuming them in the process
+// Builds the tree from the parser's events, consuming them in the process
 //
 // An `Event_Start` reached through a `forward_parent_distance` is turned into a tombstone
 build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
@@ -26,7 +26,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                 {
                     j := i
                     distance := event.forward_parent_distance
-                
+
                     for distance != 0 {
                         j += distance
 

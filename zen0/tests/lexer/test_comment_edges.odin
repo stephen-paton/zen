@@ -5,7 +5,7 @@ import "core:testing"
 @(test)
 test_comment_edges :: proc(t: ^testing.T) {
     input: string
-    
+
     input = "|-|"
     expect_tokens(t, input, {
         { kind = ._Comment, text = "|-|" },

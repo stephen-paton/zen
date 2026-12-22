@@ -1,8 +1,10 @@
 package zen0__parser
 
-// Parse an interpolation (`@(expression)`), reading only as far as the lexer let it run (its `)`, or the end of its line)
+// Parses an interpolation (`@(expression)`), reading only as far as the lexer let it run (its `)`, or the end of its
+// line)
 //
-// It holds one expression, so anything else before its end is an error (wrapped up to that end), and a missing `)` was reported by the lexer, so it isn't reported again
+// It holds one expression, so anything else before its end is an error (wrapped up to that end), and a missing `)` was
+// reported by the lexer, so it isn't reported again
 parse_interpolation :: proc(parser: ^Parser) {
     interpolation := start(parser)
     outer_end_pos := parser.end_pos

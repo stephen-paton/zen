@@ -2,7 +2,8 @@ package zen0__tests__lexer
 
 import "../../src/shared"
 
-// The token and the position `diagnostic` points at (the token's start, for a diagnostic without a position of its own)
+// Returns the token and the position `diagnostic` points at (the token's start, for a diagnostic without a position of
+// its own)
 diagnostic_location :: proc(diagnostic: shared.Diagnostic, token_list: []shared.Token) -> (token_index: i32, pos: i32) {
     switch variant in diagnostic {
         case shared.Diagnostic_Expected:

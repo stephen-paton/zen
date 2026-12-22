@@ -1,6 +1,6 @@
 package zen0__shared
 
-// How a digit of `base` reads in a message
+// Returns how a digit of `base` reads in a message
 digit_description :: proc(base: u8) -> (description: string) {
     switch base {
         case 2:

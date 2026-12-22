@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Close the node opened at `marker`, as a node of `kind`
+// Closes the node opened at `marker`, as a node of `kind`
 complete :: proc(parser: ^Parser, marker: Marker, kind: shared.NodeKind) -> (completed: CompletedMarker) {
     parser.events[marker.event_index] = Event_Start { kind = kind }
 

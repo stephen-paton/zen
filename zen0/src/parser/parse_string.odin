@@ -1,8 +1,9 @@
 package zen0__parser
 
-// Parse a string (an inline string, or a run of `|"` lines), with each `@( … )` in it as an `_Interpolation`
+// Parses a string (an inline string, or a run of `|"` lines), with each `@( … )` in it as an `_Interpolation`
 //
-// A `@raw` before an opener belongs to the string, and a missing closing `"` was reported by the lexer, so it isn't reported again
+// A `@raw` before an opener belongs to the string, and a missing closing `"` was reported by the lexer, so it isn't
+// reported again
 parse_string :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     literal := start(parser)
 

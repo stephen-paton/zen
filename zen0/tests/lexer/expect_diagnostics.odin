@@ -5,7 +5,8 @@ import "core:testing"
 import "../../src/lexer"
 import "../../src/shared"
 
-// Expect the lexer's diagnostics for `src` to be exactly `expected`, in order (each matched by its message, its token and where in that token it points)
+// Expects the lexer's diagnostics for `src` to be exactly `expected`, in order (each matched by its message, its token
+// and where in that token it points)
 expect_diagnostics :: proc(t: ^testing.T, src: string, expected: []ExpectedDiagnostic, loc := #caller_location) {
     token_list, diagnostics := lexer.lex_all(src)
     defer delete(token_list)

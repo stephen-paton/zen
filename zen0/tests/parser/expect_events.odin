@@ -4,7 +4,7 @@ import "core:testing"
 
 import "../../src/parser"
 
-// Expect the parser's events to be exactly `expected`
+// Expects the parser's events to be exactly `expected`
 expect_events :: proc(t: ^testing.T, p: ^parser.Parser, expected: []parser.Event, loc := #caller_location) {
     testing.expect_value(t, len(p.events), len(expected), loc)
 

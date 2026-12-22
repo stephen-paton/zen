@@ -2,7 +2,7 @@ package zen0__tests__parser
 
 import "../../src/shared"
 
-// The source text a node covers, trivia included
+// Returns the source text a node covers, trivia included
 node_text :: proc(src: string, token_list: []shared.Token, node: shared.Node) -> (text: string) {
     if node.token_start == node.token_end { return }
 

@@ -1,6 +1,6 @@
 package zen0__shared
 
-// How `category` reads in a message
+// Returns how `category` reads in a message
 expected_category_description :: proc(category: ExpectedCategory) -> (description: string) {
     switch category {
         case ._Expression:

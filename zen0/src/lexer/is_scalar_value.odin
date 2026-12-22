@@ -1,6 +1,7 @@
 package zen0__lexer
 
-// Whether 1 to 6 hex digits name a Unicode scalar value (at most `10FFFF`, and not a surrogate, `D800` to `DFFF`)
+// Returns whether 1 to 6 hex digits name a Unicode scalar value (at most `10FFFF`, and not a surrogate, `D800` to
+// `DFFF`)
 is_scalar_value :: proc(digits: string) -> (is: bool) {
     value := 0
 

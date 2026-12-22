@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// The kind of the significant token `offset` past the next one (so `peek(parser, 0)` is `current(parser)`)
+// Returns the kind of the significant token `offset` past the next one (so `peek(parser, 0)` is `current(parser)`)
 //
 // Inside an interpolation, everything from its end reads as the end of the file
 peek :: proc(parser: ^Parser, offset: int) -> (kind: shared.TokenKind) {

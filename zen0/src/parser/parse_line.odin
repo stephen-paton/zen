@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parse one line of a block (a declaration, an assignment or an expression)
+// Parses one line of a block (a declaration, an assignment or an expression)
 //
 // A line starting with `@mut`, or with a name followed by `:`, is a declaration
 parse_line :: proc(parser: ^Parser) {

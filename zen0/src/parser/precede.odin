@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Open a new node that becomes the parent of the already completed node
+// Opens a new node that becomes the parent of the already completed node
 precede :: proc(parser: ^Parser, completed: CompletedMarker) -> (marker: Marker) {
     marker = start(parser)
 

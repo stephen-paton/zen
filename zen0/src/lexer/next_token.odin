@@ -4,6 +4,7 @@ import "core:unicode/utf8"
 
 import "../shared"
 
+// Lexes the next token (an `_EOF` token once the source is used up), reporting any diagnostics into `lexer.diagnostics`
 next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
     defer lexer.token_index += 1
 
@@ -44,7 +45,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             kind = ._Newline
         case char == '\r' && peek(lexer, 1) == '\n':
             lexer.pos += 2
-            
+
             kind = ._Newline
         case char == '|' && peek(lexer, 1) == ':':
             lexer.pos += 2
@@ -54,7 +55,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             lexer.pos += 2
 
             lex_comment_body(lexer, closable = true)
-            
+
             kind = ._Comment
         case char == '|' && peek(lexer, 1) == '^':
             lexer.pos += 2

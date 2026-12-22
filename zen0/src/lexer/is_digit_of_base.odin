@@ -1,6 +1,6 @@
 package zen0__lexer
 
-// Whether `char` is a digit of `base` (2, 8, 10 or 16, with hex digits in either case)
+// Returns whether `char` is a digit of `base` (2, 8, 10 or 16, with hex digits in either case)
 is_digit_of_base :: proc(char: u8, base: u8) -> (is: bool) {
     switch base {
         case 2:

@@ -1,8 +1,8 @@
 package zen0__parser
 
-// Whether an expression is a type, a value, or may be either (which only the checker can settle)
+// The shape of an expression (a type, a value, or either, which only the checker can settle)
 ExpressionShape :: enum u8 {
-    _Type,
-    _Value,
-    _Unsettled,
+    _Type,      // A type
+    _Value,     // A value
+    _Unsettled, // Either a type or a value (settled by the checker)
 }

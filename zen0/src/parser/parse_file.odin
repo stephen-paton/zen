@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parse a whole file (declarations, one per line, with any number of blank lines around them)
+// Parses a whole file (declarations, one per line, with any number of blank lines around them)
 parse_file :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     file := start(parser)
 

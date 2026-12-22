@@ -6,7 +6,7 @@ import "../../src/lexer"
 import "../../src/parser"
 import "../../src/shared"
 
-// Expect the significant tokens of `src` to be exactly `expected`
+// Expects the significant tokens of `src` to be exactly `expected`
 expect_significant :: proc(t: ^testing.T, src: string, expected: []ExpectedToken, loc := #caller_location) {
     token_list, lexer_diagnostics := lexer.lex_all(src)
     defer delete(token_list)

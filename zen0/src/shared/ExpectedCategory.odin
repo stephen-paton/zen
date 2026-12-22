@@ -2,9 +2,9 @@ package zen0__shared
 
 // Something expected that many different tokens could begin
 ExpectedCategory :: enum u8 {
-    _Expression,
-    _Declaration,
-    _Item,
-    _Name,
-    _Type,
+    _Expression,  // An expression
+    _Declaration, // A declaration
+    _Item,        // An item of a brace literal
+    _Name,        // A name
+    _Type,        // A type
 }

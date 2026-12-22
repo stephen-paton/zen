@@ -3,20 +3,22 @@ package zen0__shared
 import "core:strings"
 import "core:unicode/utf8"
 
-// The text of `diagnostic`, for display (allocated with `allocator`, and owned by the caller)
+// Returns the text of `diagnostic`, for display (allocated with `allocator`, and owned by the caller)
 //
-// A `Diagnostic_Expected` lists its categories and then its tokens, each in the order of their enum, and ends with what was found (so "expected a type, `:` or `=`, found `}`")
+// A `Diagnostic_Expected` lists its categories and then its tokens, each in the order of their enum, and ends with what
+// was found (so "expected a type, `:` or `=`, found `}`")
 //
 // What was found is quoted from `src`, except a newline or the end of the file, which are described
 //
-// A number diagnostic quotes the characters it points at, and a missing digit is described after what comes directly before it (the prefix, `x`, `p`, or `p` and its sign)
+// A number diagnostic quotes the characters it points at, and a missing digit is described after what comes directly
+// before it (the prefix, `x`, `p`, or `p` and its sign)
 //
 // A string escape diagnostic quotes the escape it points at
 diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []Token, allocator := context.allocator) -> (message: string) {
     switch variant in diagnostic {
         case Diagnostic_Expected:
             descriptions: [len(ExpectedCategory) + len(TokenKind)]string
-            
+
             count := 0
 
             for category in variant.categories {

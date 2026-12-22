@@ -1,8 +1,8 @@
 package zen0__shared
 
-// Something other than `tokens` or `categories` was found
+// A token other than `tokens` or `categories`, found where one of them was expected
 Diagnostic_Expected :: struct {
-    tokens: bit_set[TokenKind],
-    categories: bit_set[ExpectedCategory],
-    token_index: i32, // The token that was found
+    tokens: bit_set[TokenKind],            // The tokens that were expected
+    categories: bit_set[ExpectedCategory], // The categories that were expected (each standing for many tokens)
+    token_index: i32,                      // The token that was found
 }

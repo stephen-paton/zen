@@ -1,10 +1,12 @@
 package zen0__parser
 
-// Parse a primary followed by any number of postfix steps (`.name` or `( items )`)
+// Parses a primary followed by any number of postfix steps (`.name` or `( items )`)
 //
-// A `(` after a value is a call (`f(x)`), and a `(` after a type is left for `parse_expression` (as the value of a construction)
+// A `(` after a value is a call (`f(x)`), and a `(` after a type is left for `parse_expression` (as the value of a
+// construction)
 //
-// A `(` after anything that may be either begins an `_Unsettled_Postfix`, which takes every postfix step after it without grouping them
+// A `(` after anything that may be either begins an `_Unsettled_Postfix`, which takes every postfix step after it
+// without grouping them
 parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
     completed, shape, ok = parse_primary(parser)
 
@@ -17,7 +19,8 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
             shape = parse_member_step(parser)
 
             completed = complete(parser, access, ._MemberAccess)
-        } else if at(parser, ._Paren_Open) {
+        }
+        else if at(parser, ._Paren_Open) {
             switch shape {
                 case ._Type:
                     return
@@ -38,13 +41,15 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
                             parse_paren_items(parser, ._Unsettled_ParenItem)
 
                             _ = complete(parser, parens, ._Unsettled_Parens)
-                        } else if at(parser, ._Dot) { _ = parse_member_step(parser) }
+                        }
+                        else if at(parser, ._Dot) { _ = parse_member_step(parser) }
                         else { break }
                     }
 
                     completed = complete(parser, unsettled, ._Unsettled_Postfix)
             }
-        } else { break }
+        }
+        else { break }
     }
 
     return

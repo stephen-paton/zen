@@ -4,7 +4,7 @@ import "core:testing"
 
 import "../../src/shared"
 
-// Expect the tree, in preorder, to be exactly `expected`
+// Expects the tree, in preorder, to be exactly `expected`
 expect_tree :: proc(t: ^testing.T, src: string, token_list: []shared.Token, tree: ^shared.Tree, expected: []ExpectedNode, loc := #caller_location) {
     depths := make([]int, len(tree.nodes))
     defer delete(depths)

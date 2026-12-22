@@ -1,6 +1,7 @@
 package zen0__parser
 
-// Parse an `@if` chain (`@if c @do { ... }`, then any number of `@elif c @do { ... }`, then an optional `@else @do { ... }`)
+// Parses an `@if` chain (`@if c @do { ... }`, then any number of `@elif c @do { ... }`, then an optional
+// `@else @do { ... }`)
 //
 // Newlines before an `@elif` or `@else` mean nothing (neither can begin a line of its own)
 parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {

@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Attach each doc comment to the item it documents, recording a diagnostic for any that documents nothing
+// Attaches each doc comment to the item it documents, recording a diagnostic for any that documents nothing
 //
 // `|>` documents the next item (with whitespace, newlines and comments between them)
 //
@@ -10,7 +10,8 @@ import "../shared"
 //
 // `|^` documents the file (and must come before the first item)
 //
-// Where several items start or end at the same token (which only happens after an error, such as an unclosed brace), the innermost one is documented
+// Where several items start or end at the same token (which only happens after an error, such as an unclosed brace),
+// the innermost one is documented
 attach_docs :: proc(tree: ^shared.Tree, token_list: []shared.Token) {
     // the innermost item starting at, and ending just after, each token (or -1)
     starting := make([]i32, len(token_list))

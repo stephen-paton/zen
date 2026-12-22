@@ -1,9 +1,9 @@
 package zen0__parser
 
-// Parse an expression
+// Parses an expression
 //
-// Anything that may be a type, followed by the start of another expression, is a construction (`T val`),
-// where the value is itself a whole expression (so `T x.y` is `T (x.y)`, and `A B c` is `A (B c)`)
+// Anything that may be a type, followed by the start of another expression, is a construction (`T val`), where the
+// value is itself a whole expression (so `T x.y` is `T (x.y)`, and `A B c` is `A (B c)`)
 //
 // A construction may itself be a type, so the result keeps constructing (`A b c` is `(A b) c`)
 //

@@ -1,6 +1,7 @@
 package zen0__lexer
 
-// Consumes all number chars (letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly after a `p`) until any other char or the end of the file
+// Consumes all number characters (letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly
+// after a `p`) until any other character or the end of the file
 consume_number_chars :: proc(lexer: ^Lexer) {
     for lexer.pos < len(lexer.src) {
         char := lexer.src[lexer.pos]

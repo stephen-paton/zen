@@ -2,7 +2,8 @@ package zen0__parser
 
 import "../shared"
 
-// Whether the `@raw` at `index` comes directly before a string (with only spaces or tabs between, as the lexer requires)
+// Returns whether the `@raw` at `index` comes directly before a string (with only spaces or tabs between, as the lexer
+// requires)
 is_raw_placed :: proc(token_list: []shared.Token, index: int) -> (is: bool) {
     next := index + 1
 

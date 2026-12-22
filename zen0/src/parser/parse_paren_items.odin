@@ -2,10 +2,10 @@ package zen0__parser
 
 import "../shared"
 
-// Parse `( item, item, )`, completing each item as a node of `kind`
+// Parses `( item, item, )`, completing each item as a node of `kind`
 //
-// An item is `value` or `name = value` (the name any single identifier), items are separated by commas (with an optional trailing comma),
-// and newlines between items and around commas mean nothing
+// An item is `value` or `name = value` (the name any single identifier), items are separated by commas (with an
+// optional trailing comma), and newlines between items and around commas mean nothing
 parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
     // the closers that end the list (its own `)`, or an enclosing `}` or `]` when the `)` is missing)
     end := PAREN_ITEM_RECOVERY - { ._Comma }
@@ -29,13 +29,15 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
             if _, _, ok := parse_expression(parser); !ok { recover(parser, PAREN_ITEM_RECOVERY) }
 
             _ = complete(parser, item, kind)
-        } else if is_expression_start(current(parser)) {
+        }
+        else if is_expression_start(current(parser)) {
             item := start(parser)
 
             parse_expression(parser)
 
             _ = complete(parser, item, kind)
-        } else {
+        }
+        else {
             error_expected(parser, categories = { ._Expression })
             recover(parser, PAREN_ITEM_RECOVERY)
         }
