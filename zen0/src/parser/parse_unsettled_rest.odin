@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parses the rest of an unsettled expression (see `parse_expression`), from the operator that made it unsettled
+// Parses the rest of an unsettled expression (see `parse_arithmetic`), from the operator that made it unsettled
 //
 // Each operator is left ungrouped, and so is each operand after it, apart from any prefix operators and `**` inside it
 // (which both readings group the same way)

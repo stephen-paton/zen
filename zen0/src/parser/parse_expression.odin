@@ -2,24 +2,31 @@ package zen0__parser
 
 // Parses an expression
 //
-// If something that may be either a type or a value is followed by `-`, `-%` or `-|`, the operator may be binary (the
-// left is a value) or begin the value of a construction (the left is a type), and the two readings group the rest of
-// the expression differently, so the whole expression becomes one `_Unsettled_Operators` node, its operators and
-// operands left ungrouped for the checker (any grouping already closed off before that point is kept)
+// Comparisons bind looser than every arithmetic operator, and a run of them is one `_Operation_Comparison` node (so
+// `a < b <= c` is a single chain, which holds where every neighbouring pair does)
 //
 // In a condition, `@do` never begins a value (it begins the body instead)
 parse_expression :: proc(parser: ^Parser, in_condition := false) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    expression := start(parser)
+    completed, shape, ok = parse_arithmetic(parser, in_condition)
 
-    unsettled: bool
+    if !ok || current(parser) not_in COMPARISON_OPERATORS { return }
 
-    completed, shape, ok, unsettled = parse_binary(parser, 1, in_condition)
+    comparison := precede(parser, completed)
 
-    if unsettled {
-        completed = complete(parser, expression, ._Unsettled_Operators)
-        shape = ._Unsettled
+    for {
+        if current(parser) not_in COMPARISON_OPERATORS { break }
+
+        bump(parser)
+
+        if _, _, operand_ok := parse_arithmetic(parser, in_condition); !operand_ok {
+            ok = false
+
+            break
+        }
     }
-    else { abandon(parser, expression) }
+
+    completed = complete(parser, comparison, ._Operation_Comparison)
+    shape = ._Value
 
     return
 }

@@ -5,7 +5,7 @@ package zen0__parser
 //
 // `**` groups from the right and every other operator from the left
 //
-// Each operation is completed only once its right side is parsed, so an unsettled right side (see `parse_expression`)
+// Each operation is completed only once its right side is parsed, so an unsettled right side (see `parse_arithmetic`)
 // leaves it ungrouped
 parse_binary :: proc(parser: ^Parser, min_power: int, in_condition: bool) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
     completed, shape, ok, unsettled = parse_prefix(parser, in_condition)

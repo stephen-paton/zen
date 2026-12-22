@@ -190,7 +190,7 @@ test_parse_operators :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "x" },
     })
 
-    // a construction's value takes every binary operator after it
+    // a construction's value takes every arithmetic operator after it
     expect_expression(t, "U8 1 + 2", {
         { depth = 0, kind = ._File, text = "U8 1 + 2" },
         { depth = 1, kind = ._Construction, text = "U8 1 + 2" },
