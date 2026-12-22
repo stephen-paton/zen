@@ -95,7 +95,7 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
     expect_expression(t, "a * b + f(c) - d", {
         { depth = 0, kind = ._File, text = "a * b + f(c) - d" },
         { depth = 1, kind = ._Unsettled_Operators, text = "a * b + f(c) - d" },
-        { depth = 2, kind = ._Operation_Binary, text = "a * b" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "a * b" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "b" },
         { depth = 2, kind = ._Call, text = "f(c)" },
@@ -113,7 +113,7 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "f" },
         { depth = 3, kind = ._Argument, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 2, kind = ._Operation_Binary, text = "x ** 2" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "x ** 2" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
         { depth = 3, kind = ._Literal_Number, text = "2" },
     })
@@ -125,7 +125,7 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "f" },
         { depth = 3, kind = ._Argument, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 2, kind = ._Operation_Prefix, text = "-x" },
+        { depth = 2, kind = ._Operation_Prefix_Arithmetic, text = "-x" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
     })
 
@@ -149,7 +149,7 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Construction, text = "T x + y" },
         { depth = 3, kind = ._Name_Referenced, text = "T" },
-        { depth = 3, kind = ._Operation_Binary, text = "x + y" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "x + y" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "y" },
     })
@@ -196,7 +196,7 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
     // any other operator has one reading
     expect_expression(t, "f(a) + 1", {
         { depth = 0, kind = ._File, text = "f(a) + 1" },
-        { depth = 1, kind = ._Operation_Binary, text = "f(a) + 1" },
+        { depth = 1, kind = ._Operation_Binary_Arithmetic, text = "f(a) + 1" },
         { depth = 2, kind = ._Call, text = "f(a)" },
         { depth = 3, kind = ._Name_Referenced, text = "f" },
         { depth = 3, kind = ._Argument, text = "a" },
@@ -212,7 +212,7 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "f" },
         { depth = 3, kind = ._Argument, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 2, kind = ._Operation_Binary, text = "x - 1" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "x - 1" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
         { depth = 3, kind = ._Literal_Number, text = "1" },
     })

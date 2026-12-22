@@ -14,7 +14,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
     expect_expression(t, "@do {\n    price +\n    tax\n}", {
         { depth = 0, kind = ._File, text = "@do {\n    price +\n    tax\n}" },
         { depth = 1, kind = ._Block, text = "@do {\n    price +\n    tax\n}" },
-        { depth = 2, kind = ._Operation_Binary, text = "price +" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "price +" },
         { depth = 3, kind = ._Name_Referenced, text = "price" },
         { depth = 2, kind = ._Name_Referenced, text = "tax" },
     }, { { message = "expected an expression, found a newline", at = "\n" } })
@@ -26,7 +26,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Assignment, text = "total = price" },
         { depth = 3, kind = ._Name_Referenced, text = "total" },
         { depth = 3, kind = ._Name_Referenced, text = "price" },
-        { depth = 2, kind = ._Operation_Prefix, text = "- discount" },
+        { depth = 2, kind = ._Operation_Prefix_Arithmetic, text = "- discount" },
         { depth = 3, kind = ._Name_Referenced, text = "discount" },
     })
 
@@ -36,7 +36,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@do {\n    total = price\n    |: + tax\n}" },
         { depth = 2, kind = ._Assignment, text = "total = price\n    |: + tax" },
         { depth = 3, kind = ._Name_Referenced, text = "total" },
-        { depth = 3, kind = ._Operation_Binary, text = "price\n    |: + tax" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "price\n    |: + tax" },
         { depth = 4, kind = ._Name_Referenced, text = "price" },
         { depth = 4, kind = ._Name_Referenced, text = "tax" },
     })
@@ -45,7 +45,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
     expect_expression(t, "(price\n    + tax)", {
         { depth = 0, kind = ._File, text = "(price\n    + tax)" },
         { depth = 1, kind = ._Group, text = "(price\n    + tax)" },
-        { depth = 2, kind = ._Operation_Binary, text = "price\n    + tax" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "price\n    + tax" },
         { depth = 3, kind = ._Name_Referenced, text = "price" },
         { depth = 3, kind = ._Name_Referenced, text = "tax" },
     })
@@ -55,7 +55,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Call, text = "measure(width *\n    height, units)" },
         { depth = 2, kind = ._Name_Referenced, text = "measure" },
         { depth = 2, kind = ._Argument, text = "width *\n    height" },
-        { depth = 3, kind = ._Operation_Binary, text = "width *\n    height" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "width *\n    height" },
         { depth = 4, kind = ._Name_Referenced, text = "width" },
         { depth = 4, kind = ._Name_Referenced, text = "height" },
         { depth = 2, kind = ._Argument, text = "units" },
@@ -66,7 +66,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "{ a\n    - b, c }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ a\n    - b, c }" },
         { depth = 2, kind = ._Unsettled_BraceItem, text = "a\n    - b" },
-        { depth = 3, kind = ._Operation_Binary, text = "a\n    - b" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "a\n    - b" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
         { depth = 2, kind = ._Unsettled_BraceItem, text = "c" },
@@ -77,7 +77,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
     expect_expression(t, "(a\n|: + b)", {
         { depth = 0, kind = ._File, text = "(a\n|: + b)" },
         { depth = 1, kind = ._Group, text = "(a\n|: + b)" },
-        { depth = 2, kind = ._Operation_Binary, text = "a\n|: + b" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "a\n|: + b" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "b" },
     })
@@ -89,7 +89,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Block, text = "@do {\n    step()\n    - x\n}" },
         { depth = 3, kind = ._Call, text = "step()" },
         { depth = 4, kind = ._Name_Referenced, text = "step" },
-        { depth = 3, kind = ._Operation_Prefix, text = "- x" },
+        { depth = 3, kind = ._Operation_Prefix_Arithmetic, text = "- x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
     })
 }

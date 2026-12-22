@@ -27,7 +27,7 @@ test_parse_assignment_compound :: proc(t: ^testing.T) {
         { depth = 3, kind = ._MemberAccess, text = "a.b" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
-        { depth = 3, kind = ._Operation_Binary, text = "c + d" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "c + d" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
         { depth = 4, kind = ._Name_Referenced, text = "d" },
     })
@@ -44,7 +44,7 @@ test_parse_assignment_compound :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@do { x + 1 = y }" },
         { depth = 1, kind = ._Block, text = "@do { x + 1 = y }" },
         { depth = 2, kind = ._Assignment, text = "x + 1 = y" },
-        { depth = 3, kind = ._Operation_Binary, text = "x + 1" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "x + 1" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
         { depth = 4, kind = ._Literal_Number, text = "1" },
         { depth = 3, kind = ._Name_Referenced, text = "y" },

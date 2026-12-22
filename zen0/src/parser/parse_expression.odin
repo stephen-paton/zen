@@ -2,8 +2,8 @@ package zen0__parser
 
 // Parses an expression
 //
-// Comparisons bind looser than every arithmetic operator, and a run of them is one `_Operation_Comparison` node (so
-// `a < b <= c` is a single chain, which holds where every neighbouring pair does)
+// Comparisons bind looser than every arithmetic operator, and a run of them is one `_Operation_Binary_Comparison` node
+// (so `a < b <= c` is a single chain, which holds where every neighbouring pair does)
 //
 // In a condition, `@do` never begins a value (it begins the body instead)
 parse_expression :: proc(parser: ^Parser, in_condition := false) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
@@ -25,7 +25,7 @@ parse_expression :: proc(parser: ^Parser, in_condition := false) -> (completed: 
         }
     }
 
-    completed = complete(parser, comparison, ._Operation_Comparison)
+    completed = complete(parser, comparison, ._Operation_Binary_Comparison)
     shape = ._Value
 
     return

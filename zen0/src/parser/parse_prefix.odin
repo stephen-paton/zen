@@ -23,7 +23,7 @@ parse_prefix :: proc(parser: ^Parser, in_condition: bool) -> (completed: Complet
         return
     }
 
-    completed = complete(parser, operation, ._Operation_Prefix)
+    completed = complete(parser, operation, ._Operation_Prefix_Arithmetic)
     shape = ._Value
 
     return

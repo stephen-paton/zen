@@ -2,35 +2,35 @@ package zen0__shared
 
 // The kind of a node
 NodeKind :: enum u8 {
-    _Error,                // Anything malformed
-    _File,                 // The whole file
-    _Declaration,          // `[@mut] name : [Type] : value` or `[@mut] name : [Type] = value`
-    _Name_Declared,        // The name a declaration declares
-    _Name_Referenced,      // A use of a name (an identifier or `@`, including the name after a `.`)
-    _Unsettled_Blank,      // A bare `_` that is neither a whole assignment target nor a whole type
-    _Discard,              // A bare `_` as the whole target of an assignment (`_ = value`)
-    _Infer,                // A bare `_` as the whole type of a declaration (`name : _ = value`)
-    _MemberAccess,         // `a.b`
-    _Construction,         // `T val`
-    _Operation_Binary,     // `a + b` (any binary operator)
-    _Operation_Prefix,     // `-a` (any prefix operator)
-    _Operation_Comparison, // `a < b`, `a < b <= c` (any comparison operators, one node for the whole chain)
-    _Unsettled_Operators,  // An expression whose grouping is unsettled, its operators and operands left ungrouped (something that may be a type or a value is followed by `-`, `-%` or `-|`)
-    _Literal_Number,       // `123`, `0h1.8x2p3` (any `_Number` token)
-    _Literal_String,       // `"text"`, or a run of `|"` lines (with any `@raw` before an opener)
-    _Interpolation,        // `@(expression)` in a string
-    _Literal_Brace,        // `{ item, item, }`
-    _Unsettled_BraceItem,  // One item of a brace literal (unsettled until the type it constructs is known)
-    _Group,                // `(expression)` (it takes the shape of the expression inside it)
-    _Call,                 // `f(argument, argument, )`, where `f` is a value
-    _Argument,             // One argument of a call (`value` or `name = value`)
-    _Unsettled_Postfix,    // A `(` after something that may be a type or a value, with every postfix step after it (grouped once the checker knows which)
-    _Unsettled_Parens,     // One `( item, item, )` step of an `_Unsettled_Postfix`
-    _Unsettled_ParenItem,  // One item of an `_Unsettled_Parens` (`value` or `name = value`)
-    _TypeAnnotation,       // The type slot of a declaration (`: Type :`)
-    _Block,                // `@do { line\n line }`
-    _Assignment,           // `target = value` (a whole line)
-    _Assignment_Compound,  // `target += value` (any compound operator, a whole line)
-    _If,                   // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`
-    _IfBranch,             // One arm of an `@if` (its keyword says whether a condition comes before the block)
+    _Error,                       // Anything malformed
+    _File,                        // The whole file
+    _Declaration,                 // `[@mut] name : [Type] : value` or `[@mut] name : [Type] = value`
+    _Name_Declared,               // The name a declaration declares
+    _Name_Referenced,             // A use of a name (an identifier or `@`, including the name after a `.`)
+    _Unsettled_Blank,             // A bare `_` that is neither a whole assignment target nor a whole type
+    _Discard,                     // A bare `_` as the whole target of an assignment (`_ = value`)
+    _Infer,                       // A bare `_` as the whole type of a declaration (`name : _ = value`)
+    _MemberAccess,                // `a.b`
+    _Construction,                // `T val`
+    _Operation_Binary_Arithmetic, // `a + b` (any arithmetic operator with two operands)
+    _Operation_Prefix_Arithmetic, // `-a` (any arithmetic prefix operator)
+    _Operation_Binary_Comparison, // `a < b`, `a < b <= c` (any comparison operators, one node for the whole chain)
+    _Unsettled_Operators,         // An expression whose grouping is unsettled, its operators and operands left ungrouped (something that may be a type or a value is followed by `-`, `-%` or `-|`)
+    _Literal_Number,              // `123`, `0h1.8x2p3` (any `_Number` token)
+    _Literal_String,              // `"text"`, or a run of `|"` lines (with any `@raw` before an opener)
+    _Interpolation,               // `@(expression)` in a string
+    _Literal_Brace,               // `{ item, item, }`
+    _Unsettled_BraceItem,         // One item of a brace literal (unsettled until the type it constructs is known)
+    _Group,                       // `(expression)` (it takes the shape of the expression inside it)
+    _Call,                        // `f(argument, argument, )`, where `f` is a value
+    _Argument,                    // One argument of a call (`value` or `name = value`)
+    _Unsettled_Postfix,           // A `(` after something that may be a type or a value, with every postfix step after it (grouped once the checker knows which)
+    _Unsettled_Parens,            // One `( item, item, )` step of an `_Unsettled_Postfix`
+    _Unsettled_ParenItem,         // One item of an `_Unsettled_Parens` (`value` or `name = value`)
+    _TypeAnnotation,              // The type slot of a declaration (`: Type :`)
+    _Block,                       // `@do { line\n line }`
+    _Assignment,                  // `target = value` (a whole line)
+    _Assignment_Compound,         // `target += value` (any compound operator, a whole line)
+    _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`
+    _IfBranch,                    // One arm of an `@if` (its keyword says whether a condition comes before the block)
 }

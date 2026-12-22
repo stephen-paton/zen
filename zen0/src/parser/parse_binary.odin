@@ -35,7 +35,7 @@ parse_binary :: proc(parser: ^Parser, min_power: int, in_condition: bool) -> (co
 
         operation := precede(parser, completed)
 
-        completed = complete(parser, operation, ._Operation_Binary)
+        completed = complete(parser, operation, ._Operation_Binary_Arithmetic)
         shape = ._Value
 
         if !right_ok {
