@@ -13,9 +13,9 @@ test_keyword :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    input = "@and"
+    input = "@zip"
     expect_tokens(t, input, {
-        { kind = ._Keyword, text = "@and" },
+        { kind = ._Keyword, text = "@zip" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
@@ -56,10 +56,10 @@ test_keyword :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    input = "a@and b"
+    input = "a@zip b"
     expect_tokens(t, input, {
         { kind = ._Identifier_Value, text = "a" },
-        { kind = ._Keyword, text = "@and" },
+        { kind = ._Keyword, text = "@zip" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._EOF, text = "" }

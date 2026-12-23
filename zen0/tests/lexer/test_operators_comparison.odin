@@ -145,17 +145,17 @@ test_operators_comparison :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    // a lone `!` is unknown
+    // a lone `!` is its own token
     input = "!"
     expect_tokens(t, input, {
-        { kind = ._Unknown, text = "!" },
+        { kind = ._Bang, text = "!" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
 
     input = "! ="
     expect_tokens(t, input, {
-        { kind = ._Unknown, text = "!" },
+        { kind = ._Bang, text = "!" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Equals, text = "=" },
         { kind = ._EOF, text = "" }
@@ -164,7 +164,7 @@ test_operators_comparison :: proc(t: ^testing.T) {
 
     input = "!a"
     expect_tokens(t, input, {
-        { kind = ._Unknown, text = "!" },
+        { kind = ._Bang, text = "!" },
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._EOF, text = "" }
     })

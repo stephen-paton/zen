@@ -19,6 +19,8 @@ operator_kind :: proc(text: string) -> (kind: shared.TokenKind) {
             kind = ._GreaterThan
         case ">=":
             kind = ._GreaterThan_Equals
+        case "!":
+            kind = ._Bang
         case "+":
             kind = ._Plus
         case "+%":

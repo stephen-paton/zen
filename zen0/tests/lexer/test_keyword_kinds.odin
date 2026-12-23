@@ -21,6 +21,15 @@ test_keyword_kinds :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
+    input = "@and @or"
+    expect_tokens(t, input, {
+        { kind = ._Keyword_And, text = "@and" },
+        { kind = ._Whitespace, text = " " },
+        { kind = ._Keyword_Or, text = "@or" },
+        { kind = ._EOF, text = "" }
+    })
+    expect_lossless(t, input)
+
     // a keyword only gets its own kind when the whole name matches
     input = "@d @dox @ifs @el @If"
     expect_tokens(t, input, {

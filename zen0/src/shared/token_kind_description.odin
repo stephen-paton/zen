@@ -41,6 +41,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`>`"
         case ._GreaterThan_Equals:
             description = "`>=`"
+        case ._Bang:
+            description = "`!`"
         case ._Plus:
             description = "`+`"
         case ._Plus_Percent:
@@ -137,6 +139,10 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`@mut`"
         case ._Keyword_Raw:
             description = "`@raw`"
+        case ._Keyword_And:
+            description = "`@and`"
+        case ._Keyword_Or:
+            description = "`@or`"
         case ._Whitespace:
             description = "whitespace"
         case ._Continuation:

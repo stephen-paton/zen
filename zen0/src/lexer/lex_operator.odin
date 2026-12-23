@@ -7,8 +7,6 @@ import "../shared"
 // Only `+`, `-`, `*`, `/` and their doubled forms take a `%` or `|` (a wrapping or saturating form), and a `|` that
 // starts a comment, a doc comment, a string line or a continuation is never part of an operator, so `a +|- b` is `+`
 // then a comment
-//
-// A `!` comes here only when `=` follows it (a lone `!` is `_Unknown`)
 lex_operator :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
     start := lexer.pos
     char := lexer.src[lexer.pos]

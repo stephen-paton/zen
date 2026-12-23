@@ -21,6 +21,7 @@ TokenKind :: enum u8 {
     _LessThan_Equals,            // `<=`
     _GreaterThan,                // `>`
     _GreaterThan_Equals,         // `>=`
+    _Bang,                       // `!`
     _Plus,                       // `+`
     _Plus_Percent,               // `+%`
     _Plus_Pipe,                  // `+|`
@@ -69,6 +70,8 @@ TokenKind :: enum u8 {
     _Keyword_Else,               // `@else`
     _Keyword_Mut,                // `@mut`
     _Keyword_Raw,                // `@raw`
+    _Keyword_And,                // `@and`
+    _Keyword_Or,                 // `@or`
     _Whitespace,                 // `[ \t]+`
     _Continuation,               // `|:` (the run of newlines before it is treated as trivia, so the line continues)
     _Newline,                    // `\n` or `\r\n`
