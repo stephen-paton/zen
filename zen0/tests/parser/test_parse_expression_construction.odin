@@ -70,11 +70,12 @@ test_parse_expression_construction :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Name_Referenced, text = "U8" },
     })
 
-    // but a continuation does not
-    expect_expression(t, "U8\n|: x", {
-        { depth = 0, kind = ._File, text = "U8\n|: x" },
-        { depth = 1, kind = ._Construction, text = "U8\n|: x" },
-        { depth = 2, kind = ._Name_Referenced, text = "U8" },
-        { depth = 2, kind = ._Name_Referenced, text = "x" },
+    // but inside brackets it does not
+    expect_expression(t, "(U8\n    x)", {
+        { depth = 0, kind = ._File, text = "(U8\n    x)" },
+        { depth = 1, kind = ._Group, text = "(U8\n    x)" },
+        { depth = 2, kind = ._Construction, text = "U8\n    x" },
+        { depth = 3, kind = ._Name_Referenced, text = "U8" },
+        { depth = 3, kind = ._Name_Referenced, text = "x" },
     })
 }

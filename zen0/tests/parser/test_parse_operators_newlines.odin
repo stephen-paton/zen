@@ -4,13 +4,70 @@ import "core:testing"
 
 @(test)
 test_parse_operators_newlines :: proc(t: ^testing.T) {
-    // a newline ends the expression
+    // a line that starts with a binary operator continues the line before it
     expect_expression(t, "a\n+ b", {
         { depth = 0, kind = ._File, text = "a\n+ b" },
-        { depth = 1, kind = ._Name_Referenced, text = "a" },
+        { depth = 1, kind = ._Operation_Binary_Arithmetic, text = "a\n+ b" },
+        { depth = 2, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Name_Referenced, text = "b" },
     })
 
-    // so a line can't end in a binary operator
+    // `-` included, since it is also a binary operator
+    expect_expression(t, "@do {\n    total = price\n    - discount\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    total = price\n    - discount\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    total = price\n    - discount\n}" },
+        { depth = 2, kind = ._Assignment, text = "total = price\n    - discount" },
+        { depth = 3, kind = ._Name_Referenced, text = "total" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "price\n    - discount" },
+        { depth = 4, kind = ._Name_Referenced, text = "price" },
+        { depth = 4, kind = ._Name_Referenced, text = "discount" },
+    })
+
+    expect_expression(t, "@do {\n    a := f()\n    - b\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    a := f()\n    - b\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    a := f()\n    - b\n}" },
+        { depth = 2, kind = ._Declaration, text = "a := f()\n    - b" },
+        { depth = 3, kind = ._Name_Declared, text = "a" },
+        { depth = 3, kind = ._Unsettled_Operators, text = "f()\n    - b" },
+        { depth = 4, kind = ._Call, text = "f()" },
+        { depth = 5, kind = ._Name_Referenced, text = "f" },
+        { depth = 4, kind = ._Name_Referenced, text = "b" },
+    })
+
+    // but the first line of a block has no line before it
+    expect_expression(t, "@do {\n    - x\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    - x\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    - x\n}" },
+        { depth = 2, kind = ._Operation_Prefix_Arithmetic, text = "- x" },
+        { depth = 3, kind = ._Name_Referenced, text = "x" },
+    })
+
+    // a line that starts with `!` is a line of its own (`!` is never binary)
+    expect_expression(t, "@do {\n    ready = done\n    !failed\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    ready = done\n    !failed\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    ready = done\n    !failed\n}" },
+        { depth = 2, kind = ._Assignment, text = "ready = done" },
+        { depth = 3, kind = ._Name_Referenced, text = "ready" },
+        { depth = 3, kind = ._Name_Referenced, text = "done" },
+        { depth = 2, kind = ._Operation_Prefix_Logic, text = "!failed" },
+        { depth = 3, kind = ._Name_Referenced, text = "failed" },
+    })
+
+    // and the operator lines after it continue it
+    expect_expression(t, "@do {\n    a := f()\n    !done\n    - b\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    a := f()\n    !done\n    - b\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    a := f()\n    !done\n    - b\n}" },
+        { depth = 2, kind = ._Declaration, text = "a := f()" },
+        { depth = 3, kind = ._Name_Declared, text = "a" },
+        { depth = 3, kind = ._Call, text = "f()" },
+        { depth = 4, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Operation_Prefix_Logic, text = "!done\n    - b" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "done\n    - b" },
+        { depth = 4, kind = ._Name_Referenced, text = "done" },
+        { depth = 4, kind = ._Name_Referenced, text = "b" },
+    })
+
+    // a line can't end in a binary operator
     expect_expression(t, "@do {\n    price +\n    tax\n}", {
         { depth = 0, kind = ._File, text = "@do {\n    price +\n    tax\n}" },
         { depth = 1, kind = ._Block, text = "@do {\n    price +\n    tax\n}" },
@@ -19,26 +76,50 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "tax" },
     }, { { message = "expected an expression, found a newline", at = "\n" } })
 
-    // and a line starting with `-` is a line of its own
-    expect_expression(t, "@do {\n    total = price\n    - discount\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    total = price\n    - discount\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    total = price\n    - discount\n}" },
-        { depth = 2, kind = ._Assignment, text = "total = price" },
+    // comparison and logic operators continue a line too
+    expect_expression(t, "count\n    == limit", {
+        { depth = 0, kind = ._File, text = "count\n    == limit" },
+        { depth = 1, kind = ._Operation_Binary_Comparison, text = "count\n    == limit" },
+        { depth = 2, kind = ._Name_Referenced, text = "count" },
+        { depth = 2, kind = ._Name_Referenced, text = "limit" },
+    })
+
+    expect_expression(t, "ready\n    @and !failed\n    @or forced", {
+        { depth = 0, kind = ._File, text = "ready\n    @and !failed\n    @or forced" },
+        { depth = 1, kind = ._Operation_Binary_Logic, text = "ready\n    @and !failed\n    @or forced" },
+        { depth = 2, kind = ._Operation_Binary_Logic, text = "ready\n    @and !failed" },
+        { depth = 3, kind = ._Name_Referenced, text = "ready" },
+        { depth = 3, kind = ._Operation_Prefix_Logic, text = "!failed" },
+        { depth = 4, kind = ._Name_Referenced, text = "failed" },
+        { depth = 2, kind = ._Name_Referenced, text = "forced" },
+    })
+
+    // and a compound assignment
+    expect_expression(t, "@do {\n    total\n        += delta\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    total\n        += delta\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    total\n        += delta\n}" },
+        { depth = 2, kind = ._Assignment_Compound, text = "total\n        += delta" },
         { depth = 3, kind = ._Name_Referenced, text = "total" },
-        { depth = 3, kind = ._Name_Referenced, text = "price" },
-        { depth = 2, kind = ._Operation_Prefix_Arithmetic, text = "- discount" },
+        { depth = 3, kind = ._Name_Referenced, text = "delta" },
+    })
+
+    // across comment lines and blank lines
+    expect_file(t, "total := base\n    |- members only\n    - discount", {
+        { depth = 0, kind = ._File, text = "total := base\n    |- members only\n    - discount" },
+        { depth = 1, kind = ._Declaration, text = "total := base\n    |- members only\n    - discount" },
+        { depth = 2, kind = ._Name_Declared, text = "total" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "base\n    |- members only\n    - discount" },
+        { depth = 3, kind = ._Name_Referenced, text = "base" },
         { depth = 3, kind = ._Name_Referenced, text = "discount" },
     })
 
-    // but a continuation does not end it
-    expect_expression(t, "@do {\n    total = price\n    |: + tax\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    total = price\n    |: + tax\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    total = price\n    |: + tax\n}" },
-        { depth = 2, kind = ._Assignment, text = "total = price\n    |: + tax" },
-        { depth = 3, kind = ._Name_Referenced, text = "total" },
-        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "price\n    |: + tax" },
-        { depth = 4, kind = ._Name_Referenced, text = "price" },
-        { depth = 4, kind = ._Name_Referenced, text = "tax" },
+    expect_file(t, "total := base\n\n    - discount", {
+        { depth = 0, kind = ._File, text = "total := base\n\n    - discount" },
+        { depth = 1, kind = ._Declaration, text = "total := base\n\n    - discount" },
+        { depth = 2, kind = ._Name_Declared, text = "total" },
+        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "base\n\n    - discount" },
+        { depth = 3, kind = ._Name_Referenced, text = "base" },
+        { depth = 3, kind = ._Name_Referenced, text = "discount" },
     })
 
     // inside `( )` or a brace literal, newlines mean nothing
@@ -73,23 +154,14 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "c" },
     })
 
-    // so a continuation there changes nothing
-    expect_expression(t, "(a\n|: + b)", {
-        { depth = 0, kind = ._File, text = "(a\n|: + b)" },
-        { depth = 1, kind = ._Group, text = "(a\n|: + b)" },
-        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "a\n|: + b" },
-        { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Name_Referenced, text = "b" },
-    })
-
-    // unless a block is nearer, where newlines end lines again
+    // and in a block inside them, an operator line continues the line before it, as anywhere else
     expect_expression(t, "(@do {\n    step()\n    - x\n})", {
         { depth = 0, kind = ._File, text = "(@do {\n    step()\n    - x\n})" },
         { depth = 1, kind = ._Group, text = "(@do {\n    step()\n    - x\n})" },
         { depth = 2, kind = ._Block, text = "@do {\n    step()\n    - x\n}" },
-        { depth = 3, kind = ._Call, text = "step()" },
-        { depth = 4, kind = ._Name_Referenced, text = "step" },
-        { depth = 3, kind = ._Operation_Prefix_Arithmetic, text = "- x" },
+        { depth = 3, kind = ._Unsettled_Operators, text = "step()\n    - x" },
+        { depth = 4, kind = ._Call, text = "step()" },
+        { depth = 5, kind = ._Name_Referenced, text = "step" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
     })
 }

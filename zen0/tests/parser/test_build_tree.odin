@@ -83,7 +83,7 @@ test_build_tree :: proc(t: ^testing.T) {
 
     // a continuation inside a node stays inside it
     {
-        src := "a\n|: b"
+        src := "a\n+"
 
         fixture := make_fixture(src)
         defer delete_fixture(&fixture)

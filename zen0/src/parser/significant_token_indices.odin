@@ -4,7 +4,8 @@ import "../shared"
 
 // Returns the indices into `token_list` of the tokens that the parser sees, in order
 //
-// A run of newlines (with any trivia between them) that ends in `|:` is treated as trivia, along with the `|:`
+// A run of newlines (with any trivia between them) that ends where an infix token starts is treated as trivia (the line
+// continues the one before it, so `total := price` then a line starting `+ tax` is one line)
 //
 // Inside `( )` or a brace literal, every newline is treated as trivia, unless a block (`@do { }`) inside them is nearer
 // (where newlines end lines again), so an expression can run across lines there
@@ -42,8 +43,8 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
 
             for end < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline) { end += 1 }
 
-            if end < len(token_list) && token_list[end].kind == ._Continuation {
-                i = end
+            if end < len(token_list) && token_list[end].kind in INFIX_TOKENS {
+                i = end - 1
 
                 continue
             }

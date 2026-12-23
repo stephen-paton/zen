@@ -80,25 +80,6 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
-    // a continuation is trivia there too
-    expect_significant(t, "(a\n|: b)", {
-        { kind = ._Paren_Open, text = "(" },
-        { kind = ._Identifier_Value, text = "a" },
-        { kind = ._Identifier_Value, text = "b" },
-        { kind = ._Paren_Close, text = ")" },
-        { kind = ._EOF, text = "" }
-    })
-
-    // but one that doesn't follow a newline is still seen
-    expect_significant(t, "(a |: b)", {
-        { kind = ._Paren_Open, text = "(" },
-        { kind = ._Identifier_Value, text = "a" },
-        { kind = ._Continuation, text = "|:" },
-        { kind = ._Identifier_Value, text = "b" },
-        { kind = ._Paren_Close, text = ")" },
-        { kind = ._EOF, text = "" }
-    })
-
     // a closer ends anything left open inside it
     expect_significant(t, "@do { f(a\n}\nb", {
         { kind = ._Keyword_Do, text = "@do" },

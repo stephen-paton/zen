@@ -145,8 +145,6 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`@or`"
         case ._Whitespace:
             description = "whitespace"
-        case ._Continuation:
-            description = "`|:`"
         case ._Newline:
             description = "a newline"
         case ._Identifier_Type:

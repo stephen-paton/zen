@@ -5,8 +5,7 @@ import "../shared"
 // Consumes an operator (the longest one that matches), returning its kind
 //
 // Only `+`, `-`, `*`, `/` and their doubled forms take a `%` or `|` (a wrapping or saturating form), and a `|` that
-// starts a comment, a doc comment, a string line or a continuation is never part of an operator, so `a +|- b` is `+`
-// then a comment
+// starts a comment, a doc comment or a string line is never part of an operator, so `a +|- b` is `+` then a comment
 lex_operator :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
     start := lexer.pos
     char := lexer.src[lexer.pos]

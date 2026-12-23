@@ -138,13 +138,31 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "y" },
     })
 
-    // `|:` continues a declaration onto the next line
-    expect_file(t, "x :: A\n|: b", {
-        { depth = 0, kind = ._File, text = "x :: A\n|: b" },
-        { depth = 1, kind = ._Declaration, text = "x :: A\n|: b" },
+    // a declaration can break before its `:` or `=`
+    expect_file(t, "x : Point\n    = origin", {
+        { depth = 0, kind = ._File, text = "x : Point\n    = origin" },
+        { depth = 1, kind = ._Declaration, text = "x : Point\n    = origin" },
         { depth = 2, kind = ._Name_Declared, text = "x" },
-        { depth = 2, kind = ._Construction, text = "A\n|: b" },
-        { depth = 3, kind = ._Name_Referenced, text = "A" },
-        { depth = 3, kind = ._Name_Referenced, text = "b" },
+        { depth = 2, kind = ._TypeAnnotation, text = "Point" },
+        { depth = 3, kind = ._Name_Referenced, text = "Point" },
+        { depth = 2, kind = ._Name_Referenced, text = "origin" },
+    })
+
+    expect_file(t, "x\n    :: y", {
+        { depth = 0, kind = ._File, text = "x\n    :: y" },
+        { depth = 1, kind = ._Declaration, text = "x\n    :: y" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._Name_Referenced, text = "y" },
+    })
+
+    expect_file(t, "very_long_name\n    : Some.Type = value", {
+        { depth = 0, kind = ._File, text = "very_long_name\n    : Some.Type = value" },
+        { depth = 1, kind = ._Declaration, text = "very_long_name\n    : Some.Type = value" },
+        { depth = 2, kind = ._Name_Declared, text = "very_long_name" },
+        { depth = 2, kind = ._TypeAnnotation, text = "Some.Type" },
+        { depth = 3, kind = ._MemberAccess, text = "Some.Type" },
+        { depth = 4, kind = ._Name_Referenced, text = "Some" },
+        { depth = 4, kind = ._Name_Referenced, text = "Type" },
+        { depth = 2, kind = ._Name_Referenced, text = "value" },
     })
 }

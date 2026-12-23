@@ -73,7 +73,6 @@ TokenKind :: enum u8 {
     _Keyword_And,                // `@and`
     _Keyword_Or,                 // `@or`
     _Whitespace,                 // `[ \t]+`
-    _Continuation,               // `|:` (the run of newlines before it is treated as trivia, so the line continues)
     _Newline,                    // `\n` or `\r\n`
     _Identifier_Type,            // `[A-Z][A-Za-z0-9_]*`
     _Identifier_Value,           // `[a-z][A-Za-z0-9_]*`
