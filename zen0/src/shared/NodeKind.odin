@@ -15,6 +15,8 @@ NodeKind :: enum u8 {
     _Operation_Binary_Arithmetic, // `a + b` (any arithmetic operator with two operands)
     _Operation_Prefix_Arithmetic, // `-a` (any arithmetic prefix operator)
     _Operation_Binary_Comparison, // `a < b`, `a < b <= c` (any comparison operators, one node for the whole chain)
+    _Operation_Binary_Logic,      // `a @and b` or `a @or b`
+    _Operation_Prefix_Logic,      // `!a`
     _Unsettled_Operators,         // An expression whose grouping is unsettled, its operators and operands left ungrouped (something that may be a type or a value is followed by `-`, `-%` or `-|`)
     _Literal_Number,              // `123`, `0h1.8x2p3` (any `_Number` token)
     _Literal_String,              // `"text"`, or a run of `|"` lines (with any `@raw` before an opener)
