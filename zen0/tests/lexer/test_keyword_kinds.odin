@@ -21,11 +21,13 @@ test_keyword_kinds :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    input = "@and @or"
+    input = "@and @or @give"
     expect_tokens(t, input, {
         { kind = ._Keyword_And, text = "@and" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Keyword_Or, text = "@or" },
+        { kind = ._Whitespace, text = " " },
+        { kind = ._Keyword_Give, text = "@give" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)

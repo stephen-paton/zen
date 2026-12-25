@@ -21,6 +21,8 @@ keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
             kind = ._Keyword_And
         case "@or":
             kind = ._Keyword_Or
+        case "@give":
+            kind = ._Keyword_Give
         case:
             kind = ._Keyword
     }

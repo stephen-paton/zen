@@ -33,6 +33,7 @@ NodeKind :: enum u8 {
     _Block,                       // `@do { line\n line }`
     _Assignment,                  // `target = value` (a whole line)
     _Assignment_Compound,         // `target += value` (any compound operator, a whole line)
+    _Give,                        // `@give value` (a whole line, leaving the innermost block with `value`)
     _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`
     _IfBranch,                    // One arm of an `@if` (its keyword says whether a condition comes before the block)
 }

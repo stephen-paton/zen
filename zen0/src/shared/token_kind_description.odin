@@ -143,6 +143,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`@and`"
         case ._Keyword_Or:
             description = "`@or`"
+        case ._Keyword_Give:
+            description = "`@give`"
         case ._Whitespace:
             description = "whitespace"
         case ._Newline:

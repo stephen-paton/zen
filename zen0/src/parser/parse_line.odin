@@ -1,9 +1,15 @@
 package zen0__parser
 
-// Parses one line of a block (a declaration, an assignment, a compound assignment or an expression)
+// Parses one line of a block (a declaration, an assignment, a compound assignment, a give or an expression)
 //
 // A line starting with `@mut`, or with a name followed by `:`, is a declaration
 parse_line :: proc(parser: ^Parser) {
+    if at(parser, ._Keyword_Give) {
+        parse_give(parser)
+
+        return
+    }
+
     is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
 
     if at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) {
