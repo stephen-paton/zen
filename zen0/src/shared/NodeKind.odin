@@ -7,8 +7,8 @@ NodeKind :: enum u8 {
     _Declaration,                 // `[@mut] name : [Type] : value` or `[@mut] name : [Type] = value`
     _Name_Declared,               // The name a declaration declares
     _Name_Referenced,             // A use of a name (an identifier or `@`, including the name after a `.`)
-    _Label_Declared,              // The label a block declares (`$_name` before its `@do`, the block's first child)
-    _Label_Referenced,            // A use of a label (`$_name` after `@give`, naming the block it leaves)
+    _Label_Declared,              // The label a block, an `@if` chain or a loop declares (`$_name` before it, its first child)
+    _Label_Referenced,            // A use of a label (`$_name` after `@give`, `@break` or `@continue`, naming what it leaves)
     _Unsettled_Blank,             // A bare `_` that is neither a whole assignment target nor a whole type
     _Discard,                     // A bare `_` as the whole target of an assignment (`_ = value`)
     _Infer,                       // A bare `_` as the whole type of a declaration (`name : _ = value`)
@@ -32,10 +32,13 @@ NodeKind :: enum u8 {
     _Unsettled_Parens,            // One `( item, item, )` step of an `_Unsettled_Postfix`
     _Unsettled_ParenItem,         // One item of an `_Unsettled_Parens` (`value` or `name = value`)
     _TypeAnnotation,              // The type slot of a declaration (`: Type :`)
-    _Block,                       // `@do { line\n line }`, or `$_name @do { line\n line }` with a label
+    _Block,                       // `@do { line\n line }`, or with a label before the `@do`
     _Assignment,                  // `target = value` (a whole line)
     _Assignment_Compound,         // `target += value` (any compound operator, a whole line)
-    _Give,                        // `@give value` or `@give $_name value` (a whole line, leaving the nearest block whose value is used, or the labelled block, with `value`)
-    _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`
+    _Give,                        // `@give value` or `@give $_name value` (a whole line, leaving the nearest block whose value is used, or the labelled one, with `value`)
+    _Break,                       // `@break` or `@break $_name` (a whole line, leaving the innermost loop, or the labelled one)
+    _Continue,                    // `@continue` or `@continue $_name` (a whole line, starting the next pass of the innermost loop, or the labelled one)
+    _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`, or with a label before the `@if`
     _IfBranch,                    // One arm of an `@if` (its keyword says whether a condition comes before the block)
+    _Loop_Bare,                   // `@loop @do { ... }`, or with a label before the `@loop` (no condition or items; its body repeats until something leaves it)
 }

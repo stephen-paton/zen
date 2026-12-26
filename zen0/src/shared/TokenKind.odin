@@ -73,6 +73,9 @@ TokenKind :: enum u8 {
     _Keyword_And,                // `@and`
     _Keyword_Or,                 // `@or`
     _Keyword_Give,               // `@give`
+    _Keyword_Loop,               // `@loop`
+    _Keyword_Break,              // `@break`
+    _Keyword_Continue,           // `@continue`
     _Whitespace,                 // `[ \t]+`
     _Newline,                    // `\n` or `\r\n`
     _Identifier_Type,            // `[A-Z][A-Za-z0-9_]*`

@@ -1,0 +1,15 @@
+package zen0__parser
+
+// Parses the label before a block, an `@if` chain or a loop (`$_name`), as the first child of the node being parsed
+//
+// Newlines between a label and what it names mean nothing (a label is always followed by what it names), unless a
+// blank line lies among them
+parse_label_declared :: proc(parser: ^Parser) {
+    label := start(parser)
+
+    bump(parser)
+
+    _ = complete(parser, label, ._Label_Declared)
+
+    if label_target(parser, 0) in LABELLED_TOKENS { skip_newlines(parser) }
+}

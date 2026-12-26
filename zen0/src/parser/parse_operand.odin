@@ -11,13 +11,13 @@ package zen0__parser
 // Something that may be either a type or a value, followed by `-`, `-%` or `-|`, makes the expression unsettled, and
 // the rest of it is parsed ungrouped (see `parse_arithmetic`)
 //
-// In a condition, `@do` or a label never begins a value (it begins the body instead)
+// In a condition, `@do` never begins a value (it begins the body instead)
 parse_operand :: proc(parser: ^Parser, in_condition: bool) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
     completed, shape, ok = parse_postfix(parser)
 
     if !ok { return }
 
-    for shape != ._Value && is_expression_start(current(parser)) && !(in_condition && (at(parser, ._Keyword_Do) || at(parser, ._Comptime_Label))) {
+    for shape != ._Value && is_expression_start(current(parser)) && !(in_condition && at(parser, ._Keyword_Do)) {
         if shape == ._Unsettled && current(parser) in PREFIX_OPERATORS {
             ok = parse_unsettled_rest(parser, in_condition)
             unsettled = true

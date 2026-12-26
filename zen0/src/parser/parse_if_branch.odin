@@ -1,13 +1,12 @@
 package zen0__parser
 
-// Parses one arm of an `@if` chain (`@if c @do { ... }`, `@elif c @do { ... }` or `@else @do { ... }`, each block with
-// any label)
+// Parses one arm of an `@if` chain (`@if c @do { ... }`, `@elif c @do { ... }` or `@else @do { ... }`)
 //
-// Newlines between a condition and its block mean nothing (a condition is always followed by its block), unless a
-// blank line lies among them
+// Newlines between a condition and its `@do` mean nothing (a condition is always followed by its block), unless a blank
+// line lies among them
 //
-// On an error, everything up to the next `@do` or label (or the end of the line) is wrapped in an `_Error` node, so the
-// block still parses
+// On an error, everything up to the next `@do` (or the end of the line) is wrapped in an `_Error` node, so the block
+// still parses
 parse_if_branch :: proc(parser: ^Parser) {
     branch := start(parser)
 
@@ -22,17 +21,15 @@ parse_if_branch :: proc(parser: ^Parser) {
 
         for peek(parser, offset) == ._Newline { offset += 1 }
 
-        next := peek(parser, offset)
-
-        if (next == ._Keyword_Do || next == ._Comptime_Label) && !is_blank_line_ahead(parser, offset) { skip_newlines(parser) }
+        if peek(parser, offset) == ._Keyword_Do && !is_blank_line_ahead(parser, offset) { skip_newlines(parser) }
     }
 
-    if !at(parser, ._Keyword_Do) && !at(parser, ._Comptime_Label) {
-        error_expected(parser, tokens = { ._Keyword_Do, ._Comptime_Label })
+    if !at(parser, ._Keyword_Do) {
+        error_expected(parser, tokens = { ._Keyword_Do })
         recover(parser, IF_BRANCH_RECOVERY)
     }
 
-    if at(parser, ._Keyword_Do) || at(parser, ._Comptime_Label) { parse_block(parser) }
+    if at(parser, ._Keyword_Do) { parse_block(parser) }
 
     _ = complete(parser, branch, ._IfBranch)
 }

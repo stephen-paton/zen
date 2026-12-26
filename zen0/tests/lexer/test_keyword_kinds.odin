@@ -32,6 +32,17 @@ test_keyword_kinds :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
+    input = "@loop @break @continue"
+    expect_tokens(t, input, {
+        { kind = ._Keyword_Loop, text = "@loop" },
+        { kind = ._Whitespace, text = " " },
+        { kind = ._Keyword_Break, text = "@break" },
+        { kind = ._Whitespace, text = " " },
+        { kind = ._Keyword_Continue, text = "@continue" },
+        { kind = ._EOF, text = "" }
+    })
+    expect_lossless(t, input)
+
     // a keyword only gets its own kind when the whole name matches
     input = "@d @dox @ifs @el @If"
     expect_tokens(t, input, {
