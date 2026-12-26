@@ -4,10 +4,34 @@ import "core:testing"
 
 @(test)
 test_significant_tokens_brackets :: proc(t: ^testing.T) {
-    // inside `( )`, newlines are trivia
+    // inside `( )`, newlines are always seen, with no continuation (only the parser knows whether they mean nothing
+    // there, inside a group, or end an item, inside a list)
     expect_significant(t, "(a\nb)", {
         { kind = ._Paren_Open, text = "(" },
         { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._Paren_Close, text = ")" },
+        { kind = ._EOF, text = "" }
+    })
+
+    expect_significant(t, "(a\n+ b)", {
+        { kind = ._Paren_Open, text = "(" },
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Plus, text = "+" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._Paren_Close, text = ")" },
+        { kind = ._EOF, text = "" }
+    })
+
+    expect_significant(t, "f(a\n\n, b)", {
+        { kind = ._Identifier_Value, text = "f" },
+        { kind = ._Paren_Open, text = "(" },
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Comma, text = "," },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._Paren_Close, text = ")" },
         { kind = ._EOF, text = "" }
@@ -17,6 +41,8 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
     expect_significant(t, "{ a\n\nb }", {
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._Brace_Close, text = "}" },
         { kind = ._EOF, text = "" }
@@ -51,6 +77,7 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Paren_Open, text = "(" },
         { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._Paren_Close, text = ")" },
         { kind = ._Brace_Close, text = "}" },
@@ -61,6 +88,7 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
     expect_significant(t, "(@do\n{\na\n})", {
         { kind = ._Paren_Open, text = "(" },
         { kind = ._Keyword_Do, text = "@do" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "a" },
@@ -87,6 +115,7 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
         { kind = ._Identifier_Value, text = "f" },
         { kind = ._Paren_Open, text = "(" },
         { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._Brace_Close, text = "}" },
         { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "b" },
@@ -97,7 +126,9 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
     expect_significant(t, "(a\n}\nb)", {
         { kind = ._Paren_Open, text = "(" },
         { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._Brace_Close, text = "}" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._Paren_Close, text = ")" },
         { kind = ._EOF, text = "" }

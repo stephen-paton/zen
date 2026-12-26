@@ -4,15 +4,23 @@ package zen0__parser
 //
 // Items are separated by commas (with an optional trailing comma), and newlines between items and around commas mean
 // nothing
+//
+// An item ends with its line, so a line starting with an infix token doesn't continue it (`{ 1` then a line `-2 }` is an
+// error, not `{ 1 - 2 }`); a group around an item lets it run across lines
 parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     // the closers that end the literal (its own `}`, or an enclosing `)` or `]` when the `}` is missing)
     end := BRACE_ITEM_RECOVERY - { ._Comma }
     literal := start(parser)
 
     bump(parser)
-    skip_newlines(parser)
 
-    for (current(parser) not_in end) && !at(parser, ._EOF) {
+    outer_is_newline_blind := parser.is_newline_blind
+
+    parser.is_newline_blind = false
+
+    skip_list_newlines(parser, ._Brace_Close, end)
+
+    for (current(parser) not_in end) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         if is_expression_start(current(parser)) {
             item := start(parser)
 
@@ -25,9 +33,9 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
             recover(parser, BRACE_ITEM_RECOVERY)
         }
 
-        skip_newlines(parser)
+        skip_list_newlines(parser, ._Brace_Close, end)
 
-        if current(parser) in end || at(parser, ._EOF) { break }
+        if current(parser) in end || at(parser, ._EOF) || at(parser, ._Newline) { break }
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Brace_Close })
@@ -37,11 +45,13 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         }
 
         bump(parser)
-        skip_newlines(parser)
+        skip_list_newlines(parser, ._Brace_Close, end)
     }
 
     if at(parser, ._Brace_Close) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Brace_Close }) }
+    else { error_expected(parser, tokens = { ._Brace_Close }, is_past_newlines = true) }
+
+    parser.is_newline_blind = outer_is_newline_blind
 
     completed = complete(parser, literal, ._Literal_Brace)
 

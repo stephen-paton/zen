@@ -49,15 +49,13 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
         { depth = 5, kind = ._Name_Referenced, text = "go" },
     })
 
+    // but not across a blank line
     expect_expression(t, "@if a\n\n    @do { go() }", {
         { depth = 0, kind = ._File, text = "@if a\n\n    @do { go() }" },
-        { depth = 1, kind = ._If, text = "@if a\n\n    @do { go() }" },
-        { depth = 2, kind = ._IfBranch, text = "@if a\n\n    @do { go() }" },
+        { depth = 1, kind = ._If, text = "@if a" },
+        { depth = 2, kind = ._IfBranch, text = "@if a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Block, text = "@do { go() }" },
-        { depth = 4, kind = ._Call, text = "go()" },
-        { depth = 5, kind = ._Name_Referenced, text = "go" },
-    })
+    }, { { message = "expected `@do`, found a newline", at = "\n" } })
 
     expect_expression(t, "@if a @do { x }\n@elif b\n    @do { y }", {
         { depth = 0, kind = ._File, text = "@if a @do { x }\n@elif b\n    @do { y }" },

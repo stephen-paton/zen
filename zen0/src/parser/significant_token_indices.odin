@@ -5,13 +5,15 @@ import "../shared"
 // Returns the indices into `token_list` of the tokens that the parser sees, in order
 //
 // A run of newlines (with any trivia between them) that ends where an infix token starts is treated as trivia (the line
-// continues the one before it, so `total := price` then a line starting `+ tax` is one line)
+// continues the one before it, so `total := price` then a line starting `+ tax` is one line), unless a blank line lies
+// in the run (comment lines don't stop it)
 //
-// Inside `( )` or a brace literal, every newline is treated as trivia, unless a block (`@do { }`) inside them is nearer
-// (where newlines end lines again), so an expression can run across lines there
+// Inside `( )` or a brace literal (unless a block, `@do { }`, inside them is nearer), newlines are always seen, with no
+// continuation, since only the parser knows whether they mean nothing there (inside a group) or end an item (inside a
+// list)
 //
-// A run of newlines that ends where a `|"` line starts is treated as trivia too (the line continues the one before it,
-// so a string can run across lines)
+// A run of newlines that ends where a `|"` line starts is treated as trivia too, blank lines and all (the line continues
+// the one before it, so a string can run across lines)
 //
 // A `@raw` that isn't directly before a string is treated as trivia (the lexer has reported it)
 significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dynamic]i32) {
@@ -43,13 +45,10 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
 
             for end < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline) { end += 1 }
 
-            if end < len(token_list) && token_list[end].kind in INFIX_TOKENS {
-                i = end - 1
+            is_bracketed := len(enclosing) > 0 && enclosing[len(enclosing) - 1] != ._Brace_Block
+            is_unbroken := end < len(token_list) && !has_blank_line(token_list, i, end)
 
-                continue
-            }
-
-            if len(enclosing) > 0 && enclosing[len(enclosing) - 1] != ._Brace_Block {
+            if is_unbroken && !is_bracketed && token_list[end].kind in INFIX_TOKENS {
                 i = end - 1
 
                 continue
@@ -65,7 +64,9 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 if token_list[j].kind == ._Newline { append(&indices, i32(j)) }
             }
 
-            previous = ._Newline
+            // a newline inside brackets doesn't stop a `{` straight after `@do` from opening a block
+            if !is_bracketed { previous = ._Newline }
+
             i = end - 1
 
             continue

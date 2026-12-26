@@ -103,7 +103,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "delta" },
     })
 
-    // across comment lines and blank lines
+    // across comment lines
     expect_file(t, "total := base\n    |- members only\n    - discount", {
         { depth = 0, kind = ._File, text = "total := base\n    |- members only\n    - discount" },
         { depth = 1, kind = ._Declaration, text = "total := base\n    |- members only\n    - discount" },
@@ -113,16 +113,16 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "discount" },
     })
 
+    // but not across a blank line, so the operator line starts a line of its own
     expect_file(t, "total := base\n\n    - discount", {
         { depth = 0, kind = ._File, text = "total := base\n\n    - discount" },
-        { depth = 1, kind = ._Declaration, text = "total := base\n\n    - discount" },
+        { depth = 1, kind = ._Declaration, text = "total := base" },
         { depth = 2, kind = ._Name_Declared, text = "total" },
-        { depth = 2, kind = ._Operation_Binary_Arithmetic, text = "base\n\n    - discount" },
-        { depth = 3, kind = ._Name_Referenced, text = "base" },
-        { depth = 3, kind = ._Name_Referenced, text = "discount" },
-    })
+        { depth = 2, kind = ._Name_Referenced, text = "base" },
+        { depth = 1, kind = ._Error, text = "- discount" },
+    }, { { message = "expected a declaration, found `-`", at = "-" } })
 
-    // inside `( )` or a brace literal, newlines mean nothing
+    // inside a group, newlines mean nothing
     expect_expression(t, "(price\n    + tax)", {
         { depth = 0, kind = ._File, text = "(price\n    + tax)" },
         { depth = 1, kind = ._Group, text = "(price\n    + tax)" },
@@ -131,28 +131,43 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "tax" },
     })
 
+    // but in a list (a call's arguments or a brace literal), an item ends with its line, so neither an operator at
+    // the end of a line nor one starting the next continues it
     expect_expression(t, "measure(width *\n    height, units)", {
         { depth = 0, kind = ._File, text = "measure(width *\n    height, units)" },
         { depth = 1, kind = ._Call, text = "measure(width *\n    height, units)" },
         { depth = 2, kind = ._Name_Referenced, text = "measure" },
-        { depth = 2, kind = ._Argument, text = "width *\n    height" },
-        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "width *\n    height" },
+        { depth = 2, kind = ._Argument, text = "width *" },
+        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "width *" },
         { depth = 4, kind = ._Name_Referenced, text = "width" },
-        { depth = 4, kind = ._Name_Referenced, text = "height" },
+        { depth = 2, kind = ._Error, text = "height" },
         { depth = 2, kind = ._Argument, text = "units" },
         { depth = 3, kind = ._Name_Referenced, text = "units" },
+    }, { { message = "expected an expression, found a newline", at = "\n" }, { message = "expected `,` or `)`, found `height`", at = "height" } })
+
+    // a group around an item lets it run across lines
+    expect_expression(t, "f((a\n    - b), c)", {
+        { depth = 0, kind = ._File, text = "f((a\n    - b), c)" },
+        { depth = 1, kind = ._Call, text = "f((a\n    - b), c)" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "(a\n    - b)" },
+        { depth = 3, kind = ._Group, text = "(a\n    - b)" },
+        { depth = 4, kind = ._Operation_Binary_Arithmetic, text = "a\n    - b" },
+        { depth = 5, kind = ._Name_Referenced, text = "a" },
+        { depth = 5, kind = ._Name_Referenced, text = "b" },
+        { depth = 2, kind = ._Argument, text = "c" },
+        { depth = 3, kind = ._Name_Referenced, text = "c" },
     })
 
     expect_expression(t, "{ a\n    - b, c }", {
         { depth = 0, kind = ._File, text = "{ a\n    - b, c }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ a\n    - b, c }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a\n    - b" },
-        { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "a\n    - b" },
-        { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 4, kind = ._Name_Referenced, text = "b" },
+        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Error, text = "- b" },
         { depth = 2, kind = ._Unsettled_BraceItem, text = "c" },
         { depth = 3, kind = ._Name_Referenced, text = "c" },
-    })
+    }, { { message = "expected `,` or `}`, found `-`", at = "-" } })
 
     // and in a block inside them, an operator line continues the line before it, as anywhere else
     expect_expression(t, "(@do {\n    step()\n    - x\n})", {

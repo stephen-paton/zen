@@ -5,6 +5,8 @@ import "../shared"
 // Wraps everything up to the next token in `stop` in an `_Error` node
 //
 // Nested parentheses, braces and brackets are skipped whole, so a token in `stop` inside them does not end the skip
+//
+// Newlines just before a token in `stop` (or the end of the file) are left out, so they stay with what follows
 recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
     m := start(parser)
 
@@ -13,6 +15,14 @@ recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
 
     for !at(parser, ._EOF) {
         if depth == 0 && current(parser) in stop { break }
+
+        if depth == 0 && at(parser, ._Newline) {
+            offset := 0
+
+            for peek(parser, offset) == ._Newline { offset += 1 }
+
+            if peek(parser, offset) in stop || peek(parser, offset) == ._EOF { break }
+        }
 
         #partial switch current(parser) {
             case ._Paren_Open, ._Brace_Open, ._Bracket_Open:

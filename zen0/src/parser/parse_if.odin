@@ -3,7 +3,8 @@ package zen0__parser
 // Parses an `@if` chain (`@if c @do { ... }`, then any number of `@elif c @do { ... }`, then an optional
 // `@else @do { ... }`)
 //
-// Newlines before an `@elif` or `@else` mean nothing (neither can begin a line of its own)
+// Newlines before an `@elif` or `@else` mean nothing (neither can begin a line of its own), unless a blank line lies
+// among them, which ends the chain
 parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     conditional := start(parser)
 
@@ -17,6 +18,8 @@ parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         next := peek(parser, offset)
 
         if next != ._Keyword_Elif && next != ._Keyword_Else { break }
+
+        if is_blank_line_ahead(parser, offset) { break }
 
         skip_newlines(parser)
         parse_if_branch(parser)

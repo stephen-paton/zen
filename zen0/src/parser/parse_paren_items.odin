@@ -6,14 +6,22 @@ import "../shared"
 //
 // An item is `value` or `name = value` (the name any single identifier), items are separated by commas (with an
 // optional trailing comma), and newlines between items and around commas mean nothing
+//
+// An item ends with its line, so a line starting with an infix token doesn't continue it (`f(1` then a line `-2)` is an
+// error, not `f(1 - 2)`); a group around an item lets it run across lines
 parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
     // the closers that end the list (its own `)`, or an enclosing `}` or `]` when the `)` is missing)
     end := PAREN_ITEM_RECOVERY - { ._Comma }
 
     bump(parser)
-    skip_newlines(parser)
 
-    for (current(parser) not_in end) && !at(parser, ._EOF) {
+    outer_is_newline_blind := parser.is_newline_blind
+
+    parser.is_newline_blind = false
+
+    skip_list_newlines(parser, ._Paren_Close, end)
+
+    for (current(parser) not_in end) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
 
         if is_name && peek(parser, 1) == ._Equals {
@@ -42,9 +50,9 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
             recover(parser, PAREN_ITEM_RECOVERY)
         }
 
-        skip_newlines(parser)
+        skip_list_newlines(parser, ._Paren_Close, end)
 
-        if current(parser) in end || at(parser, ._EOF) { break }
+        if current(parser) in end || at(parser, ._EOF) || at(parser, ._Newline) { break }
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Paren_Close })
@@ -54,9 +62,11 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
         }
 
         bump(parser)
-        skip_newlines(parser)
+        skip_list_newlines(parser, ._Paren_Close, end)
     }
 
     if at(parser, ._Paren_Close) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Paren_Close }) }
+    else { error_expected(parser, tokens = { ._Paren_Close }, is_past_newlines = true) }
+
+    parser.is_newline_blind = outer_is_newline_blind
 }

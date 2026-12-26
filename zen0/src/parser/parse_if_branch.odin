@@ -2,7 +2,8 @@ package zen0__parser
 
 // Parses one arm of an `@if` chain (`@if c @do { ... }`, `@elif c @do { ... }` or `@else @do { ... }`)
 //
-// Newlines between a condition and its `@do` mean nothing (a condition is always followed by its block)
+// Newlines between a condition and its `@do` mean nothing (a condition is always followed by its block), unless a blank
+// line lies among them
 //
 // On an error, everything up to the next `@do` (or the end of the line) is wrapped in an `_Error` node, so the block
 // still parses
@@ -20,7 +21,7 @@ parse_if_branch :: proc(parser: ^Parser) {
 
         for peek(parser, offset) == ._Newline { offset += 1 }
 
-        if peek(parser, offset) == ._Keyword_Do { skip_newlines(parser) }
+        if peek(parser, offset) == ._Keyword_Do && !is_blank_line_ahead(parser, offset) { skip_newlines(parser) }
     }
 
     if !at(parser, ._Keyword_Do) {

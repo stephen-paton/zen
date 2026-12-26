@@ -54,16 +54,19 @@ test_significant_tokens_continuation :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
-    // across blank lines and comment lines too
-    expect_significant(t, "a\n\n+ b", {
+    // across comment lines too
+    expect_significant(t, "a\n|- note\n+ b", {
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Plus, text = "+" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._EOF, text = "" }
     })
 
-    expect_significant(t, "a\n|- note\n+ b", {
+    // but not across a blank line
+    expect_significant(t, "a\n\n+ b", {
         { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._Plus, text = "+" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._EOF, text = "" }

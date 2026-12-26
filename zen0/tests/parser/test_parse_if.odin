@@ -34,9 +34,9 @@ test_parse_if :: proc(t: ^testing.T) {
     })
 
     // newlines before an `@elif` or `@else` mean nothing
-    expect_expression(t, "@if a @do {\n    b\n}\n\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}", {
-        { depth = 0, kind = ._File, text = "@if a @do {\n    b\n}\n\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}" },
-        { depth = 1, kind = ._If, text = "@if a @do {\n    b\n}\n\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}" },
+    expect_expression(t, "@if a @do {\n    b\n}\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}", {
+        { depth = 0, kind = ._File, text = "@if a @do {\n    b\n}\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}" },
+        { depth = 1, kind = ._If, text = "@if a @do {\n    b\n}\n@elif c @do {\n    d\n}\n@else @do {\n    e\n}" },
         { depth = 2, kind = ._IfBranch, text = "@if a @do {\n    b\n}" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Block, text = "@do {\n    b\n}" },
@@ -49,6 +49,18 @@ test_parse_if :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Block, text = "@do {\n    e\n}" },
         { depth = 4, kind = ._Name_Referenced, text = "e" },
     })
+
+    // unless a blank line lies among them, which ends the chain (so the `@else` starts a line of its own)
+    expect_expression(t, "@do {\n    @if a @do { b }\n\n    @else @do { c }\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    @if a @do { b }\n\n    @else @do { c }\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    @if a @do { b }\n\n    @else @do { c }\n}" },
+        { depth = 2, kind = ._If, text = "@if a @do { b }" },
+        { depth = 3, kind = ._IfBranch, text = "@if a @do { b }" },
+        { depth = 4, kind = ._Name_Referenced, text = "a" },
+        { depth = 4, kind = ._Block, text = "@do { b }" },
+        { depth = 5, kind = ._Name_Referenced, text = "b" },
+        { depth = 2, kind = ._Error, text = "@else @do { c }" },
+    }, { { message = "expected an expression, found `@else`", at = "@else" } })
 
     // the condition rule (a type followed by `@do` is not a construction in a condition)
     expect_expression(t, "@if A @do { b }", {

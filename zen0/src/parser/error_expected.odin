@@ -4,8 +4,18 @@ import "../shared"
 
 // Records that something other than `tokens` or `categories` was found at the next significant token, without consuming
 // anything
-error_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {}, categories: bit_set[shared.ExpectedCategory] = {}) {
+//
+// With `is_past_newlines`, the token found is the first one past any newlines (as it always is where newlines mean
+// nothing)
+error_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {}, categories: bit_set[shared.ExpectedCategory] = {}, is_past_newlines := false) {
     assert(tokens != {} || categories != {}, "expected nothing")
 
-    append(&parser.events, Event_Error { diagnostic = shared.Diagnostic_Expected { tokens = tokens, categories = categories, token_index = parser.significant_indices[parser.pos] } })
+    pos := parser.pos
+    end := len(parser.significant_indices)
+
+    if end_pos, has_end := parser.end_pos.?; has_end { end = end_pos }
+
+    for (is_past_newlines || parser.is_newline_blind) && pos < end && parser.token_list[parser.significant_indices[pos]].kind == ._Newline { pos += 1 }
+
+    append(&parser.events, Event_Error { diagnostic = shared.Diagnostic_Expected { tokens = tokens, categories = categories, token_index = parser.significant_indices[pos] } })
 }
