@@ -49,8 +49,8 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
     })
 
     // but not inside a block, where newlines end lines
-    expect_significant(t, "@do {\na\n}", {
-        { kind = ._Keyword_Do, text = "@do" },
+    expect_significant(t, "@block {\na\n}", {
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "a" },
@@ -60,8 +60,22 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
     })
 
     // the nearest bracket decides
-    expect_significant(t, "(@do {\na\n})", {
+    expect_significant(t, "(@block {\na\n})", {
         { kind = ._Paren_Open, text = "(" },
+        { kind = ._Keyword_Block, text = "@block" },
+        { kind = ._Brace_Open, text = "{" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Brace_Close, text = "}" },
+        { kind = ._Paren_Close, text = ")" },
+        { kind = ._EOF, text = "" }
+    })
+
+    // a body is a block too
+    expect_significant(t, "(@loop @do {\na\n})", {
+        { kind = ._Paren_Open, text = "(" },
+        { kind = ._Keyword_Loop, text = "@loop" },
         { kind = ._Keyword_Do, text = "@do" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Newline, text = "\n" },
@@ -72,8 +86,8 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
-    expect_significant(t, "@do { (a\nb) }", {
-        { kind = ._Keyword_Do, text = "@do" },
+    expect_significant(t, "@block { (a\nb) }", {
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Paren_Open, text = "(" },
         { kind = ._Identifier_Value, text = "a" },
@@ -84,10 +98,10 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
-    // a `{` is a block only directly after `@do`
-    expect_significant(t, "(@do\n{\na\n})", {
+    // a `{` is a block only directly after `@block` or `@do`
+    expect_significant(t, "(@block\n{\na\n})", {
         { kind = ._Paren_Open, text = "(" },
-        { kind = ._Keyword_Do, text = "@do" },
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._Newline, text = "\n" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Newline, text = "\n" },
@@ -109,8 +123,8 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
     })
 
     // a closer ends anything left open inside it
-    expect_significant(t, "@do { f(a\n}\nb", {
-        { kind = ._Keyword_Do, text = "@do" },
+    expect_significant(t, "@block { f(a\n}\nb", {
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Identifier_Value, text = "f" },
         { kind = ._Paren_Open, text = "(" },
@@ -135,8 +149,8 @@ test_significant_tokens_brackets :: proc(t: ^testing.T) {
     })
 
     // an interpolation ends with its line, along with anything left open inside it
-    expect_significant(t, "@do { |\" @(f(a\nb\n}", {
-        { kind = ._Keyword_Do, text = "@do" },
+    expect_significant(t, "@block { |\" @(f(a\nb\n}", {
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._String_Line, text = "|\"" },
         { kind = ._String_Text, text = " " },

@@ -5,9 +5,9 @@ import "core:testing"
 @(test)
 test_parse_newlines_blank :: proc(t: ^testing.T) {
     // a blank line stops a continuation, so an operator line after one starts a line of its own
-    expect_expression(t, "@do {\n    x := a\n\n    + b\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    x := a\n\n    + b\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    x := a\n\n    + b\n}" },
+    expect_expression(t, "@block {\n    x := a\n\n    + b\n}", {
+        { depth = 0, kind = ._File, text = "@block {\n    x := a\n\n    + b\n}" },
+        { depth = 1, kind = ._Block, text = "@block {\n    x := a\n\n    + b\n}" },
         { depth = 2, kind = ._Declaration, text = "x := a" },
         { depth = 3, kind = ._Name_Declared, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
@@ -15,9 +15,9 @@ test_parse_newlines_blank :: proc(t: ^testing.T) {
     }, { { message = "expected an expression, found `+`", at = "+" } })
 
     // even one that can start an expression
-    expect_expression(t, "@do {\n    x := a\n\n    -b\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    x := a\n\n    -b\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    x := a\n\n    -b\n}" },
+    expect_expression(t, "@block {\n    x := a\n\n    -b\n}", {
+        { depth = 0, kind = ._File, text = "@block {\n    x := a\n\n    -b\n}" },
+        { depth = 1, kind = ._Block, text = "@block {\n    x := a\n\n    -b\n}" },
         { depth = 2, kind = ._Declaration, text = "x := a" },
         { depth = 3, kind = ._Name_Declared, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
@@ -40,7 +40,7 @@ test_parse_newlines_blank :: proc(t: ^testing.T) {
         { depth = 1, kind = ._If, text = "@if a\n    |- why\n    @do { go() }" },
         { depth = 2, kind = ._IfBranch, text = "@if a\n    |- why\n    @do { go() }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Block, text = "@do { go() }" },
+        { depth = 3, kind = ._Body, text = "@do { go() }" },
         { depth = 4, kind = ._Call, text = "go()" },
         { depth = 5, kind = ._Name_Referenced, text = "go" },
     })

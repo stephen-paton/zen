@@ -81,8 +81,8 @@ test_significant_tokens_continuation :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
-    expect_significant(t, "@do { a\n}", {
-        { kind = ._Keyword_Do, text = "@do" },
+    expect_significant(t, "@block { a\n}", {
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._Brace_Open, text = "{" },
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
@@ -94,6 +94,13 @@ test_significant_tokens_continuation :: proc(t: ^testing.T) {
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
         { kind = ._Keyword_Do, text = "@do" },
+        { kind = ._EOF, text = "" }
+    })
+
+    expect_significant(t, "a\n@block", {
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._EOF, text = "" }
     })
 

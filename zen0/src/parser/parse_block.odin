@@ -1,23 +1,32 @@
 package zen0__parser
 
-// Parses a block (`@do { line\n line }`), with any label before it (`$_name @do { line\n line }`)
+import "../shared"
+
+// Parses a block (`@block { line\n line }`), with any label before it (`$_name @block { line\n line }`), or a body
+// (`@do { line\n line }`, after the header of an `@if` arm or a loop)
 //
 // A label not followed by what it names is an error here (a label before an `@if`, a `@loop` or a `@while` is parsed
-// with them)
+// with them), and a `@do` after one is taken as the `@block` it should be, so its lines still parse
 //
 // Lines are separated by newlines, and blank lines mean nothing
 parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     block := start(parser)
 
+    kind := shared.NodeKind._Block
+
+    if at(parser, ._Keyword_Do) { kind = ._Body }
+
     if at(parser, ._Comptime_Label) {
         parse_label_declared(parser)
 
-        if !at(parser, ._Keyword_Do) {
+        if !at(parser, ._Keyword_Block) {
             error_expected(parser, tokens = LABELLED_TOKENS)
 
-            completed = complete(parser, block, ._Block)
+            if !at(parser, ._Keyword_Do) {
+                completed = complete(parser, block, ._Block)
 
-            return
+                return
+            }
         }
     }
 
@@ -26,7 +35,7 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     if !at(parser, ._Brace_Open) {
         error_expected(parser, tokens = { ._Brace_Open })
 
-        completed = complete(parser, block, ._Block)
+        completed = complete(parser, block, kind)
 
         return
     }
@@ -57,7 +66,7 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     parser.is_newline_blind = outer_is_newline_blind
 
-    completed = complete(parser, block, ._Block)
+    completed = complete(parser, block, kind)
 
     return
 }

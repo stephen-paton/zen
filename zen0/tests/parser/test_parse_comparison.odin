@@ -226,13 +226,13 @@ test_parse_comparison :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Operation_Binary_Comparison, text = "a < b" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
-        { depth = 3, kind = ._Block, text = "@do { c }" },
+        { depth = 3, kind = ._Body, text = "@do { c }" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
         { depth = 2, kind = ._IfBranch, text = "@elif a == b @do { d }" },
         { depth = 3, kind = ._Operation_Binary_Comparison, text = "a == b" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
-        { depth = 3, kind = ._Block, text = "@do { d }" },
+        { depth = 3, kind = ._Body, text = "@do { d }" },
         { depth = 4, kind = ._Name_Referenced, text = "d" },
     })
 
@@ -247,9 +247,9 @@ test_parse_comparison :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Literal_Number, text = "0" },
     })
 
-    expect_expression(t, "@do { done = count >= limit }", {
-        { depth = 0, kind = ._File, text = "@do { done = count >= limit }" },
-        { depth = 1, kind = ._Block, text = "@do { done = count >= limit }" },
+    expect_expression(t, "@block { done = count >= limit }", {
+        { depth = 0, kind = ._File, text = "@block { done = count >= limit }" },
+        { depth = 1, kind = ._Block, text = "@block { done = count >= limit }" },
         { depth = 2, kind = ._Assignment, text = "done = count >= limit" },
         { depth = 3, kind = ._Name_Referenced, text = "done" },
         { depth = 3, kind = ._Operation_Binary_Comparison, text = "count >= limit" },

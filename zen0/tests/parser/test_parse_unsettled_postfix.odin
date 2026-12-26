@@ -24,10 +24,10 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Name_Referenced, text = "z" },
     })
 
-    expect_expression(t, "@do { a }(x)", {
-        { depth = 0, kind = ._File, text = "@do { a }(x)" },
-        { depth = 1, kind = ._Unsettled_Postfix, text = "@do { a }(x)" },
-        { depth = 2, kind = ._Block, text = "@do { a }" },
+    expect_expression(t, "@block { a }(x)", {
+        { depth = 0, kind = ._File, text = "@block { a }(x)" },
+        { depth = 1, kind = ._Unsettled_Postfix, text = "@block { a }(x)" },
+        { depth = 2, kind = ._Block, text = "@block { a }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Unsettled_Parens, text = "(x)" },
         { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
@@ -77,7 +77,7 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Unsettled_Parens, text = "(x)" },
         { depth = 5, kind = ._Unsettled_ParenItem, text = "x" },
         { depth = 6, kind = ._Name_Referenced, text = "x" },
-        { depth = 3, kind = ._Block, text = "@do { b }" },
+        { depth = 3, kind = ._Body, text = "@do { b }" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
     })
 }

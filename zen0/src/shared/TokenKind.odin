@@ -65,6 +65,7 @@ TokenKind :: enum u8 {
     _BuiltinLibrary,             // `@`
     _Keyword,                    // `@[A-Za-z0-9_]+` (any keyword without a kind of its own)
     _Keyword_Do,                 // `@do`
+    _Keyword_Block,              // `@block`
     _Keyword_If,                 // `@if`
     _Keyword_Elif,               // `@elif`
     _Keyword_Else,               // `@else`

@@ -197,7 +197,7 @@ test_parse_logic :: proc(t: ^testing.T) {
         { depth = 4, kind = ._MemberAccess, text = "p.ready" },
         { depth = 5, kind = ._Name_Referenced, text = "p" },
         { depth = 5, kind = ._Name_Referenced, text = "ready" },
-        { depth = 3, kind = ._Block, text = "@do { go() }" },
+        { depth = 3, kind = ._Body, text = "@do { go() }" },
         { depth = 4, kind = ._Call, text = "go()" },
         { depth = 5, kind = ._Name_Referenced, text = "go" },
     })
@@ -214,9 +214,9 @@ test_parse_logic :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Literal_Number, text = "1" },
     })
 
-    expect_expression(t, "@do { done = a @or b }", {
-        { depth = 0, kind = ._File, text = "@do { done = a @or b }" },
-        { depth = 1, kind = ._Block, text = "@do { done = a @or b }" },
+    expect_expression(t, "@block { done = a @or b }", {
+        { depth = 0, kind = ._File, text = "@block { done = a @or b }" },
+        { depth = 1, kind = ._Block, text = "@block { done = a @or b }" },
         { depth = 2, kind = ._Assignment, text = "done = a @or b" },
         { depth = 3, kind = ._Name_Referenced, text = "done" },
         { depth = 3, kind = ._Operation_Binary_Logic, text = "a @or b" },

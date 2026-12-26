@@ -35,10 +35,10 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Literal_Number, text = "1" },
     })
 
-    expect_expression(t, "@do { a } - 1", {
-        { depth = 0, kind = ._File, text = "@do { a } - 1" },
-        { depth = 1, kind = ._Unsettled_Operators, text = "@do { a } - 1" },
-        { depth = 2, kind = ._Block, text = "@do { a }" },
+    expect_expression(t, "@block { a } - 1", {
+        { depth = 0, kind = ._File, text = "@block { a } - 1" },
+        { depth = 1, kind = ._Unsettled_Operators, text = "@block { a } - 1" },
+        { depth = 2, kind = ._Block, text = "@block { a }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Literal_Number, text = "1" },
     })

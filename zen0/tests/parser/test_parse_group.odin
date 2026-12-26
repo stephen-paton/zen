@@ -68,17 +68,17 @@ test_parse_group :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "y" },
     })
 
-    // the condition rule does not reach inside a group
-    expect_expression(t, "@if (A @do { b }) @do { c }", {
-        { depth = 0, kind = ._File, text = "@if (A @do { b }) @do { c }" },
-        { depth = 1, kind = ._If, text = "@if (A @do { b }) @do { c }" },
-        { depth = 2, kind = ._IfBranch, text = "@if (A @do { b }) @do { c }" },
-        { depth = 3, kind = ._Group, text = "(A @do { b })" },
-        { depth = 4, kind = ._Construction, text = "A @do { b }" },
+    // in a condition, a group can hold a construction from a block
+    expect_expression(t, "@if (A @block { b }) @do { c }", {
+        { depth = 0, kind = ._File, text = "@if (A @block { b }) @do { c }" },
+        { depth = 1, kind = ._If, text = "@if (A @block { b }) @do { c }" },
+        { depth = 2, kind = ._IfBranch, text = "@if (A @block { b }) @do { c }" },
+        { depth = 3, kind = ._Group, text = "(A @block { b })" },
+        { depth = 4, kind = ._Construction, text = "A @block { b }" },
         { depth = 5, kind = ._Name_Referenced, text = "A" },
-        { depth = 5, kind = ._Block, text = "@do { b }" },
+        { depth = 5, kind = ._Block, text = "@block { b }" },
         { depth = 6, kind = ._Name_Referenced, text = "b" },
-        { depth = 3, kind = ._Block, text = "@do { c }" },
+        { depth = 3, kind = ._Body, text = "@do { c }" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
     })
 }

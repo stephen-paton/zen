@@ -4,13 +4,13 @@ package zen0__parser
 //
 // Each operator is left ungrouped, and so is each operand after it, apart from any prefix operators and `**` inside it
 // (which both readings group the same way)
-parse_unsettled_rest :: proc(parser: ^Parser, in_condition: bool) -> (ok: bool) {
+parse_unsettled_rest :: proc(parser: ^Parser) -> (ok: bool) {
     ok = true
 
     for binding_power(current(parser)) > 0 {
         bump(parser)
 
-        _, _, operand_ok, operand_unsettled := parse_binary(parser, POWER_BINDING, in_condition)
+        _, _, operand_ok, operand_unsettled := parse_binary(parser, POWER_BINDING)
 
         if !operand_ok {
             ok = false

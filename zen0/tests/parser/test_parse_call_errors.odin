@@ -52,9 +52,9 @@ test_parse_call_errors :: proc(t: ^testing.T) {
     }, { { message = "expected an expression, found `)`", at = ")" } })
 
     // recovery stops at the enclosing `}` when the `)` is missing, so the block still closes
-    expect_expression(t, "@do {\n    g(a b\n    c\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    g(a b\n    c\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    g(a b\n    c\n}" },
+    expect_expression(t, "@block {\n    g(a b\n    c\n}", {
+        { depth = 0, kind = ._File, text = "@block {\n    g(a b\n    c\n}" },
+        { depth = 1, kind = ._Block, text = "@block {\n    g(a b\n    c\n}" },
         { depth = 2, kind = ._Call, text = "g(a b\n    c" },
         { depth = 3, kind = ._Name_Referenced, text = "g" },
         { depth = 3, kind = ._Argument, text = "a" },

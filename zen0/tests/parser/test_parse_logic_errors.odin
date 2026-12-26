@@ -31,9 +31,9 @@ test_parse_logic_errors :: proc(t: ^testing.T) {
     }, { { message = "expected an expression, found `@and`", at = "@and" } })
 
     // a newline ends the expression
-    expect_expression(t, "@do {\n    ok = a @and\n    b\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    ok = a @and\n    b\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    ok = a @and\n    b\n}" },
+    expect_expression(t, "@block {\n    ok = a @and\n    b\n}", {
+        { depth = 0, kind = ._File, text = "@block {\n    ok = a @and\n    b\n}" },
+        { depth = 1, kind = ._Block, text = "@block {\n    ok = a @and\n    b\n}" },
         { depth = 2, kind = ._Assignment, text = "ok = a @and" },
         { depth = 3, kind = ._Name_Referenced, text = "ok" },
         { depth = 3, kind = ._Operation_Binary_Logic, text = "a @and" },

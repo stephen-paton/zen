@@ -24,9 +24,9 @@ test_parse_group_errors :: proc(t: ^testing.T) {
     }, { { message = "expected `)`, found the end of the file", at = "" } })
 
     // recovery stops at the enclosing `}` when the `)` is missing, so the block still closes
-    expect_expression(t, "@do {\n    x :: (a, b\n    c\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    x :: (a, b\n    c\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    x :: (a, b\n    c\n}" },
+    expect_expression(t, "@block {\n    x :: (a, b\n    c\n}", {
+        { depth = 0, kind = ._File, text = "@block {\n    x :: (a, b\n    c\n}" },
+        { depth = 1, kind = ._Block, text = "@block {\n    x :: (a, b\n    c\n}" },
         { depth = 2, kind = ._Declaration, text = "x :: (a, b\n    c" },
         { depth = 3, kind = ._Name_Declared, text = "x" },
         { depth = 3, kind = ._Group, text = "(a, b\n    c" },

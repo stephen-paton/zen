@@ -4,8 +4,8 @@ package zen0__parser
 // the comparison after it
 //
 // `@and` binds tighter than `@or` (so `a @or b @and c` is `a @or (b @and c)`), and both group from the left
-parse_logic :: proc(parser: ^Parser, min_power: int, in_condition: bool) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    completed, shape, ok = parse_comparison(parser, in_condition)
+parse_logic :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
+    completed, shape, ok = parse_comparison(parser)
 
     if !ok { return }
 
@@ -23,7 +23,7 @@ parse_logic :: proc(parser: ^Parser, min_power: int, in_condition: bool) -> (com
 
         bump(parser)
 
-        _, _, right_ok := parse_logic(parser, power + 1, in_condition)
+        _, _, right_ok := parse_logic(parser, power + 1)
 
         operation := precede(parser, completed)
 

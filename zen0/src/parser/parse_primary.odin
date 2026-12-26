@@ -64,7 +64,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._Keyword_Do) || at(parser, ._Comptime_Label) {
+    if at(parser, ._Keyword_Block) || at(parser, ._Comptime_Label) {
         completed = parse_block(parser)
         shape = ._Unsettled
         ok = true

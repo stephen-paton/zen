@@ -48,12 +48,12 @@ test_parse_newlines_lists :: proc(t: ^testing.T) {
     })
 
     // in a block inside a list, an operator line continues the line before it, as anywhere else
-    expect_expression(t, "f(@do {\n    x := a\n        + b\n    @give x\n})", {
-        { depth = 0, kind = ._File, text = "f(@do {\n    x := a\n        + b\n    @give x\n})" },
-        { depth = 1, kind = ._Call, text = "f(@do {\n    x := a\n        + b\n    @give x\n})" },
+    expect_expression(t, "f(@block {\n    x := a\n        + b\n    @give x\n})", {
+        { depth = 0, kind = ._File, text = "f(@block {\n    x := a\n        + b\n    @give x\n})" },
+        { depth = 1, kind = ._Call, text = "f(@block {\n    x := a\n        + b\n    @give x\n})" },
         { depth = 2, kind = ._Name_Referenced, text = "f" },
-        { depth = 2, kind = ._Argument, text = "@do {\n    x := a\n        + b\n    @give x\n}" },
-        { depth = 3, kind = ._Block, text = "@do {\n    x := a\n        + b\n    @give x\n}" },
+        { depth = 2, kind = ._Argument, text = "@block {\n    x := a\n        + b\n    @give x\n}" },
+        { depth = 3, kind = ._Block, text = "@block {\n    x := a\n        + b\n    @give x\n}" },
         { depth = 4, kind = ._Declaration, text = "x := a\n        + b" },
         { depth = 5, kind = ._Name_Declared, text = "x" },
         { depth = 5, kind = ._Operation_Binary_Arithmetic, text = "a\n        + b" },
@@ -72,7 +72,7 @@ test_parse_newlines_lists :: proc(t: ^testing.T) {
         { depth = 3, kind = ._If, text = "@if a\n    @do { 1 }" },
         { depth = 4, kind = ._IfBranch, text = "@if a\n    @do { 1 }" },
         { depth = 5, kind = ._Name_Referenced, text = "a" },
-        { depth = 5, kind = ._Block, text = "@do { 1 }" },
+        { depth = 5, kind = ._Body, text = "@do { 1 }" },
         { depth = 6, kind = ._Literal_Number, text = "1" },
     })
 

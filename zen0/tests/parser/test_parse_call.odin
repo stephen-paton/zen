@@ -105,19 +105,19 @@ test_parse_call :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "z" },
     })
 
-    // the condition rule does not reach inside the arguments
-    expect_expression(t, "@if f(A @do { b }) @do { c }", {
-        { depth = 0, kind = ._File, text = "@if f(A @do { b }) @do { c }" },
-        { depth = 1, kind = ._If, text = "@if f(A @do { b }) @do { c }" },
-        { depth = 2, kind = ._IfBranch, text = "@if f(A @do { b }) @do { c }" },
-        { depth = 3, kind = ._Call, text = "f(A @do { b })" },
+    // in a condition, an argument can be constructed from a block
+    expect_expression(t, "@if f(A @block { b }) @do { c }", {
+        { depth = 0, kind = ._File, text = "@if f(A @block { b }) @do { c }" },
+        { depth = 1, kind = ._If, text = "@if f(A @block { b }) @do { c }" },
+        { depth = 2, kind = ._IfBranch, text = "@if f(A @block { b }) @do { c }" },
+        { depth = 3, kind = ._Call, text = "f(A @block { b })" },
         { depth = 4, kind = ._Name_Referenced, text = "f" },
-        { depth = 4, kind = ._Argument, text = "A @do { b }" },
-        { depth = 5, kind = ._Construction, text = "A @do { b }" },
+        { depth = 4, kind = ._Argument, text = "A @block { b }" },
+        { depth = 5, kind = ._Construction, text = "A @block { b }" },
         { depth = 6, kind = ._Name_Referenced, text = "A" },
-        { depth = 6, kind = ._Block, text = "@do { b }" },
+        { depth = 6, kind = ._Block, text = "@block { b }" },
         { depth = 7, kind = ._Name_Referenced, text = "b" },
-        { depth = 3, kind = ._Block, text = "@do { c }" },
+        { depth = 3, kind = ._Body, text = "@do { c }" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
     })
 }

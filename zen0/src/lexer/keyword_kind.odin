@@ -7,6 +7,8 @@ keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
     switch text {
         case "@do":
             kind = ._Keyword_Do
+        case "@block":
+            kind = ._Keyword_Block
         case "@if":
             kind = ._Keyword_If
         case "@elif":

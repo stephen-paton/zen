@@ -44,7 +44,7 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
         { depth = 5, kind = ._Name_Referenced, text = "count" },
         { depth = 5, kind = ._Literal_Number, text = "0" },
         { depth = 4, kind = ._Name_Referenced, text = "ready" },
-        { depth = 3, kind = ._Block, text = "@do {\n    go()\n}" },
+        { depth = 3, kind = ._Body, text = "@do {\n    go()\n}" },
         { depth = 4, kind = ._Call, text = "go()" },
         { depth = 5, kind = ._Name_Referenced, text = "go" },
     })
@@ -62,11 +62,11 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
         { depth = 1, kind = ._If, text = "@if a @do { x }\n@elif b\n    @do { y }" },
         { depth = 2, kind = ._IfBranch, text = "@if a @do { x }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Block, text = "@do { x }" },
+        { depth = 3, kind = ._Body, text = "@do { x }" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
         { depth = 2, kind = ._IfBranch, text = "@elif b\n    @do { y }" },
         { depth = 3, kind = ._Name_Referenced, text = "b" },
-        { depth = 3, kind = ._Block, text = "@do { y }" },
+        { depth = 3, kind = ._Body, text = "@do { y }" },
         { depth = 4, kind = ._Name_Referenced, text = "y" },
     })
 
@@ -76,7 +76,7 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
         { depth = 1, kind = ._If, text = "@if a @do { x } @else" },
         { depth = 2, kind = ._IfBranch, text = "@if a @do { x }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Block, text = "@do { x }" },
+        { depth = 3, kind = ._Body, text = "@do { x }" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
         { depth = 2, kind = ._IfBranch, text = "@else" },
     }, { { message = "expected `@do`, found a newline", at = "\n" } })

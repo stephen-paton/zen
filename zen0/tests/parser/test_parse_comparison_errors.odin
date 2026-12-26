@@ -28,9 +28,9 @@ test_parse_comparison_errors :: proc(t: ^testing.T) {
     }, { { message = "expected an expression, found `<`", at = "<" } })
 
     // a newline ends the chain
-    expect_expression(t, "@do {\n    ok = a <\n    b\n}", {
-        { depth = 0, kind = ._File, text = "@do {\n    ok = a <\n    b\n}" },
-        { depth = 1, kind = ._Block, text = "@do {\n    ok = a <\n    b\n}" },
+    expect_expression(t, "@block {\n    ok = a <\n    b\n}", {
+        { depth = 0, kind = ._File, text = "@block {\n    ok = a <\n    b\n}" },
+        { depth = 1, kind = ._Block, text = "@block {\n    ok = a <\n    b\n}" },
         { depth = 2, kind = ._Assignment, text = "ok = a <" },
         { depth = 3, kind = ._Name_Referenced, text = "ok" },
         { depth = 3, kind = ._Operation_Binary_Comparison, text = "a <" },

@@ -297,7 +297,7 @@ test_parse_operators :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "a - b" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
-        { depth = 3, kind = ._Block, text = "@do { c }" },
+        { depth = 3, kind = ._Body, text = "@do { c }" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
     })
 }

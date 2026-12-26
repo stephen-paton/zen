@@ -25,14 +25,14 @@ test_parse_while_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "a" },
     }, { { message = "expected `@do`, found a newline", at = "\n" } })
 
-    // anything between the condition and `@do` is wrapped, and the block still parses
+    // anything between the condition and `@do` is wrapped, and the body still parses
     expect_expression(t, "@while a b @do { c }", {
         { depth = 0, kind = ._File, text = "@while a b @do { c }" },
         { depth = 1, kind = ._Loop_While, text = "@while a b @do { c }" },
         { depth = 2, kind = ._IfBranch, text = "@while a b @do { c }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Error, text = "b" },
-        { depth = 3, kind = ._Block, text = "@do { c }" },
+        { depth = 3, kind = ._Body, text = "@do { c }" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
     }, { { message = "expected `@do`, found `b`", at = "b" } })
 
@@ -42,7 +42,7 @@ test_parse_while_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Loop_While, text = "@while : x @do { a }" },
         { depth = 2, kind = ._IfBranch, text = "@while : x @do { a }" },
         { depth = 3, kind = ._Error, text = ": x" },
-        { depth = 3, kind = ._Block, text = "@do { a }" },
+        { depth = 3, kind = ._Body, text = "@do { a }" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
     }, { { message = "expected an expression, found `:`", at = ":" } })
 
@@ -52,25 +52,25 @@ test_parse_while_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Loop_While, text = "@while a @do { b } @else @while c @do { d }" },
         { depth = 2, kind = ._IfBranch, text = "@while a @do { b }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Block, text = "@do { b }" },
+        { depth = 3, kind = ._Body, text = "@do { b }" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
         { depth = 2, kind = ._IfBranch, text = "@else @while c @do { d }" },
         { depth = 3, kind = ._Error, text = "@while c" },
-        { depth = 3, kind = ._Block, text = "@do { d }" },
+        { depth = 3, kind = ._Body, text = "@do { d }" },
         { depth = 4, kind = ._Name_Referenced, text = "d" },
     }, { { message = "expected `@do`, found `@while`", at = "@while" } })
 
     // nothing follows an `@else`
-    expect_expression(t, "@do { @while a @do { b } @else @do { c } @else @do { d } }", {
-        { depth = 0, kind = ._File, text = "@do { @while a @do { b } @else @do { c } @else @do { d } }" },
-        { depth = 1, kind = ._Block, text = "@do { @while a @do { b } @else @do { c } @else @do { d } }" },
+    expect_expression(t, "@block { @while a @do { b } @else @do { c } @else @do { d } }", {
+        { depth = 0, kind = ._File, text = "@block { @while a @do { b } @else @do { c } @else @do { d } }" },
+        { depth = 1, kind = ._Block, text = "@block { @while a @do { b } @else @do { c } @else @do { d } }" },
         { depth = 2, kind = ._Loop_While, text = "@while a @do { b } @else @do { c }" },
         { depth = 3, kind = ._IfBranch, text = "@while a @do { b }" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 4, kind = ._Block, text = "@do { b }" },
+        { depth = 4, kind = ._Body, text = "@do { b }" },
         { depth = 5, kind = ._Name_Referenced, text = "b" },
         { depth = 3, kind = ._IfBranch, text = "@else @do { c }" },
-        { depth = 4, kind = ._Block, text = "@do { c }" },
+        { depth = 4, kind = ._Body, text = "@do { c }" },
         { depth = 5, kind = ._Name_Referenced, text = "c" },
         { depth = 2, kind = ._Error, text = "@else @do { d }" },
     }, { { message = "expected a newline, found `@else`", at = "@else" } })
@@ -80,7 +80,7 @@ test_parse_while_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Loop_While, text = "@while a @do { b } @else" },
         { depth = 2, kind = ._IfBranch, text = "@while a @do { b }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Block, text = "@do { b }" },
+        { depth = 3, kind = ._Body, text = "@do { b }" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
         { depth = 2, kind = ._IfBranch, text = "@else" },
     }, { { message = "expected `@do`, found the end of the file", at = "" } })
@@ -90,5 +90,5 @@ test_parse_while_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "$_l\n\n@while a @do { b }" },
         { depth = 1, kind = ._Block, text = "$_l" },
         { depth = 2, kind = ._Label_Declared, text = "$_l" },
-    }, { { message = "expected `@do`, `@if`, `@loop` or `@while`, found a newline", at = "\n" } })
+    }, { { message = "expected `@block`, `@if`, `@loop` or `@while`, found a newline", at = "\n" } })
 }

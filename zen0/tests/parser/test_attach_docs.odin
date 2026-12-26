@@ -47,7 +47,7 @@ test_attach_docs :: proc(t: ^testing.T) {
     })
 
     // declarations inside a block are items too
-    expect_docs(t, "f :: @.Proc @do {\n    |> Inner\n    x :: a\n}", {
+    expect_docs(t, "f :: @.Proc @block {\n    |> Inner\n    x :: a\n}", {
         { comment = "|> Inner", kind = ._Declaration, text = "x :: a" },
     })
 

@@ -8,9 +8,9 @@ import "../shared"
 // continues the one before it, so `total := price` then a line starting `+ tax` is one line), unless a blank line lies
 // in the run (comment lines don't stop it)
 //
-// Inside `( )` or a brace literal (unless a block, `@do { }`, inside them is nearer), newlines are always seen, with no
-// continuation, since only the parser knows whether they mean nothing there (inside a group) or end an item (inside a
-// list)
+// Inside `( )` or a brace literal (unless a block or a body, `@block { }` or `@do { }`, inside them is nearer),
+// newlines are always seen, with no continuation, since only the parser knows whether they mean nothing there (inside
+// a group) or end an item (inside a list)
 //
 // A run of newlines that ends where a `|"` line starts is treated as trivia too (the line continues the one before it,
 // so a string can run across lines), unless a blank line lies in the run
@@ -21,7 +21,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
     enclosing: [dynamic]Enclosure
     defer delete(enclosing)
 
-    // the kind of the last token the parser sees (so a `{` directly after `@do` opens a block)
+    // the kind of the last token the parser sees (so a `{` directly after `@block` or `@do` opens a block)
     previous := shared.TokenKind._EOF
 
     for i := 0; i < len(token_list); i += 1 {
@@ -64,7 +64,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 if token_list[j].kind == ._Newline { append(&indices, i32(j)) }
             }
 
-            // a newline inside brackets doesn't stop a `{` straight after `@do` from opening a block
+            // a newline inside brackets doesn't stop a `{` straight after `@block` or `@do` from opening a block
             if !is_bracketed { previous = ._Newline }
 
             i = end - 1
@@ -79,7 +79,9 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
             case ._Paren_Open:
                 append(&enclosing, Enclosure._Paren)
             case ._Brace_Open:
-                if previous == ._Keyword_Do { append(&enclosing, Enclosure._Brace_Block) }
+                is_block := previous == ._Keyword_Block || previous == ._Keyword_Do
+
+                if is_block { append(&enclosing, Enclosure._Brace_Block) }
                 else { append(&enclosing, Enclosure._Brace_Literal) }
             case ._Interpolation_Open:
                 append(&enclosing, Enclosure._Interpolation)
@@ -111,7 +113,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
 @(private="file")
 Enclosure :: enum u8 {
     _Paren,         // `( )`
-    _Brace_Literal, // A brace literal (`{ }` not directly after `@do`)
-    _Brace_Block,   // A block (`{ }` directly after `@do`)
+    _Brace_Literal, // A brace literal (`{ }` not directly after `@block` or `@do`)
+    _Brace_Block,   // A block or a body (`{ }` directly after `@block` or `@do`)
     _Interpolation, // `@( )` in a string
 }

@@ -6,9 +6,11 @@ import "core:testing"
 test_keyword_kinds :: proc(t: ^testing.T) {
     input: string
 
-    input = "@do @if @elif @else @mut"
+    input = "@do @block @if @elif @else @mut"
     expect_tokens(t, input, {
         { kind = ._Keyword_Do, text = "@do" },
+        { kind = ._Whitespace, text = " " },
+        { kind = ._Keyword_Block, text = "@block" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Keyword_If, text = "@if" },
         { kind = ._Whitespace, text = " " },

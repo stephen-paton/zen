@@ -7,8 +7,8 @@ package zen0__parser
 //
 // Each operation is completed only once its right side is parsed, so an unsettled right side (see `parse_arithmetic`)
 // leaves it ungrouped
-parse_binary :: proc(parser: ^Parser, min_power: int, in_condition: bool) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
-    completed, shape, ok, unsettled = parse_prefix(parser, in_condition)
+parse_binary :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
+    completed, shape, ok, unsettled = parse_prefix(parser)
 
     if !ok || unsettled { return }
 
@@ -24,7 +24,7 @@ parse_binary :: proc(parser: ^Parser, min_power: int, in_condition: bool) -> (co
 
         if power == POWER_BINDING { right_min_power = power }
 
-        _, _, right_ok, right_unsettled := parse_binary(parser, right_min_power, in_condition)
+        _, _, right_ok, right_unsettled := parse_binary(parser, right_min_power)
 
         if right_unsettled {
             ok = right_ok

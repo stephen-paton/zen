@@ -4,8 +4,8 @@ package zen0__parser
 //
 // Comparisons bind looser than every arithmetic operator, and a run of them is one `_Operation_Binary_Comparison` node
 // (so `a < b <= c` is a single chain, which holds where every neighbouring pair does)
-parse_comparison :: proc(parser: ^Parser, in_condition: bool) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    completed, shape, ok = parse_arithmetic(parser, in_condition)
+parse_comparison :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
+    completed, shape, ok = parse_arithmetic(parser)
 
     if !ok || current(parser) not_in COMPARISON_OPERATORS { return }
 
@@ -16,7 +16,7 @@ parse_comparison :: proc(parser: ^Parser, in_condition: bool) -> (completed: Com
 
         bump(parser)
 
-        if _, _, operand_ok := parse_arithmetic(parser, in_condition); !operand_ok {
+        if _, _, operand_ok := parse_arithmetic(parser); !operand_ok {
             ok = false
 
             break

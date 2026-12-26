@@ -129,6 +129,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "a keyword"
         case ._Keyword_Do:
             description = "`@do`"
+        case ._Keyword_Block:
+            description = "`@block`"
         case ._Keyword_If:
             description = "`@if`"
         case ._Keyword_Elif:
