@@ -12,8 +12,8 @@ import "../shared"
 // continuation, since only the parser knows whether they mean nothing there (inside a group) or end an item (inside a
 // list)
 //
-// A run of newlines that ends where a `|"` line starts is treated as trivia too, blank lines and all (the line continues
-// the one before it, so a string can run across lines)
+// A run of newlines that ends where a `|"` line starts is treated as trivia too (the line continues the one before it,
+// so a string can run across lines), unless a blank line lies in the run
 //
 // A `@raw` that isn't directly before a string is treated as trivia (the lexer has reported it)
 significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dynamic]i32) {
@@ -54,7 +54,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 continue
             }
 
-            if end < len(token_list) && starts_string_line(token_list, end) {
+            if is_unbroken && starts_string_line(token_list, end) {
                 i = end - 1
 
                 continue

@@ -37,11 +37,23 @@ test_significant_tokens_string :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
-    // the newlines before a `|"` line are trivia, with any blank lines and comment lines among them
-    expect_significant(t, "a\n|\"b\n\n  |- c\n  |\"d", {
+    // the newlines before a `|"` line are trivia, with any comment lines among them
+    expect_significant(t, "a\n|\"b\n  |- c\n  |\"d", {
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._String_Line, text = "|\"" },
         { kind = ._String_Text, text = "b" },
+        { kind = ._String_Line, text = "|\"" },
+        { kind = ._String_Text, text = "d" },
+        { kind = ._EOF, text = "" }
+    })
+
+    // but not across a blank line
+    expect_significant(t, "a\n|\"b\n\n  |\"d", {
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._String_Line, text = "|\"" },
+        { kind = ._String_Text, text = "b" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Newline, text = "\n" },
         { kind = ._String_Line, text = "|\"" },
         { kind = ._String_Text, text = "d" },
         { kind = ._EOF, text = "" }

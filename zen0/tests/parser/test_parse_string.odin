@@ -45,18 +45,42 @@ test_parse_string :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Literal_String, text = "@raw \"C:\\dir\"" },
     })
 
-    // a run of `|"` lines is one string, which can start on the line after the declaration
-    expect_file(t, "m :=\n    |\"Dear @(name),\n\n    |- c -|\n    |\"\n    @raw |\"C:\\p\nn :: 1", {
-        { depth = 0, kind = ._File, text = "m :=\n    |\"Dear @(name),\n\n    |- c -|\n    |\"\n    @raw |\"C:\\p\nn :: 1" },
-        { depth = 1, kind = ._Declaration, text = "m :=\n    |\"Dear @(name),\n\n    |- c -|\n    |\"\n    @raw |\"C:\\p" },
+    // a run of `|"` lines is one string (comment lines may sit among them), which can start on the line after the
+    // declaration
+    expect_file(t, "m :=\n    |\"Dear @(name),\n    |- c -|\n    |\"\n    @raw |\"C:\\p\nn :: 1", {
+        { depth = 0, kind = ._File, text = "m :=\n    |\"Dear @(name),\n    |- c -|\n    |\"\n    @raw |\"C:\\p\nn :: 1" },
+        { depth = 1, kind = ._Declaration, text = "m :=\n    |\"Dear @(name),\n    |- c -|\n    |\"\n    @raw |\"C:\\p" },
         { depth = 2, kind = ._Name_Declared, text = "m" },
-        { depth = 2, kind = ._Literal_String, text = "|\"Dear @(name),\n\n    |- c -|\n    |\"\n    @raw |\"C:\\p" },
+        { depth = 2, kind = ._Literal_String, text = "|\"Dear @(name),\n    |- c -|\n    |\"\n    @raw |\"C:\\p" },
         { depth = 3, kind = ._Interpolation, text = "@(name)" },
         { depth = 4, kind = ._Name_Referenced, text = "name" },
         { depth = 1, kind = ._Declaration, text = "n :: 1" },
         { depth = 2, kind = ._Name_Declared, text = "n" },
         { depth = 2, kind = ._Literal_Number, text = "1" },
     })
+
+    // but a blank line ends the run, so a `|"` line after one starts a line of its own
+    expect_file(t, "m :=\n    |\"a\n\n    |\"b\nn :: 1", {
+        { depth = 0, kind = ._File, text = "m :=\n    |\"a\n\n    |\"b\nn :: 1" },
+        { depth = 1, kind = ._Declaration, text = "m :=\n    |\"a" },
+        { depth = 2, kind = ._Name_Declared, text = "m" },
+        { depth = 2, kind = ._Literal_String, text = "|\"a" },
+        { depth = 1, kind = ._Error, text = "|\"b" },
+        { depth = 1, kind = ._Declaration, text = "n :: 1" },
+        { depth = 2, kind = ._Name_Declared, text = "n" },
+        { depth = 2, kind = ._Literal_Number, text = "1" },
+    }, { { message = "expected a declaration, found `|\"`", at = "|\"" } })
+
+    // and the same before the first `|"` line
+    expect_file(t, "m :=\n\n    |\"a\nn :: 1", {
+        { depth = 0, kind = ._File, text = "m :=\n\n    |\"a\nn :: 1" },
+        { depth = 1, kind = ._Declaration, text = "m :=" },
+        { depth = 2, kind = ._Name_Declared, text = "m" },
+        { depth = 1, kind = ._Error, text = "|\"a" },
+        { depth = 1, kind = ._Declaration, text = "n :: 1" },
+        { depth = 2, kind = ._Name_Declared, text = "n" },
+        { depth = 2, kind = ._Literal_Number, text = "1" },
+    }, { { message = "expected an expression, found a newline", at = "\n" }, { message = "expected a declaration, found `|\"`", at = "|\"" } })
 
     // a string is a value, so it can be the value of a construction or an argument
     expect_file(t, "a :: T \"x\"\nb :: f(@raw \"y\", |\"z\n)", {
