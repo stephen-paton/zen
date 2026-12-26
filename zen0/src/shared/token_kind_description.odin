@@ -147,6 +147,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`@give`"
         case ._Keyword_Loop:
             description = "`@loop`"
+        case ._Keyword_While:
+            description = "`@while`"
         case ._Keyword_Break:
             description = "`@break`"
         case ._Keyword_Continue:

@@ -1,7 +1,12 @@
 package zen0__parser
 
+import "../shared"
+
 // Parses an `@if` chain (`@if c @do { ... }`, then any number of `@elif c @do { ... }`, then an optional
 // `@else @do { ... }`), with any label before it (`$_name @if c @do { ... }`, one label for the whole chain)
+//
+// Also parses a `@while` and its tail (`@while c @do { ... }`, then the same `@elif` and `@else` arms), whose first
+// arm repeats while its condition holds
 //
 // Newlines before an `@elif` or `@else` mean nothing (neither can begin a line of its own), unless a blank line lies
 // among them, which ends the chain
@@ -9,6 +14,10 @@ parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     conditional := start(parser)
 
     if at(parser, ._Comptime_Label) { parse_label_declared(parser) }
+
+    kind := shared.NodeKind._If
+
+    if at(parser, ._Keyword_While) { kind = ._Loop_While }
 
     parse_if_branch(parser)
 
@@ -29,7 +38,7 @@ parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         if next == ._Keyword_Else { break }
     }
 
-    completed = complete(parser, conditional, ._If)
+    completed = complete(parser, conditional, kind)
 
     return
 }

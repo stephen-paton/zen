@@ -3,7 +3,7 @@ package zen0__parser
 import "../shared"
 
 // Parses a name (an identifier or `@`), a bare `_`, a number, a string, a group, a brace literal, a block, an `@if`
-// or a loop (each with any label before it)
+// chain or a loop (each with any label before it)
 //
 // A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
 //
@@ -48,7 +48,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
 
     if labelled == ._Comptime_Label { labelled = label_target(parser, 1) }
 
-    if labelled == ._Keyword_If {
+    if labelled == ._Keyword_If || labelled == ._Keyword_While {
         completed = parse_if(parser)
         shape = ._Unsettled
         ok = true

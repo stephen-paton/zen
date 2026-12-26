@@ -39,6 +39,7 @@ NodeKind :: enum u8 {
     _Break,                       // `@break` or `@break $_name` (a whole line, leaving the innermost loop, or the labelled one)
     _Continue,                    // `@continue` or `@continue $_name` (a whole line, starting the next pass of the innermost loop, or the labelled one)
     _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`, or with a label before the `@if`
-    _IfBranch,                    // One arm of an `@if` (its keyword says whether a condition comes before the block)
+    _IfBranch,                    // One arm of an `@if` chain or a `@while` and its tail (its keyword says whether a condition comes before the block)
     _Loop_Bare,                   // `@loop @do { ... }`, or with a label before the `@loop` (no condition or items; its body repeats until something leaves it)
+    _Loop_While,                  // `@while c @do { ... }`, then any `@elif` and `@else` arms, or with a label before the `@while` (its first arm repeats while `c` holds; when `c` fails, the rest are tried as an `@if` chain's are)
 }

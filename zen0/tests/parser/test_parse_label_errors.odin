@@ -9,7 +9,7 @@ test_parse_label_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "$_l" },
         { depth = 1, kind = ._Block, text = "$_l" },
         { depth = 2, kind = ._Label_Declared, text = "$_l" },
-    }, { { message = "expected `@do`, `@if` or `@loop`, found the end of the file", at = "" } })
+    }, { { message = "expected `@do`, `@if`, `@loop` or `@while`, found the end of the file", at = "" } })
 
     expect_expression(t, "$_l a", {
         { depth = 0, kind = ._File, text = "$_l a" },
@@ -17,7 +17,7 @@ test_parse_label_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Block, text = "$_l" },
         { depth = 3, kind = ._Label_Declared, text = "$_l" },
         { depth = 2, kind = ._Name_Referenced, text = "a" },
-    }, { { message = "expected `@do`, `@if` or `@loop`, found `a`", at = "a" } })
+    }, { { message = "expected `@do`, `@if`, `@loop` or `@while`, found `a`", at = "a" } })
 
     // a blank line ends the label's line
     expect_expression(t, "@do {\n    $_l\n\n    @do { a }\n}", {
@@ -27,13 +27,13 @@ test_parse_label_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Label_Declared, text = "$_l" },
         { depth = 2, kind = ._Block, text = "@do { a }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-    }, { { message = "expected `@do`, `@if` or `@loop`, found a newline", at = "\n" } })
+    }, { { message = "expected `@do`, `@if`, `@loop` or `@while`, found a newline", at = "\n" } })
 
     expect_expression(t, "$_rows\n\n@loop @do { a }", {
         { depth = 0, kind = ._File, text = "$_rows\n\n@loop @do { a }" },
         { depth = 1, kind = ._Block, text = "$_rows" },
         { depth = 2, kind = ._Label_Declared, text = "$_rows" },
-    }, { { message = "expected `@do`, `@if` or `@loop`, found a newline", at = "\n" } })
+    }, { { message = "expected `@do`, `@if`, `@loop` or `@while`, found a newline", at = "\n" } })
 
     // the arms of an `@if` take no label of their own (the label goes before the `@if`)
     expect_expression(t, "@if c $_l @do { a }", {

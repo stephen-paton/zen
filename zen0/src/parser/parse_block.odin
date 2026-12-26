@@ -2,7 +2,8 @@ package zen0__parser
 
 // Parses a block (`@do { line\n line }`), with any label before it (`$_name @do { line\n line }`)
 //
-// A label not followed by what it names is an error here (a label before an `@if` or a `@loop` is parsed with them)
+// A label not followed by what it names is an error here (a label before an `@if`, a `@loop` or a `@while` is parsed
+// with them)
 //
 // Lines are separated by newlines, and blank lines mean nothing
 parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {

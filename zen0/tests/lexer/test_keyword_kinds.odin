@@ -32,9 +32,11 @@ test_keyword_kinds :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    input = "@loop @break @continue"
+    input = "@loop @while @break @continue"
     expect_tokens(t, input, {
         { kind = ._Keyword_Loop, text = "@loop" },
+        { kind = ._Whitespace, text = " " },
+        { kind = ._Keyword_While, text = "@while" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Keyword_Break, text = "@break" },
         { kind = ._Whitespace, text = " " },

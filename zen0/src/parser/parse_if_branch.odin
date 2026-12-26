@@ -1,6 +1,7 @@
 package zen0__parser
 
-// Parses one arm of an `@if` chain (`@if c @do { ... }`, `@elif c @do { ... }` or `@else @do { ... }`)
+// Parses one arm of an `@if` chain or a `@while` and its tail (`@if c @do { ... }`, `@while c @do { ... }`,
+// `@elif c @do { ... }` or `@else @do { ... }`)
 //
 // Newlines between a condition and its `@do` mean nothing (a condition is always followed by its block), unless a blank
 // line lies among them

@@ -74,6 +74,7 @@ TokenKind :: enum u8 {
     _Keyword_Or,                 // `@or`
     _Keyword_Give,               // `@give`
     _Keyword_Loop,               // `@loop`
+    _Keyword_While,              // `@while`
     _Keyword_Break,              // `@break`
     _Keyword_Continue,           // `@continue`
     _Whitespace,                 // `[ \t]+`
