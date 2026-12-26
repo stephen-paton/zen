@@ -55,7 +55,7 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
         { depth = 1, kind = ._If, text = "@if a" },
         { depth = 2, kind = ._IfBranch, text = "@if a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-    }, { { message = "expected `@do`, found a newline", at = "\n" } })
+    }, { { message = "expected `@do` or a label, found a newline", at = "\n" } })
 
     expect_expression(t, "@if a @do { x }\n@elif b\n    @do { y }", {
         { depth = 0, kind = ._File, text = "@if a @do { x }\n@elif b\n    @do { y }" },
@@ -79,5 +79,5 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Block, text = "@do { x }" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
         { depth = 2, kind = ._IfBranch, text = "@else" },
-    }, { { message = "expected `@do`, found a newline", at = "\n" } })
+    }, { { message = "expected `@do` or a label, found a newline", at = "\n" } })
 }

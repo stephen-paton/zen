@@ -2,7 +2,7 @@ package zen0__shared
 
 // The kind of a token
 TokenKind :: enum u8 {
-    _Unknown,                    // A character that no token can begin with here (one character, decoded as UTF-8)
+    _Unknown,                    // A character that no token can begin with here (one character, decoded as UTF-8), or a `$` run that is not a compile-time name (`$9x`, `$_`)
     _EOF,                        // The end of the file (zero length)
     _Dot,                        // `.`
     _Underscore,                 // `_`
@@ -78,6 +78,9 @@ TokenKind :: enum u8 {
     _Identifier_Type,            // `[A-Z][A-Za-z0-9_]*`
     _Identifier_Value,           // `[a-z][A-Za-z0-9_]*`
     _Identifier_Variant,         // `_[A-Za-z0-9_]+`
+    _Comptime_Type,              // `$[A-Z][A-Za-z0-9_]*`
+    _Comptime_Value,             // `$[a-z][A-Za-z0-9_]*`
+    _Comptime_Label,             // `$_[A-Za-z0-9_]+`
     _Number,                     // `[0-9]` then letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly after a `p` (judged by `validate_number`)
     _String_Open,                // `"` that opens an inline string
     _String_Close,               // `"` that closes an inline string

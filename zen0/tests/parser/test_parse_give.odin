@@ -50,7 +50,7 @@ test_parse_give :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Name_Referenced, text = "tax" },
     })
 
-    // a give leaves the innermost block, so blocks nest
+    // a give's value may itself be a block, so blocks nest
     expect_expression(t, "@do { @give @do { @give a } }", {
         { depth = 0, kind = ._File, text = "@do { @give @do { @give a } }" },
         { depth = 1, kind = ._Block, text = "@do { @give @do { @give a } }" },
@@ -82,5 +82,48 @@ test_parse_give :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Give, text = "@give a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Name_Referenced, text = "b" },
+    })
+
+    // a label after `@give` names the block to leave
+    expect_expression(t, "@do { @give $_l a }", {
+        { depth = 0, kind = ._File, text = "@do { @give $_l a }" },
+        { depth = 1, kind = ._Block, text = "@do { @give $_l a }" },
+        { depth = 2, kind = ._Give, text = "@give $_l a" },
+        { depth = 3, kind = ._Label_Referenced, text = "$_l" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+    })
+
+    // a label directly after `@give` is always the block to leave, so a labelled block as the value needs another label
+    // (or a group) before it
+    expect_expression(t, "@do { @give $_a @do { @give b } }", {
+        { depth = 0, kind = ._File, text = "@do { @give $_a @do { @give b } }" },
+        { depth = 1, kind = ._Block, text = "@do { @give $_a @do { @give b } }" },
+        { depth = 2, kind = ._Give, text = "@give $_a @do { @give b }" },
+        { depth = 3, kind = ._Label_Referenced, text = "$_a" },
+        { depth = 3, kind = ._Block, text = "@do { @give b }" },
+        { depth = 4, kind = ._Give, text = "@give b" },
+        { depth = 5, kind = ._Name_Referenced, text = "b" },
+    })
+
+    expect_expression(t, "@do { @give $_a $_b @do { @give c } }", {
+        { depth = 0, kind = ._File, text = "@do { @give $_a $_b @do { @give c } }" },
+        { depth = 1, kind = ._Block, text = "@do { @give $_a $_b @do { @give c } }" },
+        { depth = 2, kind = ._Give, text = "@give $_a $_b @do { @give c }" },
+        { depth = 3, kind = ._Label_Referenced, text = "$_a" },
+        { depth = 3, kind = ._Block, text = "$_b @do { @give c }" },
+        { depth = 4, kind = ._Label_Declared, text = "$_b" },
+        { depth = 4, kind = ._Give, text = "@give c" },
+        { depth = 5, kind = ._Name_Referenced, text = "c" },
+    })
+
+    expect_expression(t, "@do { @give ($_b @do { @give c }) }", {
+        { depth = 0, kind = ._File, text = "@do { @give ($_b @do { @give c }) }" },
+        { depth = 1, kind = ._Block, text = "@do { @give ($_b @do { @give c }) }" },
+        { depth = 2, kind = ._Give, text = "@give ($_b @do { @give c })" },
+        { depth = 3, kind = ._Group, text = "($_b @do { @give c })" },
+        { depth = 4, kind = ._Block, text = "$_b @do { @give c }" },
+        { depth = 5, kind = ._Label_Declared, text = "$_b" },
+        { depth = 5, kind = ._Give, text = "@give c" },
+        { depth = 6, kind = ._Name_Referenced, text = "c" },
     })
 }

@@ -9,7 +9,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._If, text = "@if a" },
         { depth = 2, kind = ._IfBranch, text = "@if a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-    }, { { message = "expected `@do`, found the end of the file", at = "" } })
+    }, { { message = "expected `@do` or a label, found the end of the file", at = "" } })
 
     // anything between the condition and `@do` is wrapped, and the block still parses
     expect_expression(t, "@if a b @do { c }", {
@@ -20,7 +20,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = "b" },
         { depth = 3, kind = ._Block, text = "@do { c }" },
         { depth = 4, kind = ._Name_Referenced, text = "c" },
-    }, { { message = "expected `@do`, found `b`", at = "b" } })
+    }, { { message = "expected `@do` or a label, found `b`", at = "b" } })
 
     // a bad condition reports once
     expect_expression(t, "@if : x @do { a }", {
@@ -44,7 +44,7 @@ test_parse_if_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Error, text = "@if c" },
         { depth = 3, kind = ._Block, text = "@do { d }" },
         { depth = 4, kind = ._Name_Referenced, text = "d" },
-    }, { { message = "expected `@do`, found `@if`", at = "@if" } })
+    }, { { message = "expected `@do` or a label, found `@if`", at = "@if" } })
 
     // nothing follows an `@else`
     expect_expression(t, "@do { @if a @do { b } @else @do { c } @else @do { d } }", {

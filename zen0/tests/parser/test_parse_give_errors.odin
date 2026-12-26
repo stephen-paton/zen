@@ -43,4 +43,20 @@ test_parse_give_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Declared, text = "x" },
         { depth = 2, kind = ._Name_Referenced, text = "b" },
     }, { { message = "expected a declaration, found `@give`", at = "@give" } })
+
+    // a label is not a value, so a give still needs one after it
+    expect_expression(t, "@do { @give $_l }", {
+        { depth = 0, kind = ._File, text = "@do { @give $_l }" },
+        { depth = 1, kind = ._Block, text = "@do { @give $_l }" },
+        { depth = 2, kind = ._Give, text = "@give $_l" },
+        { depth = 3, kind = ._Label_Referenced, text = "$_l" },
+    }, { { message = "expected an expression, found `}`", at = "}" } })
+
+    expect_expression(t, "@do {\n    @give $_l\n    a\n}", {
+        { depth = 0, kind = ._File, text = "@do {\n    @give $_l\n    a\n}" },
+        { depth = 1, kind = ._Block, text = "@do {\n    @give $_l\n    a\n}" },
+        { depth = 2, kind = ._Give, text = "@give $_l" },
+        { depth = 3, kind = ._Label_Referenced, text = "$_l" },
+        { depth = 2, kind = ._Name_Referenced, text = "a" },
+    }, { { message = "expected an expression, found a newline", at = "\n" } })
 }

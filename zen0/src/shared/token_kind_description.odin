@@ -155,6 +155,12 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "a value identifier"
         case ._Identifier_Variant:
             description = "a variant identifier"
+        case ._Comptime_Type:
+            description = "a compile-time type name"
+        case ._Comptime_Value:
+            description = "a compile-time value name"
+        case ._Comptime_Label:
+            description = "a label"
         case ._Number:
             description = "a number"
         case ._String_Open:

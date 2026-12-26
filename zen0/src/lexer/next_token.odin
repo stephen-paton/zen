@@ -83,6 +83,12 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             consume_identifier_chars(lexer)
 
             kind = keyword_kind(lexer.src[start:lexer.pos])
+        case char == '$':
+            lexer.pos += 1
+
+            consume_identifier_chars(lexer)
+
+            kind = comptime_kind(lexer.src[start:lexer.pos])
         case char == '_' && is_identifier_char(peek(lexer, 1)):
             lexer.pos += 2
 
