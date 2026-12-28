@@ -43,6 +43,8 @@ diagnostic_token_index :: proc(diagnostic: shared.Diagnostic) -> (token_index: i
             token_index = variant.token_index
         case shared.Diagnostic_RawMisplaced:
             token_index = variant.token_index
+        case shared.Diagnostic_RangeChained:
+            token_index = variant.token_index
     }
 
     return

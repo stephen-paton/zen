@@ -111,6 +111,8 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             message = strings.concatenate({ "`", src[variant.pos:variant.pos + close + 1], "` isn't a Unicode scalar value" }, allocator)
         case Diagnostic_RawMisplaced:
             message = strings.clone("`@raw` must come directly before a string", allocator)
+        case Diagnostic_RangeChained:
+            message = strings.clone("a range can't be an end of another range", allocator)
     }
 
     return

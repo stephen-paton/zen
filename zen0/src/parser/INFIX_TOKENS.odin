@@ -2,8 +2,8 @@ package zen0__parser
 
 import "../shared"
 
-// The tokens that join what comes before them to what comes after (so a line that starts with one continues the line
-// before it)
+// The tokens that join what comes before them to what comes after (`..` included, though it takes nothing after it), so
+// a line that starts with one continues the line before it
 INFIX_TOKENS :: bit_set[shared.TokenKind] {
     ._Plus, ._Plus_Percent, ._Plus_Pipe,
     ._Minus, ._Minus_Percent, ._Minus_Pipe,
@@ -21,5 +21,6 @@ INFIX_TOKENS :: bit_set[shared.TokenKind] {
     ._Percent_Equals, ._Percent_Percent_Equals,
     ._Equals_Equals, ._Bang_Equals, ._LessThan, ._LessThan_Equals, ._GreaterThan, ._GreaterThan_Equals,
     ._Keyword_And, ._Keyword_Or,
+    ._Dot_Dot, ._Dot_Dot_LessThan, ._Dot_Dot_Equals,
     ._Dot, ._Equals, ._Colon, ._Comma,
 }

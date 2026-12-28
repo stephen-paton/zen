@@ -204,8 +204,7 @@ test_number :: proc(t: ^testing.T) {
     input = "1..5"
     expect_tokens(t, input, {
         { kind = ._Number, text = "1" },
-        { kind = ._Dot, text = "." },
-        { kind = ._Dot, text = "." },
+        { kind = ._Dot_Dot, text = ".." },
         { kind = ._Number, text = "5" },
         { kind = ._EOF, text = "" }
     })

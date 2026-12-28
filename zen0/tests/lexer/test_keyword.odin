@@ -6,9 +6,9 @@ import "core:testing"
 test_keyword :: proc(t: ^testing.T) {
     input: string
 
-    input = "@for"
+    input = "@xyz"
     expect_tokens(t, input, {
-        { kind = ._Keyword, text = "@for" },
+        { kind = ._Keyword, text = "@xyz" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
@@ -48,9 +48,9 @@ test_keyword :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    input = "@for$"
+    input = "@xyz$"
     expect_tokens(t, input, {
-        { kind = ._Keyword, text = "@for" },
+        { kind = ._Keyword, text = "@xyz" },
         { kind = ._Unknown, text = "$" },
         { kind = ._EOF, text = "" }
     })

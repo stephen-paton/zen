@@ -9,6 +9,12 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "the end of the file"
         case ._Dot:
             description = "`.`"
+        case ._Dot_Dot:
+            description = "`..`"
+        case ._Dot_Dot_LessThan:
+            description = "`..<`"
+        case ._Dot_Dot_Equals:
+            description = "`..=`"
         case ._Underscore:
             description = "`_`"
         case ._Colon:
@@ -151,6 +157,10 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`@loop`"
         case ._Keyword_While:
             description = "`@while`"
+        case ._Keyword_For:
+            description = "`@for`"
+        case ._Keyword_In:
+            description = "`@in`"
         case ._Keyword_Break:
             description = "`@break`"
         case ._Keyword_Continue:

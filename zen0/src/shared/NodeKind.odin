@@ -5,17 +5,18 @@ NodeKind :: enum u8 {
     _Error,                       // Anything malformed
     _File,                        // The whole file
     _Declaration,                 // `[@mut] name : [Type] : value` or `[@mut] name : [Type] = value`
-    _Name_Declared,               // The name a declaration declares
+    _Name_Declared,               // The name a declaration declares, or one a `@for` declares (before its `@in`)
     _Name_Referenced,             // A use of a name (an identifier or `@`, including the name after a `.`)
     _Label_Declared,              // The label a block, an `@if` chain or a loop declares (`$_name` before it, its first child)
     _Label_Referenced,            // A use of a label (`$_name` after `@give`, `@break` or `@continue`, naming what it leaves)
     _Unsettled_Blank,             // A bare `_` that is neither a whole assignment target nor a whole type
-    _Discard,                     // A bare `_` as the whole target of an assignment (`_ = value`)
+    _Discard,                     // A bare `_` as the whole target of an assignment (`_ = value`), or as a name of a `@for` (`@for _ @in xs`)
     _Infer,                       // A bare `_` as the whole type of a declaration (`name : _ = value`)
     _MemberAccess,                // `a.b`
     _Construction,                // `T val`
     _Operation_Binary_Arithmetic, // `a + b` (any arithmetic operator with two operands)
     _Operation_Prefix_Arithmetic, // `-a` (any arithmetic prefix operator)
+    _Range,                       // `a..<b`, `a..=b`, `a..`, `..<b`, `..=b` or `..` (its children are the ends given, a lone one being the start when it comes before the operator)
     _Operation_Binary_Comparison, // `a < b`, `a < b <= c` (any comparison operators, one node for the whole chain)
     _Operation_Binary_Logic,      // `a @and b` or `a @or b`
     _Operation_Prefix_Logic,      // `!a`
@@ -40,7 +41,9 @@ NodeKind :: enum u8 {
     _Break,                       // `@break` or `@break $_name` (a whole line, leaving the innermost loop, or the labelled one)
     _Continue,                    // `@continue` or `@continue $_name` (a whole line, starting the next pass of the innermost loop, or the labelled one)
     _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`, or with a label before the `@if`
-    _IfBranch,                    // One arm of an `@if` chain or a `@while` and its tail (its keyword says whether a condition comes before the body)
+    _IfBranch,                    // One arm of an `@if` chain, of a `@while` and its tail, or of a `@for`'s tail (its keyword says whether a condition comes before the body)
+    _ForBranch,                   // The repeating arm of a `@for` (`[@mut] name, ... @in source, ... @do { ... }`: its names, then its sources, then its body)
     _Loop_Bare,                   // `@loop @do { ... }`, or with a label before the `@loop` (no condition or items; its body repeats until something leaves it)
     _Loop_While,                  // `@while c @do { ... }`, then any `@elif` and `@else` arms, or with a label before the `@while` (its first arm repeats while `c` holds; when `c` fails, the rest are tried as an `@if` chain's are)
+    _Loop_For,                    // `@for x @in xs @do { ... }`, then any `@elif` and `@else` arms, or with a label before the `@for` (its first arm repeats once for each step of its sources, taken side by side; when they run out, the rest are tried as an `@if` chain's are)
 }

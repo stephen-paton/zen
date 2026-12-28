@@ -5,8 +5,8 @@ import "../shared"
 // Parses a block (`@block { line\n line }`), with any label before it (`$_name @block { line\n line }`), or a body
 // (`@do { line\n line }`, after the header of an `@if` arm or a loop)
 //
-// A label not followed by what it names is an error here (a label before an `@if`, a `@loop` or a `@while` is parsed
-// with them), and a `@do` after one is taken as the `@block` it should be, so its lines still parse
+// A label not followed by what it names is an error here (a label before an `@if`, a `@loop`, a `@while` or a `@for` is
+// parsed with them), and a `@do` after one is taken as the `@block` it should be, so its lines still parse
 //
 // Lines are separated by newlines, and blank lines mean nothing
 parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {

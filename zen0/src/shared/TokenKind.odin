@@ -5,6 +5,9 @@ TokenKind :: enum u8 {
     _Unknown,                    // A character that no token can begin with here (one character, decoded as UTF-8), or a `$` run that is not a compile-time name (`$9x`, `$_`)
     _EOF,                        // The end of the file (zero length)
     _Dot,                        // `.`
+    _Dot_Dot,                    // `..`
+    _Dot_Dot_LessThan,           // `..<`
+    _Dot_Dot_Equals,             // `..=`
     _Underscore,                 // `_`
     _Colon,                      // `:`
     _Equals,                     // `=`
@@ -76,6 +79,8 @@ TokenKind :: enum u8 {
     _Keyword_Give,               // `@give`
     _Keyword_Loop,               // `@loop`
     _Keyword_While,              // `@while`
+    _Keyword_For,                // `@for`
+    _Keyword_In,                 // `@in`
     _Keyword_Break,              // `@break`
     _Keyword_Continue,           // `@continue`
     _Whitespace,                 // `[ \t]+`

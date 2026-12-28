@@ -120,6 +120,18 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             open_string(lexer, is_line = false)
 
             kind = ._String_Open
+        case char == '.' && peek(lexer, 1) == '.' && peek(lexer, 2) == '<':
+            lexer.pos += 3
+
+            kind = ._Dot_Dot_LessThan
+        case char == '.' && peek(lexer, 1) == '.' && peek(lexer, 2) == '=':
+            lexer.pos += 3
+
+            kind = ._Dot_Dot_Equals
+        case char == '.' && peek(lexer, 1) == '.':
+            lexer.pos += 2
+
+            kind = ._Dot_Dot
         case char == '.':
             lexer.pos += 1
 

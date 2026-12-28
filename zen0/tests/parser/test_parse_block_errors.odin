@@ -105,5 +105,5 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Block, text = "$_l @do { a }" },
         { depth = 3, kind = ._Label_Declared, text = "$_l" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-    }, { { message = "expected `@block`, `@if`, `@loop` or `@while`, found `@do`", at = "@do" } })
+    }, { { message = "expected `@block`, `@if`, `@loop`, `@while` or `@for`, found `@do`", at = "@do" } })
 }

@@ -1,7 +1,7 @@
 package zen0__parser
 
-// Parses one arm of an `@if` chain or a `@while` and its tail (`@if c @do { ... }`, `@while c @do { ... }`,
-// `@elif c @do { ... }` or `@else @do { ... }`)
+// Parses one arm of an `@if` chain, of a `@while` and its tail, or of a `@for`'s tail (`@if c @do { ... }`,
+// `@while c @do { ... }`, `@elif c @do { ... }` or `@else @do { ... }`)
 //
 // Newlines between a condition and its `@do` mean nothing (a condition is always followed by its body), unless a blank
 // line lies among them
@@ -18,11 +18,7 @@ parse_if_branch :: proc(parser: ^Parser) {
     if has_condition {
         if _, _, ok := parse_expression(parser); !ok { recover(parser, IF_BRANCH_RECOVERY) }
 
-        offset := 0
-
-        for peek(parser, offset) == ._Newline { offset += 1 }
-
-        if peek(parser, offset) == ._Keyword_Do && !is_blank_line_ahead(parser, offset) { skip_newlines(parser) }
+        skip_newlines_before(parser, { ._Keyword_Do })
     }
 
     if !at(parser, ._Keyword_Do) {

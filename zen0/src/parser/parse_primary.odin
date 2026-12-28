@@ -5,6 +5,9 @@ import "../shared"
 // Parses a name (an identifier or `@`), a bare `_`, a number, a string, a group, a brace literal, a block, an `@if`
 // chain or a loop (each with any label before it)
 //
+// A range operator begins an expression but not a primary (a range is never an operand of arithmetic), so it is
+// reported here like anything else that can't begin one
+//
 // A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
@@ -48,7 +51,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
 
     if labelled == ._Comptime_Label { labelled = label_target(parser, 1) }
 
-    if labelled == ._Keyword_If || labelled == ._Keyword_While {
+    if labelled == ._Keyword_If || labelled == ._Keyword_While || labelled == ._Keyword_For {
         completed = parse_if(parser)
         shape = ._Unsettled
         ok = true
@@ -72,7 +75,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if !is_expression_start(current(parser)) {
+    if !is_expression_start(current(parser)) || current(parser) in RANGE_OPERATORS {
         error_expected(parser, categories = { ._Expression })
 
         return

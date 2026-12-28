@@ -29,6 +29,10 @@ keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
             kind = ._Keyword_Loop
         case "@while":
             kind = ._Keyword_While
+        case "@for":
+            kind = ._Keyword_For
+        case "@in":
+            kind = ._Keyword_In
         case "@break":
             kind = ._Keyword_Break
         case "@continue":

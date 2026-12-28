@@ -90,5 +90,5 @@ test_parse_while_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "$_l\n\n@while a @do { b }" },
         { depth = 1, kind = ._Block, text = "$_l" },
         { depth = 2, kind = ._Label_Declared, text = "$_l" },
-    }, { { message = "expected `@block`, `@if`, `@loop` or `@while`, found a newline", at = "\n" } })
+    }, { { message = "expected `@block`, `@if`, `@loop`, `@while` or `@for`, found a newline", at = "\n" } })
 }

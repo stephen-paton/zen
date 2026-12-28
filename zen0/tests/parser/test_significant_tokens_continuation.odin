@@ -54,6 +54,19 @@ test_significant_tokens_continuation :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
+    // the range operators included (`..` takes no end, so the line after it starts a line of its own)
+    expect_significant(t, "a\n..<b\n..=c\n..\nd", {
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Dot_Dot_LessThan, text = "..<" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._Dot_Dot_Equals, text = "..=" },
+        { kind = ._Identifier_Value, text = "c" },
+        { kind = ._Dot_Dot, text = ".." },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Identifier_Value, text = "d" },
+        { kind = ._EOF, text = "" },
+    })
+
     // across comment lines too
     expect_significant(t, "a\n|- note\n+ b", {
         { kind = ._Identifier_Value, text = "a" },

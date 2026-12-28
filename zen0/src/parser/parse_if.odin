@@ -6,7 +6,8 @@ import "../shared"
 // `@else @do { ... }`), with any label before it (`$_name @if c @do { ... }`, one label for the whole chain)
 //
 // Also parses a `@while` and its tail (`@while c @do { ... }`, then the same `@elif` and `@else` arms), whose first
-// arm repeats while its condition holds
+// arm repeats while its condition holds, and a `@for` and its tail (`@for x @in xs @do { ... }`, then the same arms),
+// whose first arm repeats once for each step of its sources
 //
 // Newlines before an `@elif` or `@else` mean nothing (neither can begin a line of its own), unless a blank line lies
 // among them, which ends the chain
@@ -19,7 +20,12 @@ parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     if at(parser, ._Keyword_While) { kind = ._Loop_While }
 
-    parse_if_branch(parser)
+    if at(parser, ._Keyword_For) {
+        kind = ._Loop_For
+
+        parse_for_branch(parser)
+    }
+    else { parse_if_branch(parser) }
 
     for {
         offset := 0
