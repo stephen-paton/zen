@@ -13,6 +13,8 @@ expected_category_description :: proc(category: ExpectedCategory) -> (descriptio
             description = "a name"
         case ._Type:
             description = "a type"
+        case ._Parameter:
+            description = "a parameter"
     }
 
     return

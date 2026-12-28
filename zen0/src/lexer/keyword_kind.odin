@@ -37,6 +37,8 @@ keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
             kind = ._Keyword_Break
         case "@continue":
             kind = ._Keyword_Continue
+        case "@return":
+            kind = ._Keyword_Return
         case:
             kind = ._Keyword
     }

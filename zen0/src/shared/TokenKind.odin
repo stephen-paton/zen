@@ -37,6 +37,7 @@ TokenKind :: enum u8 {
     _Minus_Equals,               // `-=`
     _Minus_Percent_Equals,       // `-%=`
     _Minus_Pipe_Equals,          // `-|=`
+    _Minus_GreaterThan,          // `->`
     _Star,                       // `*`
     _Star_Percent,               // `*%`
     _Star_Pipe,                  // `*|`
@@ -83,6 +84,7 @@ TokenKind :: enum u8 {
     _Keyword_In,                 // `@in`
     _Keyword_Break,              // `@break`
     _Keyword_Continue,           // `@continue`
+    _Keyword_Return,             // `@return`
     _Whitespace,                 // `[ \t]+`
     _Newline,                    // `\n` or `\r\n`
     _Identifier_Type,            // `[A-Z][A-Za-z0-9_]*`

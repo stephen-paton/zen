@@ -26,6 +26,8 @@ NodeKind :: enum u8 {
     _Interpolation,               // `@(expression)` in a string
     _Literal_Brace,               // `{ item, item, }`
     _Unsettled_BraceItem,         // One item of a brace literal (unsettled until the type it constructs is known)
+    _Literal_Procedure,           // `(name : Type, ...) -> Type @do { ... }` (its parameters, each a `_Declaration`, then any `_Result`, then its `_Body`)
+    _Result,                      // The result slot of a procedure literal (the type after `->`)
     _Group,                       // `(expression)` (it takes the shape of the expression inside it)
     _Call,                        // `f(argument, argument, )`, where `f` is a value
     _Argument,                    // One argument of a call (`value` or `name = value`)
@@ -40,6 +42,7 @@ NodeKind :: enum u8 {
     _Give,                        // `@give value` or `@give $_name value` (a whole line, leaving the nearest block whose value is used, or the labelled one, with `value`)
     _Break,                       // `@break` or `@break $_name` (a whole line, leaving the innermost loop, or the labelled one)
     _Continue,                    // `@continue` or `@continue $_name` (a whole line, starting the next pass of the innermost loop, or the labelled one)
+    _Return,                      // `@return value` or `@return` (a whole line, leaving the procedure with `value`, or with nothing when it has no result)
     _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`, or with a label before the `@if`
     _IfBranch,                    // One arm of an `@if` chain, of a `@while` and its tail, or of a `@for`'s tail (its keyword says whether a condition comes before the body)
     _ForBranch,                   // The repeating arm of a `@for` (`[@mut] name, ... @in source, ... @do { ... }`: its names, then its sources, then its body)

@@ -47,6 +47,13 @@ test_keyword_kinds :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
+    input = "@return"
+    expect_tokens(t, input, {
+        { kind = ._Keyword_Return, text = "@return" },
+        { kind = ._EOF, text = "" }
+    })
+    expect_lossless(t, input)
+
     input = "@for @in"
     expect_tokens(t, input, {
         { kind = ._Keyword_For, text = "@for" },

@@ -73,6 +73,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`-%=`"
         case ._Minus_Pipe_Equals:
             description = "`-|=`"
+        case ._Minus_GreaterThan:
+            description = "`->`"
         case ._Star:
             description = "`*`"
         case ._Star_Percent:
@@ -165,6 +167,8 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`@break`"
         case ._Keyword_Continue:
             description = "`@continue`"
+        case ._Keyword_Return:
+            description = "`@return`"
         case ._Whitespace:
             description = "whitespace"
         case ._Newline:

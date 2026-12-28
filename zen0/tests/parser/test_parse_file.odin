@@ -78,14 +78,14 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "y" },
     })
 
-    expect_file(t, "f :: @.Proc @block {\n    a\n}", {
-        { depth = 0, kind = ._File, text = "f :: @.Proc @block {\n    a\n}" },
-        { depth = 1, kind = ._Declaration, text = "f :: @.Proc @block {\n    a\n}" },
+    expect_file(t, "f :: @.Thing @block {\n    a\n}", {
+        { depth = 0, kind = ._File, text = "f :: @.Thing @block {\n    a\n}" },
+        { depth = 1, kind = ._Declaration, text = "f :: @.Thing @block {\n    a\n}" },
         { depth = 2, kind = ._Name_Declared, text = "f" },
-        { depth = 2, kind = ._Construction, text = "@.Proc @block {\n    a\n}" },
-        { depth = 3, kind = ._MemberAccess, text = "@.Proc" },
+        { depth = 2, kind = ._Construction, text = "@.Thing @block {\n    a\n}" },
+        { depth = 3, kind = ._MemberAccess, text = "@.Thing" },
         { depth = 4, kind = ._Name_Referenced, text = "@" },
-        { depth = 4, kind = ._Name_Referenced, text = "Proc" },
+        { depth = 4, kind = ._Name_Referenced, text = "Thing" },
         { depth = 3, kind = ._Block, text = "@block {\n    a\n}" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
     })

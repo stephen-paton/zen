@@ -7,4 +7,5 @@ ExpectedCategory :: enum u8 {
     _Item,        // An item of a brace literal
     _Name,        // A name
     _Type,        // A type
+    _Parameter,   // A parameter of a procedure literal
 }

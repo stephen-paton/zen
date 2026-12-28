@@ -7,6 +7,8 @@ import "../shared"
 // An item is `value` or `name = value` (the name any single identifier), items are separated by commas (with an
 // optional trailing comma), and newlines between items and around commas mean nothing
 //
+// Every `value` item must come before the first `name = value` one, so a later one is reported (and still parsed)
+//
 // An item ends with its line, so a line starting with an infix token doesn't continue it (`f(1` then a line `-2)` is an
 // error, not `f(1 - 2)`); a group around an item lets it run across lines
 parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
@@ -20,6 +22,8 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
     parser.is_newline_blind = false
 
     skip_list_newlines(parser, ._Paren_Close, end)
+
+    has_named := false
 
     for (current(parser) not_in end) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
@@ -37,8 +41,14 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
             if _, _, ok := parse_expression(parser); !ok { recover(parser, PAREN_ITEM_RECOVERY) }
 
             _ = complete(parser, item, kind)
+
+            has_named = true
         }
         else if is_expression_start(current(parser)) {
+            if has_named {
+                append(&parser.events, Event_Error { diagnostic = shared.Diagnostic_ArgumentMisplaced { token_index = parser.significant_indices[parser.pos] } })
+            }
+
             item := start(parser)
 
             parse_expression(parser)

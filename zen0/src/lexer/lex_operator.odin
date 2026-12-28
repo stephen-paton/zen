@@ -6,11 +6,21 @@ import "../shared"
 //
 // Only `+`, `-`, `*`, `/` and their doubled forms take a `%` or `|` (a wrapping or saturating form), and a `|` that
 // starts a comment, a doc comment or a string line is never part of an operator, so `a +|- b` is `+` then a comment
+//
+// A `-` followed by `>` is `->` (a procedure's result follows it), which takes nothing more
 lex_operator :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
     start := lexer.pos
     char := lexer.src[lexer.pos]
 
     lexer.pos += 1
+
+    if char == '-' && peek(lexer, 0) == '>' {
+        lexer.pos += 1
+
+        kind = ._Minus_GreaterThan
+
+        return
+    }
 
     if (char == '*' || char == '/' || char == '%') && peek(lexer, 0) == char { lexer.pos += 1 }
 

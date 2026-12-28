@@ -1,7 +1,7 @@
 package zen0__parser
 
-// Parses one line of a block (a declaration, an assignment, a compound assignment, a give, a break, a continue or an
-// expression)
+// Parses one line of a block (a declaration, an assignment, a compound assignment, a give, a break, a continue, a
+// return or an expression)
 //
 // A line starting with `@mut`, or with a name followed by `:`, is a declaration
 parse_line :: proc(parser: ^Parser) {
@@ -19,6 +19,12 @@ parse_line :: proc(parser: ^Parser) {
 
     if at(parser, ._Keyword_Continue) {
         parse_loop_exit(parser, ._Continue)
+
+        return
+    }
+
+    if at(parser, ._Keyword_Return) {
+        parse_return(parser)
 
         return
     }

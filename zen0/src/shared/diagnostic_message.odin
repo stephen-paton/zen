@@ -113,6 +113,8 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             message = strings.clone("`@raw` must come directly before a string", allocator)
         case Diagnostic_RangeChained:
             message = strings.clone("a range can't be an end of another range", allocator)
+        case Diagnostic_ArgumentMisplaced:
+            message = strings.clone("a positional argument can't follow a named one", allocator)
     }
 
     return

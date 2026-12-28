@@ -22,4 +22,5 @@ Diagnostic :: union #no_nil {
     Diagnostic_StringUnicodeValue,
     Diagnostic_RawMisplaced,
     Diagnostic_RangeChained,
+    Diagnostic_ArgumentMisplaced,
 }

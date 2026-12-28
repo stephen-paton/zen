@@ -2,8 +2,11 @@ package zen0__parser
 
 import "../shared"
 
-// Parses a name (an identifier or `@`), a bare `_`, a number, a string, a group, a brace literal, a block, an `@if`
-// chain or a loop (each with any label before it)
+// Parses a name (an identifier or `@`), a bare `_`, a number, a string, a procedure literal, a group, a brace literal,
+// a block, an `@if` chain or a loop (each with any label before it)
+//
+// A `(` opens a procedure literal when what follows it says so (see `is_procedure_literal_ahead`), and a group
+// otherwise
 //
 // A range operator begins an expression but not a primary (a range is never an operand of arithmetic), so it is
 // reported here like anything else that can't begin one
@@ -12,6 +15,14 @@ import "../shared"
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
 parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
+    if at(parser, ._Paren_Open) && is_procedure_literal_ahead(parser) {
+        completed = parse_procedure_literal(parser)
+        shape = ._Value
+        ok = true
+
+        return
+    }
+
     if at(parser, ._Paren_Open) {
         completed, shape = parse_group(parser)
         ok = true
