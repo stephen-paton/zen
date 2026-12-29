@@ -4,6 +4,7 @@ package zen0__tests__parser
 delete_fixture :: proc(fixture: ^ParserFixture) {
     delete(fixture.parser.events)
     delete(fixture.parser.error_token_indices)
+    delete(fixture.implicit_region_ends)
     delete(fixture.closers)
     delete(fixture.significant_indices)
     delete(fixture.token_list)

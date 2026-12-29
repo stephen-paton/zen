@@ -9,14 +9,14 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Literal_Brace, text = "{ _a" },
         { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
-    }, { { message = "expected `}`, found the end of the file", at = "" } })
+    }, { { message = "`{` has no closing `}`", at = "{" } })
 
     expect_expression(t, "{ _a,\n", {
         { depth = 0, kind = ._File, text = "{ _a,\n" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _a," },
         { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
-    }, { { message = "expected `}`, found the end of the file", at = "" } })
+    }, { { message = "`{` has no closing `}`", at = "{" } })
 
     // a missing comma reports once, and the next list item still parses
     expect_expression(t, "{ _a _b, _c }", {
@@ -80,15 +80,15 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Declared, text = "f" },
         { depth = 2, kind = ._Call, text = "g({ _a _b )" },
         { depth = 3, kind = ._Name_Referenced, text = "g" },
-        { depth = 3, kind = ._Argument, text = "{ _a _b" },
-        { depth = 4, kind = ._Literal_Brace, text = "{ _a _b" },
+        { depth = 3, kind = ._Argument, text = "{ _a" },
+        { depth = 4, kind = ._Literal_Brace, text = "{ _a" },
         { depth = 5, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 6, kind = ._Name_Referenced, text = "_a" },
-        { depth = 5, kind = ._Error, text = "_b" },
+        { depth = 3, kind = ._Error, text = "_b" },
         { depth = 1, kind = ._Declaration, text = "h :: d" },
         { depth = 2, kind = ._Name_Declared, text = "h" },
         { depth = 2, kind = ._Name_Referenced, text = "d" },
-    }, { { message = "expected `,` or `}`, found `_b`", at = "_b" }, { message = "expected `}`, found `)`", at = ")" } })
+    }, { { message = "`{` has no closing `}`", at = "{" }, { message = "expected `,` or `}`, found `_b`", at = "_b" } })
 
     expect_expression(t, "g({ _a, )", {
         { depth = 0, kind = ._File, text = "g({ _a, )" },
@@ -98,5 +98,5 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Literal_Brace, text = "{ _a," },
         { depth = 4, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 5, kind = ._Name_Referenced, text = "_a" },
-    }, { { message = "expected `}`, found `)`", at = ")" } })
+    }, { { message = "`{` has no closing `}`", at = "{" } })
 }

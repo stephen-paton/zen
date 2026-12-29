@@ -13,7 +13,7 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@block { a" },
         { depth = 1, kind = ._Block, text = "@block { a" },
         { depth = 2, kind = ._Name_Referenced, text = "a" },
-    }, { { message = "expected `}`, found the end of the file", at = "" } })
+    }, { { message = "`{` has no closing `}`", at = "{" } })
 
     // one line per line, and the next line still parses
     expect_expression(t, "@block {\n    a b\n    c\n}", {

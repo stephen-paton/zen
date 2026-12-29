@@ -75,7 +75,7 @@ test_parse_file_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "y :: z" },
         { depth = 2, kind = ._Name_Declared, text = "y" },
         { depth = 2, kind = ._Name_Referenced, text = "z" },
-    }, { { message = "expected an expression, found `}`", at = "}" } })
+    }, { { message = "`}` has no opening `{`", at = "}" } })
 
     // the drop is not allowed at the top level
     expect_file(t, "_ = a", {

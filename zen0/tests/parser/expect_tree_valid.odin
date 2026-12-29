@@ -9,7 +9,8 @@ import "../../src/shared"
 //
 // Well formed means the root covers every token (so the tree is lossless), every child lies within its parent, siblings
 // are in order without overlapping, no node but the root begins or ends with a newline or a token the parser never sees
-// (trivia, or a misplaced `@raw`), and no token has more than one diagnostic
+// (trivia, or a misplaced `@raw`), and no token has more than one diagnostic (besides the report of an opener with no
+// closer, which can come with one other)
 expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shared.Tree, loc := #caller_location) {
     if !testing.expect(t, len(tree.nodes) > 0, "tree has no root", loc = loc) { return }
 
@@ -45,7 +46,12 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
 
     for diagnostic, i in tree.diagnostics {
         for other in tree.diagnostics[i + 1:] {
-            testing.expect(t, diagnostic_token_index(diagnostic) != diagnostic_token_index(other), "a token has more than one diagnostic", loc = loc)
+            _, is_unclosed := diagnostic.(shared.Diagnostic_DelimiterUnclosed)
+            _, is_other_unclosed := other.(shared.Diagnostic_DelimiterUnclosed)
+
+            is_allowed := is_unclosed != is_other_unclosed
+
+            testing.expect(t, is_allowed || diagnostic_token_index(diagnostic) != diagnostic_token_index(other), "a token has more than one diagnostic", loc = loc)
         }
     }
 }

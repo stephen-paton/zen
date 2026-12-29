@@ -27,7 +27,7 @@ test_parse_unsettled_postfix_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Unsettled_Parens, text = "(x" },
         { depth = 3, kind = ._Unsettled_ParenListItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-    }, { { message = "expected `)`, found the end of the file", at = "" } })
+    }, { { message = "`(` has no closing `)`", at = "(" } })
 
     // a missing list item is reported as just that, since its role isn't known until the step is settled
     expect_expression(t, "g(a)(, x)", {

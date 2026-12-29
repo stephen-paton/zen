@@ -11,7 +11,7 @@ test_parse_type_application_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "Slice" },
         { depth = 2, kind = ._Argument, text = "I32" },
         { depth = 3, kind = ._Name_Referenced, text = "I32" },
-    }, { { message = "expected `]`, found the end of the file", at = "" } })
+    }, { { message = "`[` has no closing `]`", at = "[" } })
 
     // recovery stops at the enclosing `}` when the `]` is missing, so the block still closes
     expect_expression(t, "@block {\n    x : Slice[I32\n}", {
@@ -24,7 +24,7 @@ test_parse_type_application_errors :: proc(t: ^testing.T) {
         { depth = 5, kind = ._Name_Referenced, text = "Slice" },
         { depth = 5, kind = ._Argument, text = "I32" },
         { depth = 6, kind = ._Name_Referenced, text = "I32" },
-    }, { { message = "expected `]`, found `}`", at = "}" } })
+    }, { { message = "`[` has no closing `]`", at = "[" } })
 
     expect_expression(t, "(Slice[I32)", {
         { depth = 0, kind = ._File, text = "(Slice[I32)" },
@@ -33,7 +33,7 @@ test_parse_type_application_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "Slice" },
         { depth = 3, kind = ._Argument, text = "I32" },
         { depth = 4, kind = ._Name_Referenced, text = "I32" },
-    }, { { message = "expected `]`, found `)`", at = ")" } })
+    }, { { message = "`[` has no closing `]`", at = "[" } })
 
     // a missing comma between arguments
     expect_expression(t, "Map[1 2]", {

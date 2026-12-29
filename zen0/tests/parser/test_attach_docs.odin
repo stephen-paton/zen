@@ -59,5 +59,5 @@ test_attach_docs :: proc(t: ^testing.T) {
     // where several items end at the same token (only after an error), the innermost one is documented
     expect_docs(t, "x :: { _a |< Innermost", {
         { comment = "|< Innermost", kind = ._Unsettled_BraceListItem, text = "_a" },
-    }, { { message = "expected `}`, found the end of the file", at = "" } })
+    }, { { message = "`{` has no closing `}`", at = "{" } })
 }

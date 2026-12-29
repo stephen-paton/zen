@@ -14,6 +14,9 @@ import "../shared"
 //
 // A list item ends with its line, so a line starting with an infix token doesn't continue it (`f(1` then a line `-2)`
 // is an error, not `f(1 - 2)`); a group around a list item lets it run across lines
+//
+// Without a closer, the list ends at the first token that can't continue it (reported, and left to what is around the
+// list), since that is most likely where the closer was meant to go
 parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared.NodeKind, category: shared.ExpectedCategory, blank_kind := shared.NodeKind._Unsettled_Blank) {
     bump(parser)
 
@@ -62,6 +65,9 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
         }
         else {
             error_expected(parser, categories = { category })
+
+            if is_in_unclosed_region(parser) { break }
+
             recover(parser, LIST_ITEM_RECOVERY)
         }
 
@@ -71,6 +77,9 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, closer })
+
+            if is_in_unclosed_region(parser) { break }
+
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
 
@@ -82,7 +91,6 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
     }
 
     if at(parser, closer) { bump(parser) }
-    else { error_expected(parser, tokens = { closer }, is_past_newlines = true) }
 
     leave_delimited(parser, outer_bound)
 

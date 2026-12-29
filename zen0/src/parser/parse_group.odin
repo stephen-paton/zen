@@ -5,7 +5,8 @@ package zen0__parser
 // The condition rule does not reach inside, and newlines anywhere inside it mean nothing (so its expression can run
 // across lines however it likes)
 //
-// A group holds one expression, so anything else before its `)` is an error (wrapped up to the `)`)
+// A group holds one expression, so anything else before its `)` is an error (wrapped up to the `)`, or, without a `)`,
+// left to what is around the group, which ends there)
 parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape) {
     group := start(parser)
 
@@ -24,11 +25,11 @@ parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
 
     if !at(parser, ._Delimiter_Closer_Paren) && !at(parser, ._EOF) {
         error_expected(parser, tokens = { ._Delimiter_Closer_Paren })
-        recover(parser, DELIMITER_CLOSERS)
+
+        if !is_in_unclosed_region(parser) { recover(parser, DELIMITER_CLOSERS) }
     }
 
     if at(parser, ._Delimiter_Closer_Paren) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Delimiter_Closer_Paren }) }
 
     leave_delimited(parser, outer_bound)
 

@@ -47,6 +47,10 @@ diagnostic_token_index :: proc(diagnostic: shared.Diagnostic) -> (token_index: i
             token_index = variant.token_index
         case shared.Diagnostic_ArgumentMisplaced:
             token_index = variant.token_index
+        case shared.Diagnostic_DelimiterUnclosed:
+            token_index = variant.token_index
+        case shared.Diagnostic_DelimiterUnopened:
+            token_index = variant.token_index
     }
 
     return

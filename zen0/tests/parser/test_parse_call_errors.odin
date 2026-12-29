@@ -10,7 +10,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
-    }, { { message = "expected `)`, found the end of the file", at = "" } })
+    }, { { message = "`(` has no closing `)`", at = "(" } })
 
     // a missing comma reports once, and the next argument still parses
     expect_expression(t, "f(x y, z)", {
@@ -51,16 +51,19 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "n" },
     }, { { message = "expected an expression, found `)`", at = ")" } })
 
-    // recovery stops at the enclosing `}` when the `)` is missing, so the block still closes
+    // an unclosed `(` ends before the next line indented no deeper than its own, so that line still parses, and so
+    // does the block
     expect_expression(t, "@block {\n    g(a b\n    c\n}", {
         { depth = 0, kind = ._File, text = "@block {\n    g(a b\n    c\n}" },
         { depth = 1, kind = ._Block, text = "@block {\n    g(a b\n    c\n}" },
-        { depth = 2, kind = ._Call, text = "g(a b\n    c" },
-        { depth = 3, kind = ._Name_Referenced, text = "g" },
-        { depth = 3, kind = ._Argument, text = "a" },
-        { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 3, kind = ._Error, text = "b\n    c" },
-    }, { { message = "expected `,` or `)`, found `b`", at = "b" }, { message = "expected `)`, found `}`", at = "}" } })
+        { depth = 2, kind = ._Construction, text = "g(a b" },
+        { depth = 3, kind = ._Call, text = "g(a" },
+        { depth = 4, kind = ._Name_Referenced, text = "g" },
+        { depth = 4, kind = ._Argument, text = "a" },
+        { depth = 5, kind = ._Name_Referenced, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "b" },
+        { depth = 2, kind = ._Name_Referenced, text = "c" },
+    }, { { message = "`(` has no closing `)`", at = "(" }, { message = "expected `,` or `)`, found `b`", at = "b" } })
 
     // recovery skips nested parentheses whole, so their newlines do not stop it
     expect_file(t, "_a :: f(\n    b,\n)\nc :: d", {

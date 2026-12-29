@@ -22,4 +22,14 @@ test_diagnostic_message :: proc(t: ^testing.T) {
     expect_message(t, "", shared.Diagnostic_Expected { tokens = { ._Delimiter_Closer_Brace }, token_index = 0 }, "expected `}`, found the end of the file")
     expect_message(t, "|> Nothing next", shared.Diagnostic_DocOrphan { token_index = 0 }, "doc comment has nothing to document")
     expect_message(t, "|^ Too late", shared.Diagnostic_DocFileLate { token_index = 0 }, "a file doc comment must come before the first declaration")
+
+    // an unclosed opener names the closer it lacks
+    expect_message(t, "(", shared.Diagnostic_DelimiterUnclosed { token_index = 0 }, "`(` has no closing `)`")
+    expect_message(t, "{", shared.Diagnostic_DelimiterUnclosed { token_index = 0 }, "`{` has no closing `}`")
+    expect_message(t, "[", shared.Diagnostic_DelimiterUnclosed { token_index = 0 }, "`[` has no closing `]`")
+
+    // and a stray closer names the opener it lacks
+    expect_message(t, ")", shared.Diagnostic_DelimiterUnopened { token_index = 0 }, "`)` has no opening `(`")
+    expect_message(t, "}", shared.Diagnostic_DelimiterUnopened { token_index = 0 }, "`}` has no opening `{`")
+    expect_message(t, "]", shared.Diagnostic_DelimiterUnopened { token_index = 0 }, "`]` has no opening `[`")
 }

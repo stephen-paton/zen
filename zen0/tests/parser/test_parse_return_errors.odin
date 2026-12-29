@@ -10,7 +10,7 @@ test_parse_return_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Block, text = "@block {\n    @return )\n}" },
         { depth = 2, kind = ._Return, text = "@return" },
         { depth = 2, kind = ._Error, text = ")" },
-    }, { { message = "expected a newline, found `)`", at = ")" } })
+    }, { { message = "`)` has no opening `(`", at = ")" } })
 
     expect_expression(t, "@block {\n    @return @return\n}", {
         { depth = 0, kind = ._File, text = "@block {\n    @return @return\n}" },

@@ -71,7 +71,7 @@ test_parse_string_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "g" },
         { depth = 3, kind = ._Argument, text = "b" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
-    }, { { message = "expected `)`, found a newline", at = "\n" } })
+    }, { { message = "`(` has no closing `)`", at = "(" } })
 
     expect_file(t, "m :=\n    |\"a @(f(x\n    |\"b\nn :: 1", {
         { depth = 0, kind = ._File, text = "m :=\n    |\"a @(f(x\n    |\"b\nn :: 1" },
@@ -86,7 +86,7 @@ test_parse_string_errors :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Declaration, text = "n :: 1" },
         { depth = 2, kind = ._Name_Declared, text = "n" },
         { depth = 2, kind = ._Literal_Number, text = "1" },
-    }, { { message = "expected `)`, found `|\"`", at = "|\"" } })
+    }, { { message = "`(` has no closing `)`", at = "(" } })
 
     // a string is a value, so what follows it ends the line
     expect_file(t, "x :: \"a\" \"b\"", {

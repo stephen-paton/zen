@@ -16,16 +16,18 @@ test_parse_group_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "(x" },
         { depth = 1, kind = ._Group, text = "(x" },
         { depth = 2, kind = ._Name_Referenced, text = "x" },
-    }, { { message = "expected `)`, found the end of the file", at = "" } })
+    }, { { message = "`(` has no closing `)`", at = "(" } })
 
-    // recovery stops at the enclosing `}` when the `)` is missing, so the block still closes
+    // an unclosed `(` ends before the next line indented no deeper than its own, so that line still parses, and so
+    // does the block
     expect_expression(t, "@block {\n    x :: (a, b\n    c\n}", {
         { depth = 0, kind = ._File, text = "@block {\n    x :: (a, b\n    c\n}" },
         { depth = 1, kind = ._Block, text = "@block {\n    x :: (a, b\n    c\n}" },
-        { depth = 2, kind = ._Declaration, text = "x :: (a, b\n    c" },
+        { depth = 2, kind = ._Declaration, text = "x :: (a" },
         { depth = 3, kind = ._Name_Declared, text = "x" },
-        { depth = 3, kind = ._Group, text = "(a, b\n    c" },
+        { depth = 3, kind = ._Group, text = "(a" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 4, kind = ._Error, text = ", b\n    c" },
-    }, { { message = "expected `)`, found `,`", at = "," }, { message = "expected `)`, found `}`", at = "}" } })
+        { depth = 2, kind = ._Error, text = ", b" },
+        { depth = 2, kind = ._Name_Referenced, text = "c" },
+    }, { { message = "`(` has no closing `)`", at = "(" }, { message = "expected `)`, found `,`", at = "," } })
 }

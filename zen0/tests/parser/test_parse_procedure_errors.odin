@@ -137,19 +137,20 @@ test_parse_procedure_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Body, text = "@do {\n}" },
     }, { { message = "expected `,` or `)`, found `@mut`", at = "@mut" } })
 
-    // a missing `)` is reported at the enclosing `}`, so the block still closes
+    // a missing `)` is reported at its `(`, and the signature ends before the next line indented no deeper than its
+    // own, so the `@return` still parses
     expect_expression(t, "@block {\n    f := (\n        x : I32\n    @return\n}", {
         { depth = 0, kind = ._File, text = "@block {\n    f := (\n        x : I32\n    @return\n}" },
         { depth = 1, kind = ._Block, text = "@block {\n    f := (\n        x : I32\n    @return\n}" },
-        { depth = 2, kind = ._Declaration, text = "f := (\n        x : I32\n    @return" },
+        { depth = 2, kind = ._Declaration, text = "f := (\n        x : I32" },
         { depth = 3, kind = ._Name_Declared, text = "f" },
-        { depth = 3, kind = ._Signature, text = "(\n        x : I32\n    @return" },
+        { depth = 3, kind = ._Signature, text = "(\n        x : I32" },
         { depth = 4, kind = ._Declaration, text = "x : I32" },
         { depth = 5, kind = ._Name_Declared, text = "x" },
         { depth = 5, kind = ._TypeAnnotation, text = "I32" },
         { depth = 6, kind = ._Name_Referenced, text = "I32" },
-        { depth = 4, kind = ._Error, text = "@return" },
-    }, { { message = "expected `,` or `)`, found `@return`", at = "@return" }, { message = "expected `)`, found `}`", at = "}" } })
+        { depth = 2, kind = ._Return, text = "@return" },
+    }, { { message = "`(` has no closing `)`", at = "(" } })
 
     // a `(` is a group unless what follows it says it is a signature, so a parameter missing its `:` is reported
     // inside a group

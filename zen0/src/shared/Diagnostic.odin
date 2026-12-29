@@ -23,4 +23,6 @@ Diagnostic :: union #no_nil {
     Diagnostic_RawMisplaced,
     Diagnostic_RangeChained,
     Diagnostic_ArgumentMisplaced,
+    Diagnostic_DelimiterUnclosed,
+    Diagnostic_DelimiterUnopened,
 }

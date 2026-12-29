@@ -26,9 +26,9 @@ test_attach_docs_errors :: proc(t: ^testing.T) {
     // after it still documents it
     expect_docs(t, "x :: (\n|< After\n", {
         { comment = "|< After", kind = ._Declaration, text = "x :: (" },
-    }, { { message = "expected an expression, found the end of the file", at = "" } })
+    }, { { message = "`(` has no closing `)`", at = "(" }, { message = "expected an expression, found a newline", at = "\n" } })
 
     expect_docs(t, "x :: (p +\n|< After\n]", {
         { comment = "|< After", kind = ._Declaration, text = "x :: (p +" },
-    }, { { message = "expected an expression, found `]`", at = "]" } })
+    }, { { message = "`(` has no closing `)`", at = "(" }, { message = "expected an expression, found a newline", at = "\n" }, { message = "`]` has no opening `[`", at = "]" } })
 }

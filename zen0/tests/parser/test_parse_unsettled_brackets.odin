@@ -78,5 +78,5 @@ test_parse_unsettled_brackets :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Unsettled_Brackets, text = "[I32" },
         { depth = 3, kind = ._Unsettled_BracketListItem, text = "I32" },
         { depth = 4, kind = ._Name_Referenced, text = "I32" },
-    }, { { message = "expected `]`, found the end of the file", at = "" } })
+    }, { { message = "`[` has no closing `]`", at = "[" } })
 }

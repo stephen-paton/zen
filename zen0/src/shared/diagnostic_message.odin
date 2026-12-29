@@ -115,6 +115,30 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             message = strings.clone("a range can't be an end of another range", allocator)
         case Diagnostic_ArgumentMisplaced:
             message = strings.clone("a positional argument can't follow a named one", allocator)
+        case Diagnostic_DelimiterUnclosed:
+            opener := token_list[variant.token_index].kind
+            closer := TokenKind._Delimiter_Closer_Paren
+
+            #partial switch opener {
+                case ._Delimiter_Opener_Brace:
+                    closer = ._Delimiter_Closer_Brace
+                case ._Delimiter_Opener_Bracket:
+                    closer = ._Delimiter_Closer_Bracket
+            }
+
+            message = strings.concatenate({ token_kind_description(opener), " has no closing ", token_kind_description(closer) }, allocator)
+        case Diagnostic_DelimiterUnopened:
+            closer := token_list[variant.token_index].kind
+            opener := TokenKind._Delimiter_Opener_Paren
+
+            #partial switch closer {
+                case ._Delimiter_Closer_Brace:
+                    opener = ._Delimiter_Opener_Brace
+                case ._Delimiter_Closer_Bracket:
+                    opener = ._Delimiter_Opener_Bracket
+            }
+
+            message = strings.concatenate({ token_kind_description(closer), " has no opening ", token_kind_description(opener) }, allocator)
     }
 
     return

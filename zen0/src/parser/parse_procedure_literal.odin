@@ -5,7 +5,8 @@ package zen0__parser
 // `_Declaration`)
 //
 // Parameters are separated by commas (with an optional trailing comma), and newlines between parameters and around
-// commas mean nothing, but a parameter ends with its line (as an argument does)
+// commas mean nothing, but a parameter ends with its line (as an argument does), and without a `)` the parameters end
+// at the first token that can't continue them (as a list's items do)
 //
 // Newlines between the `)` and the `->`, or between the signature and the `@do`, mean nothing (each always follows what
 // comes before it), unless a blank line lies among them
@@ -34,6 +35,9 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
         if at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) { parse_declaration(parser, LIST_ITEM_RECOVERY) }
         else {
             error_expected(parser, categories = { ._Parameter })
+
+            if is_in_unclosed_region(parser) { break }
+
             recover(parser, LIST_ITEM_RECOVERY)
         }
 
@@ -43,6 +47,9 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Paren })
+
+            if is_in_unclosed_region(parser) { break }
+
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
 
@@ -54,7 +61,6 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
     }
 
     if at(parser, ._Delimiter_Closer_Paren) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Delimiter_Closer_Paren }, is_past_newlines = true) }
 
     leave_delimited(parser, outer_bound)
 

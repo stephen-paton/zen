@@ -56,6 +56,12 @@ diagnostic_location :: proc(diagnostic: shared.Diagnostic, token_list: []shared.
         case shared.Diagnostic_ArgumentMisplaced:
             token_index = variant.token_index
             pos = token_list[token_index].start
+        case shared.Diagnostic_DelimiterUnclosed:
+            token_index = variant.token_index
+            pos = token_list[token_index].start
+        case shared.Diagnostic_DelimiterUnopened:
+            token_index = variant.token_index
+            pos = token_list[token_index].start
     }
 
     return

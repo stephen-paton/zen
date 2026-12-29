@@ -7,6 +7,8 @@ package zen0__parser
 //
 // A list item ends with its line, so a line starting with an infix token doesn't continue it (`{ 1` then a line `-2 }`
 // is an error, not `{ 1 - 2 }`); a group around a list item lets it run across lines
+//
+// Without a `}`, the literal ends at the first token that can't continue it (as a list does)
 parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     literal := start(parser)
 
@@ -30,6 +32,9 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         }
         else {
             error_expected(parser, categories = { ._ListItem })
+
+            if is_in_unclosed_region(parser) { break }
+
             recover(parser, LIST_ITEM_RECOVERY)
         }
 
@@ -39,6 +44,9 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Brace })
+
+            if is_in_unclosed_region(parser) { break }
+
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, ._Delimiter_Closer_Brace, DELIMITER_CLOSERS)
 
@@ -50,7 +58,6 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     }
 
     if at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Delimiter_Closer_Brace }, is_past_newlines = true) }
 
     leave_delimited(parser, outer_bound)
 

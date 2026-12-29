@@ -5,7 +5,7 @@ package zen0__parser
 //
 // A delimited region with a closer is read up to and including it (and recovery never consumes it, see `is_at_closer`),
 // and one without ends just before the closer of the delimited region around it, so nothing inside an unclosed region
-// can consume a closer that belongs further out
+// can consume a closer that belongs further out (or sooner, where indentation ends it, see `significant_token_indices`)
 enter_delimited :: proc(parser: ^Parser) -> (outer: Bound) {
     outer = { end_pos = parser.end_pos, closer_pos = parser.closer_pos }
 
@@ -21,6 +21,8 @@ enter_delimited :: proc(parser: ^Parser) -> (outer: Bound) {
     }
     else {
         if around, has_around := parser.closer_pos.?; has_around { bound_end = min(end, around) }
+
+        if implicit_region_end := int(parser.implicit_region_ends[parser.pos - 1]); implicit_region_end >= 0 { bound_end = min(bound_end, implicit_region_end) }
 
         parser.closer_pos = nil
     }

@@ -64,7 +64,6 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     }
 
     if at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Delimiter_Closer_Brace }) }
 
     leave_delimited(parser, outer_bound)
 
