@@ -23,17 +23,17 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "`=`"
         case ._Comma:
             description = "`,`"
-        case ._Paren_Open:
+        case ._Delimiter_Opener_Paren:
             description = "`(`"
-        case ._Paren_Close:
+        case ._Delimiter_Closer_Paren:
             description = "`)`"
-        case ._Brace_Open:
+        case ._Delimiter_Opener_Brace:
             description = "`{`"
-        case ._Brace_Close:
+        case ._Delimiter_Closer_Brace:
             description = "`}`"
-        case ._Bracket_Open:
+        case ._Delimiter_Opener_Bracket:
             description = "`[`"
-        case ._Bracket_Close:
+        case ._Delimiter_Closer_Bracket:
             description = "`]`"
         case ._Equals_Equals:
             description = "`==`"
@@ -187,17 +187,17 @@ token_kind_description :: proc(kind: TokenKind) -> (description: string) {
             description = "a label"
         case ._Number:
             description = "a number"
-        case ._String_Open:
+        case ._String_Opener:
             description = "`\"`"
-        case ._String_Close:
+        case ._String_Closer:
             description = "`\"`"
         case ._String_Line:
             description = "`|\"`"
         case ._String_Text:
             description = "string text"
-        case ._Interpolation_Open:
+        case ._Interpolation_Opener:
             description = "`@(`"
-        case ._Interpolation_Close:
+        case ._Interpolation_Closer:
             description = "`)`"
         case ._Comment:
             description = "a comment"

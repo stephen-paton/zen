@@ -16,13 +16,13 @@ parse_interpolation :: proc(parser: ^Parser) {
     if _, _, ok := parse_expression(parser); !ok { recover(parser, {}) }
 
     if !at(parser, ._EOF) {
-        error_expected(parser, tokens = { ._Interpolation_Close })
+        error_expected(parser, tokens = { ._Interpolation_Closer })
         recover(parser, {})
     }
 
     parser.end_pos = outer_end_pos
 
-    if at(parser, ._Interpolation_Close) { bump(parser) }
+    if at(parser, ._Interpolation_Closer) { bump(parser) }
 
     _ = complete(parser, interpolation, ._Interpolation)
 }

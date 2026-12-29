@@ -3,9 +3,9 @@ package zen0__tests__parser
 import "core:testing"
 
 @(test)
-test_parse_recovery_brackets :: proc(t: ^testing.T) {
-    // recovery never consumes the closer of a bracket still open around it, so a header that fails inside a call leaves
-    // the call its `)`
+test_parse_recovery_delimited :: proc(t: ^testing.T) {
+    // recovery never consumes the closer of a delimited region still open around it, so a header that fails inside a
+    // call leaves the call its `)`
     expect_expression(t, "f(@if c)", {
         { depth = 0, kind = ._File, text = "f(@if c)" },
         { depth = 1, kind = ._Call, text = "f(@if c)" },
@@ -75,7 +75,7 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Error, text = "..<5" },
     }, { { message = "expected a type, found `..<`", at = "..<" } })
 
-    // and nothing inside an unclosed bracket can consume a closer that belongs further out
+    // and nothing inside an unclosed delimited region can consume a closer that belongs further out
     expect_expression(t, "f(@block { a b )", {
         { depth = 0, kind = ._File, text = "f(@block { a b )" },
         { depth = 1, kind = ._Call, text = "f(@block { a b )" },
@@ -92,7 +92,7 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "{ a b" },
         { depth = 3, kind = ._Literal_Brace, text = "{ a b" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 5, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Error, text = "b" },
     }, { { message = "expected `,` or `}`, found `b`", at = "b" }, { message = "expected `}`, found `)`", at = ")" } })
@@ -109,7 +109,7 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "({ a )" },
         { depth = 1, kind = ._Group, text = "({ a )" },
         { depth = 2, kind = ._Literal_Brace, text = "{ a" },
-        { depth = 3, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 3, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
     }, { { message = "expected `}`, found `)`", at = ")" } })
 
@@ -133,8 +133,8 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "b" },
     }, { { message = "expected a declaration, found `)`", at = ")" } })
 
-    // inside a matched bracket only its own closer ends anything, so a stray closer is consumed as an error and the
-    // bracket still ends at its own closer
+    // inside a matched delimited region only its own closer ends anything, so a stray closer is consumed as an error
+    // and the region still ends at its own closer
     expect_expression(t, "f(a ] b)", {
         { depth = 0, kind = ._File, text = "f(a ] b)" },
         { depth = 1, kind = ._Call, text = "f(a ] b)" },
@@ -147,7 +147,7 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
     expect_expression(t, "{ a ) b }", {
         { depth = 0, kind = ._File, text = "{ a ) b }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ a ) b }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Error, text = ") b" },
     }, { { message = "expected `,` or `}`, found `)`", at = ")" } })
@@ -199,12 +199,12 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "{ a" },
         { depth = 3, kind = ._Literal_Brace, text = "{ a" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 5, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Error, text = "]" },
     }, { { message = "expected `}`, found `]`", at = "]" } })
 
-    // an unclosed bracket still ends at a closer of another kind (most likely its own, mistyped)
+    // an unclosed delimited region still ends at a closer of another kind (most likely its own, mistyped)
     expect_expression(t, "f(a]", {
         { depth = 0, kind = ._File, text = "f(a]" },
         { depth = 1, kind = ._Call, text = "f(a" },
@@ -213,7 +213,7 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "a" },
     }, { { message = "expected `)`, found `]`", at = "]" } })
 
-    // after recovering from a bad item, a list looks past newlines for its closer
+    // after recovering from a bad list item, a list looks past newlines for its closer
     expect_expression(t, "f(a b\n)", {
         { depth = 0, kind = ._File, text = "f(a b\n)" },
         { depth = 1, kind = ._Call, text = "f(a b\n)" },
@@ -226,7 +226,7 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
     expect_expression(t, "{ a b\n}", {
         { depth = 0, kind = ._File, text = "{ a b\n}" },
         { depth = 1, kind = ._Literal_Brace, text = "{ a b\n}" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Error, text = "b" },
     }, { { message = "expected `,` or `}`, found `b`", at = "b" } })
@@ -244,7 +244,7 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Body, text = "@do { }" },
     }, { { message = "expected `,` or `)`, found `2`", at = "2" } })
 
-    // recovery skips a bracket or an interpolation that has a closer whole, through that closer
+    // recovery skips a delimited region or an interpolation that has a closer whole, through that closer
     expect_expression(t, "f(x \"@(,)\" y)", {
         { depth = 0, kind = ._File, text = "f(x \"@(,)\" y)" },
         { depth = 1, kind = ._Call, text = "f(x \"@(,)\" y)" },

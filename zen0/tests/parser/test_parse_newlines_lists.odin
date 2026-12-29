@@ -4,15 +4,15 @@ import "core:testing"
 
 @(test)
 test_parse_newlines_lists :: proc(t: ^testing.T) {
-    // in a brace literal, an item ends with its line, so a missing comma before a negative item is an error (not
-    // `{ 1 - 2, 3 }`)
+    // in a brace literal, a list item ends with its line, so a missing comma before a negative list item is an error
+    // (not `{ 1 - 2, 3 }`)
     expect_expression(t, "{ 1\n    -2, 3 }", {
         { depth = 0, kind = ._File, text = "{ 1\n    -2, 3 }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ 1\n    -2, 3 }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "1" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "1" },
         { depth = 3, kind = ._Literal_Number, text = "1" },
         { depth = 2, kind = ._Error, text = "-2" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "3" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "3" },
         { depth = 3, kind = ._Literal_Number, text = "3" },
     }, { { message = "expected `,` or `}`, found `-`", at = "-" } })
 
@@ -30,13 +30,13 @@ test_parse_newlines_lists :: proc(t: ^testing.T) {
     expect_expression(t, "{\n    a\n    , b\n}", {
         { depth = 0, kind = ._File, text = "{\n    a\n    , b\n}" },
         { depth = 1, kind = ._Literal_Brace, text = "{\n    a\n    , b\n}" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "b" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "b" },
         { depth = 3, kind = ._Name_Referenced, text = "b" },
     })
 
-    // a `|"` line runs to the end of its line, so a comma after a `|"` item goes on the next line
+    // a `|"` line runs to the end of its line, so a comma after a `|"` list item goes on the next line
     expect_expression(t, "f(\n    |\"one\n    |\"two\n    , x,\n)", {
         { depth = 0, kind = ._File, text = "f(\n    |\"one\n    |\"two\n    , x,\n)" },
         { depth = 1, kind = ._Call, text = "f(\n    |\"one\n    |\"two\n    , x,\n)" },

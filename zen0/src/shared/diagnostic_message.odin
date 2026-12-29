@@ -59,7 +59,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
         case Diagnostic_DocOrphan:
             message = strings.clone("doc comment has nothing to document", allocator)
         case Diagnostic_DocFileLate:
-            message = strings.clone("a file doc comment must come before the first item", allocator)
+            message = strings.clone("a file doc comment must come before the first declaration", allocator)
         case Diagnostic_NumberDigit:
             message = strings.concatenate({ "`", src[variant.pos:variant.pos + 1], "` isn't ", digit_description(variant.base) }, allocator)
         case Diagnostic_NumberSeparator:
@@ -99,9 +99,9 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
 
                 message = strings.concatenate({ "`", src[variant.pos:variant.pos + 1 + i32(size)], "` isn't an escape" }, allocator)
             }
-        case Diagnostic_StringUnicodeOpen:
+        case Diagnostic_StringUnicodeOpener:
             message = strings.clone("`\\u` needs `{` and hex digits", allocator)
-        case Diagnostic_StringUnicodeClose:
+        case Diagnostic_StringUnicodeCloser:
             message = strings.clone("expected a hex digit or `}`", allocator)
         case Diagnostic_StringUnicodeDigits:
             message = strings.clone("`\\u{…}` needs 1 to 6 hex digits", allocator)

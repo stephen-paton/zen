@@ -182,14 +182,14 @@ test_parse_range :: proc(t: ^testing.T) {
     expect_expression(t, "{ 0..<5, a.., .. }", {
         { depth = 0, kind = ._File, text = "{ 0..<5, a.., .. }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ 0..<5, a.., .. }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "0..<5" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "0..<5" },
         { depth = 3, kind = ._Range, text = "0..<5" },
         { depth = 4, kind = ._Literal_Number, text = "0" },
         { depth = 4, kind = ._Literal_Number, text = "5" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a.." },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "a.." },
         { depth = 3, kind = ._Range, text = "a.." },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = ".." },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = ".." },
         { depth = 3, kind = ._Range, text = ".." },
     })
 

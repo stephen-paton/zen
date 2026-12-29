@@ -221,9 +221,9 @@ test_number :: proc(t: ^testing.T) {
 
     input = "(0hff).abs"
     expect_tokens(t, input, {
-        { kind = ._Paren_Open, text = "(" },
+        { kind = ._Delimiter_Opener_Paren, text = "(" },
         { kind = ._Number, text = "0hff" },
-        { kind = ._Paren_Close, text = ")" },
+        { kind = ._Delimiter_Closer_Paren, text = ")" },
         { kind = ._Dot, text = "." },
         { kind = ._Identifier_Value, text = "abs" },
         { kind = ._EOF, text = "" }

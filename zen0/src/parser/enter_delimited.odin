@@ -1,12 +1,12 @@
 package zen0__parser
 
-// Bounds the parser for the contents of the bracket whose opener was just consumed, returning the bound to restore once
-// it is left (see `leave_bracket`)
+// Bounds the parser for the contents of the delimited region whose opener was just consumed, returning the bound to
+// restore once it is left (see `leave_delimited`)
 //
-// A bracket with a closer is read up to and including it (and recovery never consumes it, see `is_at_closer`), and one
-// without ends just before the closer of the bracket around it, so nothing inside an unclosed bracket can consume a
-// closer that belongs further out
-enter_bracket :: proc(parser: ^Parser) -> (outer: Bound) {
+// A delimited region with a closer is read up to and including it (and recovery never consumes it, see `is_at_closer`),
+// and one without ends just before the closer of the delimited region around it, so nothing inside an unclosed region
+// can consume a closer that belongs further out
+enter_delimited :: proc(parser: ^Parser) -> (outer: Bound) {
     outer = { end_pos = parser.end_pos, closer_pos = parser.closer_pos }
 
     end := len(parser.significant_indices)

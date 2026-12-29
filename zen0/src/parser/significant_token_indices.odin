@@ -14,7 +14,7 @@ import "../shared"
 //
 // Inside `( )`, `[ ]` or a brace literal (unless a block or a body, `@block { }` or `@do { }`, inside them is nearer),
 // newlines are always seen, with no continuation, since only the parser knows whether they mean nothing there (inside
-// a group) or end an item (inside a list)
+// a group) or end a list item (inside a list)
 //
 // A run of newlines that ends where a `|"` line starts is treated as trivia too (the line continues the one before it,
 // so a string can run across lines), unless a blank line lies in the run
@@ -54,10 +54,10 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
 
             for end < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline) { end += 1 }
 
-            is_bracketed := len(enclosing) > 0 && enclosing[len(enclosing) - 1] != ._Brace_Block
+            is_in_list_or_group := len(enclosing) > 0 && enclosing[len(enclosing) - 1] != ._Brace_Block
             is_unbroken := end < len(token_list) && !has_blank_line(token_list, i, end)
 
-            if is_unbroken && !is_bracketed && token_list[end].kind in INFIX_TOKENS {
+            if is_unbroken && !is_in_list_or_group && token_list[end].kind in INFIX_TOKENS {
                 i = end - 1
 
                 continue
@@ -76,8 +76,8 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 }
             }
 
-            // a newline inside brackets doesn't stop a `{` straight after `@block` or `@do` from opening a block
-            if !is_bracketed { previous = ._Newline }
+            // a newline inside a list or a group doesn't stop a `{` straight after `@block` or `@do` from opening a block
+            if !is_in_list_or_group { previous = ._Newline }
 
             i = end - 1
 
@@ -90,29 +90,29 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
         pos := len(indices)
 
         #partial switch kind {
-            case ._Paren_Open:
+            case ._Delimiter_Opener_Paren:
                 append(&enclosing, Enclosure._Paren)
                 append(&opener_positions, pos)
-            case ._Bracket_Open:
+            case ._Delimiter_Opener_Bracket:
                 append(&enclosing, Enclosure._Bracket)
                 append(&opener_positions, pos)
-            case ._Brace_Open:
+            case ._Delimiter_Opener_Brace:
                 is_block := previous == ._Keyword_Block || previous == ._Keyword_Do
 
                 if is_block { append(&enclosing, Enclosure._Brace_Block) }
                 else { append(&enclosing, Enclosure._Brace_Literal) }
 
                 append(&opener_positions, pos)
-            case ._Interpolation_Open:
+            case ._Interpolation_Opener:
                 append(&enclosing, Enclosure._Interpolation)
                 append(&opener_positions, pos)
-            case ._Paren_Close:
+            case ._Delimiter_Closer_Paren:
                 closes = { ._Paren }
-            case ._Bracket_Close:
+            case ._Delimiter_Closer_Bracket:
                 closes = { ._Bracket }
-            case ._Brace_Close:
+            case ._Delimiter_Closer_Brace:
                 closes = { ._Brace_Literal, ._Brace_Block }
-            case ._Interpolation_Close:
+            case ._Interpolation_Closer:
                 closes = { ._Interpolation }
         }
 
@@ -136,7 +136,8 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
     return
 }
 
-// What a token can be inside, for deciding whether a newline ends a line
+// What a token can be inside, for deciding whether a newline ends a line (the delimited regions, and interpolations
+// too, which aren't delimited regions)
 @(private="file")
 Enclosure :: enum u8 {
     _Paren,         // `( )`

@@ -42,7 +42,7 @@ test_parse_loop_exit_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Call, text = "f(@continue)" },
         { depth = 3, kind = ._Name_Referenced, text = "f" },
         { depth = 3, kind = ._Error, text = "@continue" },
-    }, { { message = "expected an expression, found `@continue`", at = "@continue" } })
+    }, { { message = "expected an argument, found `@continue`", at = "@continue" } })
 
     // only declarations are allowed at the top level
     expect_file(t, "@break\nx :: b", {

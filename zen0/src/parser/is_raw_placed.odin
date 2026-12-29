@@ -9,7 +9,7 @@ is_raw_placed :: proc(token_list: []shared.Token, index: int) -> (is: bool) {
 
     for token_list[next].kind == ._Whitespace { next += 1 }
 
-    is = token_list[next].kind == ._String_Open || token_list[next].kind == ._String_Line
+    is = token_list[next].kind == ._String_Opener || token_list[next].kind == ._String_Line
 
     return
 }

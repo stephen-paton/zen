@@ -1,6 +1,6 @@
 package zen0__shared
 
-// A `|^` after the first item
+// A `|^` after the first declaration
 Diagnostic_DocFileLate :: struct {
     token_index: i32, // The `|^`
 }

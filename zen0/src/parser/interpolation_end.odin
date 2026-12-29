@@ -13,8 +13,8 @@ interpolation_end :: proc(parser: ^Parser) -> (end_pos: int) {
 
         if kind == ._Newline || kind == ._EOF { break }
 
-        if kind == ._Interpolation_Open { depth += 1 }
-        else if kind == ._Interpolation_Close {
+        if kind == ._Interpolation_Opener { depth += 1 }
+        else if kind == ._Interpolation_Closer {
             if depth == 0 { break }
 
             depth -= 1

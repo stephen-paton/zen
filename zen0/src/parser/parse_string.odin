@@ -14,13 +14,13 @@ parse_string :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
         bump(parser)
 
-        for at(parser, ._String_Text) || at(parser, ._Interpolation_Open) {
+        for at(parser, ._String_Text) || at(parser, ._Interpolation_Opener) {
             if at(parser, ._String_Text) { bump(parser) }
             else { parse_interpolation(parser) }
         }
 
         if !is_line {
-            if at(parser, ._String_Close) { bump(parser) }
+            if at(parser, ._String_Closer) { bump(parser) }
 
             break
         }

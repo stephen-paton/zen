@@ -58,9 +58,9 @@ test_parse_blank :: proc(t: ^testing.T) {
     expect_expression(t, "{ _, _a }", {
         { depth = 0, kind = ._File, text = "{ _, _a }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _, _a }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_" },
         { depth = 3, kind = ._Unsettled_Blank, text = "_" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
     })
 }

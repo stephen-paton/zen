@@ -1,6 +1,6 @@
 package zen0__parser
 
-// Parses a primary followed by any number of postfix steps (`.name`, `( items )` or `[ items ]`)
+// Parses a primary followed by any number of postfix steps (`.name`, `( list items )` or `[ list items ]`)
 //
 // A `(` after a value is a call (`f(x)`), and a `(` after a type is left for `parse_expression` (as the value of a
 // construction)
@@ -23,21 +23,21 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
 
             completed = complete(parser, access, ._MemberAccess)
         }
-        else if (at(parser, ._Paren_Open) || at(parser, ._Bracket_Open)) && shape == ._Unsettled {
+        else if (at(parser, ._Delimiter_Opener_Paren) || at(parser, ._Delimiter_Opener_Bracket)) && shape == ._Unsettled {
             unsettled := precede(parser, completed)
 
             for {
-                if at(parser, ._Paren_Open) {
+                if at(parser, ._Delimiter_Opener_Paren) {
                     parens := start(parser)
 
-                    parse_items(parser, ._Paren_Close, PAREN_ITEM_RECOVERY, ._Unsettled_ParenItem)
+                    parse_list_items(parser, ._Delimiter_Closer_Paren, ._Unsettled_ParenListItem, ._ListItem)
 
                     _ = complete(parser, parens, ._Unsettled_Parens)
                 }
-                else if at(parser, ._Bracket_Open) {
+                else if at(parser, ._Delimiter_Opener_Bracket) {
                     brackets := start(parser)
 
-                    parse_items(parser, ._Bracket_Close, BRACKET_ITEM_RECOVERY, ._Unsettled_BracketItem)
+                    parse_list_items(parser, ._Delimiter_Closer_Bracket, ._Unsettled_BracketListItem, ._ListItem)
 
                     _ = complete(parser, brackets, ._Unsettled_Brackets)
                 }
@@ -47,18 +47,18 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
 
             completed = complete(parser, unsettled, ._Unsettled_Postfix)
         }
-        else if at(parser, ._Paren_Open) && shape == ._Value {
+        else if at(parser, ._Delimiter_Opener_Paren) && shape == ._Value {
             call := precede(parser, completed)
 
-            parse_items(parser, ._Paren_Close, PAREN_ITEM_RECOVERY, ._Argument)
+            parse_list_items(parser, ._Delimiter_Closer_Paren, ._Argument, ._Argument)
 
             completed = complete(parser, call, ._Call)
             shape = ._Unsettled
         }
-        else if at(parser, ._Bracket_Open) && shape == ._Type {
+        else if at(parser, ._Delimiter_Opener_Bracket) && shape == ._Type {
             application := precede(parser, completed)
 
-            parse_items(parser, ._Bracket_Close, BRACKET_ITEM_RECOVERY, ._Argument, ._Infer)
+            parse_list_items(parser, ._Delimiter_Closer_Bracket, ._Argument, ._Argument, ._Infer)
 
             completed = complete(parser, application, ._TypeApplication)
         }

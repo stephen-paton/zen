@@ -7,25 +7,25 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
     expect_expression(t, "{ _a", {
         { depth = 0, kind = ._File, text = "{ _a" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _a" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
     }, { { message = "expected `}`, found the end of the file", at = "" } })
 
     expect_expression(t, "{ _a,\n", {
         { depth = 0, kind = ._File, text = "{ _a,\n" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _a," },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
     }, { { message = "expected `}`, found the end of the file", at = "" } })
 
-    // a missing comma reports once, and the next item still parses
+    // a missing comma reports once, and the next list item still parses
     expect_expression(t, "{ _a _b, _c }", {
         { depth = 0, kind = ._File, text = "{ _a _b, _c }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _a _b, _c }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
         { depth = 2, kind = ._Error, text = "_b" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_c" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_c" },
         { depth = 3, kind = ._Name_Referenced, text = "_c" },
     }, { { message = "expected `,` or `}`, found `_b`", at = "_b" } })
 
@@ -33,43 +33,43 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
     expect_expression(t, "{ _a\n_b }", {
         { depth = 0, kind = ._File, text = "{ _a\n_b }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _a\n_b }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
         { depth = 2, kind = ._Error, text = "_b" },
     }, { { message = "expected `,` or `}`, found `_b`", at = "_b" } })
 
-    // an empty item reports once
+    // an empty list item reports once
     expect_expression(t, "{ , }", {
         { depth = 0, kind = ._File, text = "{ , }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ , }" },
-    }, { { message = "expected an item, found `,`", at = "," } })
+    }, { { message = "expected a list item, found `,`", at = "," } })
 
     expect_expression(t, "{ _a,, _b }", {
         { depth = 0, kind = ._File, text = "{ _a,, _b }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _a,, _b }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_b" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_b" },
         { depth = 3, kind = ._Name_Referenced, text = "_b" },
-    }, { { message = "expected an item, found `,`", at = "," } })
+    }, { { message = "expected a list item, found `,`", at = "," } })
 
-    // a bad item is wrapped up to the next comma
+    // a bad list item is wrapped up to the next comma
     expect_expression(t, "{ : x, _b }", {
         { depth = 0, kind = ._File, text = "{ : x, _b }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ : x, _b }" },
         { depth = 2, kind = ._Error, text = ": x" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_b" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_b" },
         { depth = 3, kind = ._Name_Referenced, text = "_b" },
-    }, { { message = "expected an item, found `:`", at = ":" } })
+    }, { { message = "expected a list item, found `:`", at = ":" } })
 
     // recovery skips nested braces whole, so their commas and closers do not stop it
     expect_expression(t, "{ _a { x, y } z, _b }", {
         { depth = 0, kind = ._File, text = "{ _a { x, y } z, _b }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ _a { x, y } z, _b }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 3, kind = ._Name_Referenced, text = "_a" },
         { depth = 2, kind = ._Error, text = "{ x, y } z" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "_b" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "_b" },
         { depth = 3, kind = ._Name_Referenced, text = "_b" },
     }, { { message = "expected `,` or `}`, found `{`", at = "{" } })
 
@@ -82,7 +82,7 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "g" },
         { depth = 3, kind = ._Argument, text = "{ _a _b" },
         { depth = 4, kind = ._Literal_Brace, text = "{ _a _b" },
-        { depth = 5, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 5, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 6, kind = ._Name_Referenced, text = "_a" },
         { depth = 5, kind = ._Error, text = "_b" },
         { depth = 1, kind = ._Declaration, text = "h :: d" },
@@ -96,7 +96,7 @@ test_parse_brace_literal_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "g" },
         { depth = 2, kind = ._Argument, text = "{ _a," },
         { depth = 3, kind = ._Literal_Brace, text = "{ _a," },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "_a" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "_a" },
         { depth = 5, kind = ._Name_Referenced, text = "_a" },
     }, { { message = "expected `}`, found `)`", at = ")" } })
 }

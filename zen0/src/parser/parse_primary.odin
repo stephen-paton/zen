@@ -15,7 +15,7 @@ import "../shared"
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
 parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    if at(parser, ._Paren_Open) && is_procedure_literal_ahead(parser) {
+    if at(parser, ._Delimiter_Opener_Paren) && is_procedure_literal_ahead(parser) {
         completed = parse_procedure_literal(parser)
         shape = ._Value
         ok = true
@@ -23,7 +23,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._Paren_Open) {
+    if at(parser, ._Delimiter_Opener_Paren) {
         completed, shape = parse_group(parser)
         ok = true
 
@@ -42,7 +42,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._String_Open) || at(parser, ._String_Line) || at(parser, ._Keyword_Raw) {
+    if at(parser, ._String_Opener) || at(parser, ._String_Line) || at(parser, ._Keyword_Raw) {
         completed = parse_string(parser)
         shape = ._Value
         ok = true
@@ -50,7 +50,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._Brace_Open) {
+    if at(parser, ._Delimiter_Opener_Brace) {
         completed = parse_brace_literal(parser)
         shape = ._Value
         ok = true

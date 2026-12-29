@@ -39,9 +39,9 @@ diagnostic_location :: proc(diagnostic: shared.Diagnostic, token_list: []shared.
             pos = token_list[token_index].start
         case shared.Diagnostic_StringEscape:
             token_index, pos = variant.token_index, variant.pos
-        case shared.Diagnostic_StringUnicodeOpen:
+        case shared.Diagnostic_StringUnicodeOpener:
             token_index, pos = variant.token_index, variant.pos
-        case shared.Diagnostic_StringUnicodeClose:
+        case shared.Diagnostic_StringUnicodeCloser:
             token_index, pos = variant.token_index, variant.pos
         case shared.Diagnostic_StringUnicodeDigits:
             token_index, pos = variant.token_index, variant.pos

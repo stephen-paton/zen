@@ -69,10 +69,10 @@ test_parse_argument_order :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Block, text = "@block { a }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Unsettled_Parens, text = "(n = 1, 2)" },
-        { depth = 3, kind = ._Unsettled_ParenItem, text = "n = 1" },
+        { depth = 3, kind = ._Unsettled_ParenListItem, text = "n = 1" },
         { depth = 4, kind = ._Name_Referenced, text = "n" },
         { depth = 4, kind = ._Literal_Number, text = "1" },
-        { depth = 3, kind = ._Unsettled_ParenItem, text = "2" },
+        { depth = 3, kind = ._Unsettled_ParenListItem, text = "2" },
         { depth = 4, kind = ._Literal_Number, text = "2" },
     }, { { message = "a positional argument can't follow a named one", at = "2" } })
 }

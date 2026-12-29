@@ -3,7 +3,8 @@ package zen0__parser
 // Parses arithmetic or a range, and any comparisons joining them
 //
 // Comparisons bind looser than every arithmetic operator and every range, and a run of them is one
-// `_Operation_Binary_Comparison` node (so `a < b <= c` is a single chain, which holds where every neighbouring pair does)
+// `_Operation_Binary_Comparison` node (so `a < b <= c` is a single chain, which holds where every neighbouring pair
+// does)
 parse_comparison :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
     completed, shape, ok = parse_range(parser)
 

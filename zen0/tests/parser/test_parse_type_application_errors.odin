@@ -52,7 +52,7 @@ test_parse_type_application_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "Map" },
         { depth = 2, kind = ._Argument, text = "I32" },
         { depth = 3, kind = ._Name_Referenced, text = "I32" },
-    }, { { message = "expected an expression, found `,`", at = "," } })
+    }, { { message = "expected an argument, found `,`", at = "," } })
 
     expect_expression(t, "Map[Str,, I32]", {
         { depth = 0, kind = ._File, text = "Map[Str,, I32]" },
@@ -62,7 +62,7 @@ test_parse_type_application_errors :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "Str" },
         { depth = 2, kind = ._Argument, text = "I32" },
         { depth = 3, kind = ._Name_Referenced, text = "I32" },
-    }, { { message = "expected an expression, found `,`", at = "," } })
+    }, { { message = "expected an argument, found `,`", at = "," } })
 
     // a positional argument after a named one is reported (and still parsed)
     expect_expression(t, "Map[key = Str, I32]", {

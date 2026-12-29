@@ -33,9 +33,9 @@ diagnostic_token_index :: proc(diagnostic: shared.Diagnostic) -> (token_index: i
             token_index = variant.token_index
         case shared.Diagnostic_StringEscape:
             token_index = variant.token_index
-        case shared.Diagnostic_StringUnicodeOpen:
+        case shared.Diagnostic_StringUnicodeOpener:
             token_index = variant.token_index
-        case shared.Diagnostic_StringUnicodeClose:
+        case shared.Diagnostic_StringUnicodeCloser:
             token_index = variant.token_index
         case shared.Diagnostic_StringUnicodeDigits:
             token_index = variant.token_index

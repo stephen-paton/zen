@@ -119,7 +119,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
             open_string(lexer, is_line = false)
 
-            kind = ._String_Open
+            kind = ._String_Opener
         case char == '.' && peek(lexer, 1) == '.' && peek(lexer, 2) == '<':
             lexer.pos += 3
 
@@ -157,11 +157,11 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
                 interpolation.depth += 1
             }
 
-            kind = ._Paren_Open
+            kind = ._Delimiter_Opener_Paren
         case char == ')':
             lexer.pos += 1
 
-            kind = ._Paren_Close
+            kind = ._Delimiter_Closer_Paren
 
             if len(lexer.modes) > 0 {
                 interpolation := &lexer.modes[len(lexer.modes) - 1].(LexerMode_Interpolation)
@@ -169,26 +169,26 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
                 if interpolation.depth == 0 {
                     pop(&lexer.modes)
 
-                    kind = ._Interpolation_Close
+                    kind = ._Interpolation_Closer
                 }
                 else { interpolation.depth -= 1 }
             }
         case char == '{':
             lexer.pos += 1
 
-            kind = ._Brace_Open
+            kind = ._Delimiter_Opener_Brace
         case char == '}':
             lexer.pos += 1
 
-            kind = ._Brace_Close
+            kind = ._Delimiter_Closer_Brace
         case char == '[':
             lexer.pos += 1
 
-            kind = ._Bracket_Open
+            kind = ._Delimiter_Opener_Bracket
         case char == ']':
             lexer.pos += 1
 
-            kind = ._Bracket_Close
+            kind = ._Delimiter_Closer_Bracket
         case char == '+' || char == '-' || char == '*' || char == '/' || char == '%' || char == '=' || char == '<' || char == '>' || char == '!':
             kind = lex_operator(lexer)
         case char == '@':

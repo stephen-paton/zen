@@ -13,14 +13,14 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Argument, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Unsettled_Parens, text = "(x, n = b)" },
-        { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
+        { depth = 3, kind = ._Unsettled_ParenListItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-        { depth = 3, kind = ._Unsettled_ParenItem, text = "n = b" },
+        { depth = 3, kind = ._Unsettled_ParenListItem, text = "n = b" },
         { depth = 4, kind = ._Name_Referenced, text = "n" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
         { depth = 2, kind = ._Name_Referenced, text = "y" },
         { depth = 2, kind = ._Unsettled_Parens, text = "(z)" },
-        { depth = 3, kind = ._Unsettled_ParenItem, text = "z" },
+        { depth = 3, kind = ._Unsettled_ParenListItem, text = "z" },
         { depth = 4, kind = ._Name_Referenced, text = "z" },
     })
 
@@ -30,7 +30,7 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Block, text = "@block { a }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Unsettled_Parens, text = "(x)" },
-        { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
+        { depth = 3, kind = ._Unsettled_ParenListItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
     })
 
@@ -44,7 +44,7 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Argument, text = "a" },
         { depth = 5, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Unsettled_Parens, text = "(x)" },
-        { depth = 3, kind = ._Unsettled_ParenItem, text = "x" },
+        { depth = 3, kind = ._Unsettled_ParenListItem, text = "x" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
     })
 
@@ -58,7 +58,7 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Argument, text = "a" },
         { depth = 5, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Unsettled_Parens, text = "(x)" },
-        { depth = 4, kind = ._Unsettled_ParenItem, text = "x" },
+        { depth = 4, kind = ._Unsettled_ParenListItem, text = "x" },
         { depth = 5, kind = ._Name_Referenced, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "y" },
         { depth = 2, kind = ._Name_Referenced, text = "w" },
@@ -75,7 +75,7 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
         { depth = 5, kind = ._Argument, text = "a" },
         { depth = 6, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Unsettled_Parens, text = "(x)" },
-        { depth = 5, kind = ._Unsettled_ParenItem, text = "x" },
+        { depth = 5, kind = ._Unsettled_ParenListItem, text = "x" },
         { depth = 6, kind = ._Name_Referenced, text = "x" },
         { depth = 3, kind = ._Body, text = "@do { b }" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },

@@ -32,8 +32,8 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     bump(parser)
 
-    if !at(parser, ._Brace_Open) {
-        error_expected(parser, tokens = { ._Brace_Open })
+    if !at(parser, ._Delimiter_Opener_Brace) {
+        error_expected(parser, tokens = { ._Delimiter_Opener_Brace })
 
         completed = complete(parser, block, kind)
 
@@ -42,7 +42,7 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     bump(parser)
 
-    outer_bound := enter_bracket(parser)
+    outer_bound := enter_delimited(parser)
 
     outer_is_newline_blind := parser.is_newline_blind
 
@@ -50,10 +50,10 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     skip_newlines(parser)
 
-    for !at(parser, ._Brace_Close) && !at(parser, ._EOF) {
+    for !at(parser, ._Delimiter_Closer_Brace) && !at(parser, ._EOF) {
         parse_line(parser)
 
-        if at(parser, ._Brace_Close) || at(parser, ._EOF) { break }
+        if at(parser, ._Delimiter_Closer_Brace) || at(parser, ._EOF) { break }
 
         if !at(parser, ._Newline) {
             error_expected(parser, tokens = { ._Newline })
@@ -63,10 +63,10 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         skip_newlines(parser)
     }
 
-    if at(parser, ._Brace_Close) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Brace_Close }) }
+    if at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
+    else { error_expected(parser, tokens = { ._Delimiter_Closer_Brace }) }
 
-    leave_bracket(parser, outer_bound)
+    leave_delimited(parser, outer_bound)
 
     parser.is_newline_blind = outer_is_newline_blind
 

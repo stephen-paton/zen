@@ -24,7 +24,7 @@ test_parse_edges :: proc(t: ^testing.T) {
     expect_expression(t, "{ a,\n", {
         { depth = 0, kind = ._File, text = "{ a,\n" },
         { depth = 1, kind = ._Literal_Brace, text = "{ a," },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
     }, { { message = "expected `}`, found the end of the file", at = "" } })
 

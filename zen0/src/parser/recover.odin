@@ -6,10 +6,10 @@ import "../shared"
 //
 // Nested parentheses, braces, brackets and interpolations with a closer are skipped whole (through the closer that
 // matches them), so a token in `stop` inside them does not end the skip; one without a closer is skipped by itself,
-// since what it holds ends where the brackets around it end
+// since what it holds ends where the delimited region around it ends
 //
-// The closer of the bracket around it always ends the skip, so recovery never consumes a closer whose opener is still
-// open (and anything further out lies past the bracket's bound)
+// The closer of the delimited region around it always ends the skip, so recovery never consumes a closer whose opener
+// is still open (and anything further out lies past the region's bound)
 //
 // Newlines just before a token in `stop` (or the end of the file) are left out, so they stay with what follows
 recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
@@ -28,13 +28,13 @@ recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
             if (peek(parser, offset) in stop && !is_at_ignored_closer(parser, offset)) || peek(parser, offset) == ._EOF { break }
         }
 
-        is_opener := current(parser) in bit_set[shared.TokenKind] { ._Paren_Open, ._Brace_Open, ._Bracket_Open, ._Interpolation_Open }
+        is_opener := current(parser) in DELIMITER_OPENERS || at(parser, ._Interpolation_Opener)
 
         bump(parser)
 
         consumed = true
 
-        // a bracket with a closer is skipped whole, through its closer
+        // an opener with a closer is skipped whole, through its closer
         if closer := int(parser.closers[parser.pos - 1]); is_opener && closer >= 0 {
             for parser.pos <= closer && !at(parser, ._EOF) { bump(parser) }
         }

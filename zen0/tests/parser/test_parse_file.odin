@@ -22,9 +22,9 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Name_Referenced, text = "@" },
         { depth = 4, kind = ._Name_Referenced, text = "Enum" },
         { depth = 3, kind = ._Literal_Brace, text = "{ _red, _green }" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "_red" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "_red" },
         { depth = 5, kind = ._Name_Referenced, text = "_red" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "_green" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "_green" },
         { depth = 5, kind = ._Name_Referenced, text = "_green" },
     })
 
@@ -131,7 +131,7 @@ test_parse_file :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Name_Referenced, text = "@" },
         { depth = 4, kind = ._Name_Referenced, text = "Enum" },
         { depth = 3, kind = ._Literal_Brace, text = "{\n    _red,\n}" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "_red" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "_red" },
         { depth = 5, kind = ._Name_Referenced, text = "_red" },
         { depth = 1, kind = ._Declaration, text = "x :: y" },
         { depth = 2, kind = ._Name_Declared, text = "x" },

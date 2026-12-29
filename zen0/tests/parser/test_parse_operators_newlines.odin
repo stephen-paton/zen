@@ -131,7 +131,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "tax" },
     })
 
-    // but in a list (a call's arguments or a brace literal), an item ends with its line, so neither an operator at
+    // but in a list (a call's arguments or a brace literal), a list item ends with its line, so neither an operator at
     // the end of a line nor one starting the next continues it
     expect_expression(t, "measure(width *\n    height, units)", {
         { depth = 0, kind = ._File, text = "measure(width *\n    height, units)" },
@@ -145,7 +145,7 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "units" },
     }, { { message = "expected an expression, found a newline", at = "\n" }, { message = "expected `,` or `)`, found `height`", at = "height" } })
 
-    // a group around an item lets it run across lines
+    // a group around a list item lets it run across lines
     expect_expression(t, "f((a\n    - b), c)", {
         { depth = 0, kind = ._File, text = "f((a\n    - b), c)" },
         { depth = 1, kind = ._Call, text = "f((a\n    - b), c)" },
@@ -162,10 +162,10 @@ test_parse_operators_newlines :: proc(t: ^testing.T) {
     expect_expression(t, "{ a\n    - b, c }", {
         { depth = 0, kind = ._File, text = "{ a\n    - b, c }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ a\n    - b, c }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 2, kind = ._Error, text = "- b" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "c" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "c" },
         { depth = 3, kind = ._Name_Referenced, text = "c" },
     }, { { message = "expected `,` or `}`, found `-`", at = "-" } })
 

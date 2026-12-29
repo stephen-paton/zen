@@ -15,17 +15,17 @@ test_significant_tokens_string :: proc(t: ^testing.T) {
 
     expect_significant(t, "@raw @raw \"a\"", {
         { kind = ._Keyword_Raw, text = "@raw" },
-        { kind = ._String_Open, text = "\"" },
+        { kind = ._String_Opener, text = "\"" },
         { kind = ._String_Text, text = "a" },
-        { kind = ._String_Close, text = "\"" },
+        { kind = ._String_Closer, text = "\"" },
         { kind = ._EOF, text = "" }
     })
 
     expect_significant(t, "@raw\n\"a\"", {
         { kind = ._Newline, text = "\n" },
-        { kind = ._String_Open, text = "\"" },
+        { kind = ._String_Opener, text = "\"" },
         { kind = ._String_Text, text = "a" },
-        { kind = ._String_Close, text = "\"" },
+        { kind = ._String_Closer, text = "\"" },
         { kind = ._EOF, text = "" }
     })
 
@@ -71,9 +71,9 @@ test_significant_tokens_string :: proc(t: ^testing.T) {
     expect_significant(t, "a\n\"b\"", {
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
-        { kind = ._String_Open, text = "\"" },
+        { kind = ._String_Opener, text = "\"" },
         { kind = ._String_Text, text = "b" },
-        { kind = ._String_Close, text = "\"" },
+        { kind = ._String_Closer, text = "\"" },
         { kind = ._EOF, text = "" }
     })
 

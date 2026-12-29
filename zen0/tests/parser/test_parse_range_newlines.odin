@@ -68,7 +68,7 @@ test_parse_range_newlines :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "last" },
     })
 
-    // in a list, an item ends with its line
+    // in a list, a list item ends with its line
     expect_expression(t, "f(first\n    ..<last)", {
         { depth = 0, kind = ._File, text = "f(first\n    ..<last)" },
         { depth = 1, kind = ._Call, text = "f(first\n    ..<last)" },

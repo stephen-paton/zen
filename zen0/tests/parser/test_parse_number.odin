@@ -49,9 +49,9 @@ test_parse_number :: proc(t: ^testing.T) {
     expect_expression(t, "{ 1, 2 }", {
         { depth = 0, kind = ._File, text = "{ 1, 2 }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ 1, 2 }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "1" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "1" },
         { depth = 3, kind = ._Literal_Number, text = "1" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "2" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "2" },
         { depth = 3, kind = ._Literal_Number, text = "2" },
     })
 

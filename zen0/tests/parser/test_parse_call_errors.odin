@@ -41,7 +41,7 @@ test_parse_call_errors :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "x" },
         { depth = 3, kind = ._Name_Referenced, text = "x" },
-    }, { { message = "expected an expression, found `,`", at = "," } })
+    }, { { message = "expected an argument, found `,`", at = "," } })
 
     expect_expression(t, "f(n = )", {
         { depth = 0, kind = ._File, text = "f(n = )" },

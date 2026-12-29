@@ -33,11 +33,11 @@ test_attach_docs :: proc(t: ^testing.T) {
         { comment = "|^ File", kind = ._File, text = "|^ File\n\nx :: a" },
     })
 
-    // brace items, with commas allowed before a `|<`
+    // brace list items, with commas allowed before a `|<`
     expect_docs(t, "Color :: @.Enum {\n    |> Red\n    _red, |< Also red\n    _green |< Green\n    ,\n}", {
-        { comment = "|> Red", kind = ._Unsettled_BraceItem, text = "_red" },
-        { comment = "|< Also red", kind = ._Unsettled_BraceItem, text = "_red" },
-        { comment = "|< Green", kind = ._Unsettled_BraceItem, text = "_green" },
+        { comment = "|> Red", kind = ._Unsettled_BraceListItem, text = "_red" },
+        { comment = "|< Also red", kind = ._Unsettled_BraceListItem, text = "_red" },
+        { comment = "|< Green", kind = ._Unsettled_BraceListItem, text = "_green" },
     })
 
     // the outer item and an inner item are told apart by where the comment sits
@@ -58,6 +58,6 @@ test_attach_docs :: proc(t: ^testing.T) {
 
     // where several items end at the same token (only after an error), the innermost one is documented
     expect_docs(t, "x :: { _a |< Innermost", {
-        { comment = "|< Innermost", kind = ._Unsettled_BraceItem, text = "_a" },
+        { comment = "|< Innermost", kind = ._Unsettled_BraceListItem, text = "_a" },
     }, { { message = "expected `}`, found the end of the file", at = "" } })
 }

@@ -6,7 +6,8 @@ import "core:testing"
 test_operators_pipe :: proc(t: ^testing.T) {
     input: string
 
-    // a `|` that starts a comment, a doc comment or a string line is never part of an operator, and any other `|` makes the saturating form
+    // a `|` that starts a comment, a doc comment or a string line is never part of an operator, and any other `|` makes
+    // the saturating form
     input = "+|-c\n+|^c\n+|>c\n+|<c\n+|\"c\n+|:c\n+|c\n+|=c"
     expect_tokens(t, input, {
         { kind = ._Plus, text = "+" },

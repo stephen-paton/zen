@@ -1,7 +1,7 @@
 package zen0__parser
 
 // Returns whether the next significant token (past any newlines, where they mean nothing) is the closer of the
-// innermost bracket around the parser (never, when that bracket has no closer)
+// innermost delimited region around the parser (never, when that region has no closer)
 is_at_closer :: proc(parser: ^Parser) -> (is: bool) {
     closer, has_closer := parser.closer_pos.?
 

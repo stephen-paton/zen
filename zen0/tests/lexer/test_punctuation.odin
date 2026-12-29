@@ -11,12 +11,12 @@ test_punctuation :: proc(t: ^testing.T) {
         { kind = ._Colon, text = ":" },
         { kind = ._Equals, text = "=" },
         { kind = ._Comma, text = "," },
-        { kind = ._Paren_Open, text = "(" },
-        { kind = ._Paren_Close, text = ")" },
-        { kind = ._Brace_Open, text = "{" },
-        { kind = ._Brace_Close, text = "}" },
-        { kind = ._Bracket_Open, text = "[" },
-        { kind = ._Bracket_Close, text = "]" },
+        { kind = ._Delimiter_Opener_Paren, text = "(" },
+        { kind = ._Delimiter_Closer_Paren, text = ")" },
+        { kind = ._Delimiter_Opener_Brace, text = "{" },
+        { kind = ._Delimiter_Closer_Brace, text = "}" },
+        { kind = ._Delimiter_Opener_Bracket, text = "[" },
+        { kind = ._Delimiter_Closer_Bracket, text = "]" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
@@ -59,9 +59,9 @@ test_punctuation :: proc(t: ^testing.T) {
     input = "T[_]"
     expect_tokens(t, input, {
         { kind = ._Identifier_Type, text = "T" },
-        { kind = ._Bracket_Open, text = "[" },
+        { kind = ._Delimiter_Opener_Bracket, text = "[" },
         { kind = ._Underscore, text = "_" },
-        { kind = ._Bracket_Close, text = "]" },
+        { kind = ._Delimiter_Closer_Bracket, text = "]" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
@@ -78,14 +78,14 @@ test_punctuation :: proc(t: ^testing.T) {
         { kind = ._Dot, text = "." },
         { kind = ._Identifier_Type, text = "Enum" },
         { kind = ._Whitespace, text = " " },
-        { kind = ._Brace_Open, text = "{" },
+        { kind = ._Delimiter_Opener_Brace, text = "{" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Identifier_Variant, text = "_a" },
         { kind = ._Comma, text = "," },
         { kind = ._Whitespace, text = " " },
         { kind = ._Identifier_Variant, text = "_b" },
         { kind = ._Whitespace, text = " " },
-        { kind = ._Brace_Close, text = "}" },
+        { kind = ._Delimiter_Closer_Brace, text = "}" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)

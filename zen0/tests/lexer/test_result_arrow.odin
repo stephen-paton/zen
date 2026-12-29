@@ -15,13 +15,13 @@ test_result_arrow :: proc(t: ^testing.T) {
 
     input = "(x : I32) -> I32"
     expect_tokens(t, input, {
-        { kind = ._Paren_Open, text = "(" },
+        { kind = ._Delimiter_Opener_Paren, text = "(" },
         { kind = ._Identifier_Value, text = "x" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Colon, text = ":" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Identifier_Type, text = "I32" },
-        { kind = ._Paren_Close, text = ")" },
+        { kind = ._Delimiter_Closer_Paren, text = ")" },
         { kind = ._Whitespace, text = " " },
         { kind = ._Minus_GreaterThan, text = "->" },
         { kind = ._Whitespace, text = " " },

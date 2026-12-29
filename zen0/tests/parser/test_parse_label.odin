@@ -114,7 +114,7 @@ test_parse_label :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Name_Referenced, text = "a" },
     })
 
-    // a labelled construct anywhere a value is (an argument, an item, the value of a construction)
+    // a labelled construct anywhere a value is (an argument, a list item, the value of a construction)
     expect_expression(t, "f($_l @block { a })", {
         { depth = 0, kind = ._File, text = "f($_l @block { a })" },
         { depth = 1, kind = ._Call, text = "f($_l @block { a })" },
@@ -128,7 +128,7 @@ test_parse_label :: proc(t: ^testing.T) {
     expect_expression(t, "{ $_l @block { a } }", {
         { depth = 0, kind = ._File, text = "{ $_l @block { a } }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ $_l @block { a } }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "$_l @block { a }" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "$_l @block { a }" },
         { depth = 3, kind = ._Block, text = "$_l @block { a }" },
         { depth = 4, kind = ._Label_Declared, text = "$_l" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },

@@ -70,7 +70,7 @@ test_parse_expression_construction :: proc(t: ^testing.T) {
         { depth = 1, kind = ._Name_Referenced, text = "U8" },
     })
 
-    // but inside brackets it does not
+    // but inside a group it does not
     expect_expression(t, "(U8\n    x)", {
         { depth = 0, kind = ._File, text = "(U8\n    x)" },
         { depth = 1, kind = ._Group, text = "(U8\n    x)" },

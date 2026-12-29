@@ -198,7 +198,7 @@ test_parse_for :: proc(t: ^testing.T) {
         { depth = 6, kind = ._Literal_Number, text = "0" },
     })
 
-    // as a whole line, an argument or an item
+    // as a whole line, an argument or a list item
     expect_expression(t, "@block {\n    @for x @in xs @do { a }\n    b\n}", {
         { depth = 0, kind = ._File, text = "@block {\n    @for x @in xs @do { a }\n    b\n}" },
         { depth = 1, kind = ._Block, text = "@block {\n    @for x @in xs @do { a }\n    b\n}" },
@@ -227,7 +227,7 @@ test_parse_for :: proc(t: ^testing.T) {
     expect_expression(t, "{ @for x @in xs @do { a } }", {
         { depth = 0, kind = ._File, text = "{ @for x @in xs @do { a } }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ @for x @in xs @do { a } }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "@for x @in xs @do { a }" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "@for x @in xs @do { a }" },
         { depth = 3, kind = ._Loop_For, text = "@for x @in xs @do { a }" },
         { depth = 4, kind = ._ForBranch, text = "@for x @in xs @do { a }" },
         { depth = 5, kind = ._Name_Declared, text = "x" },

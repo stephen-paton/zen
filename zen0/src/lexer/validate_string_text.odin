@@ -27,7 +27,7 @@ validate_string_text :: proc(lexer: ^Lexer, start: int) {
                 continue
             case 'u':
                 if i + 1 >= len(text) || text[i + 1] != '{' {
-                    append(&lexer.diagnostics, shared.Diagnostic_StringUnicodeOpen { token_index = lexer.token_index, pos = pos })
+                    append(&lexer.diagnostics, shared.Diagnostic_StringUnicodeOpener { token_index = lexer.token_index, pos = pos })
 
                     return
                 }
@@ -39,7 +39,7 @@ validate_string_text :: proc(lexer: ^Lexer, start: int) {
                 for i < len(text) && is_digit_of_base(text[i], 16) { i += 1 }
 
                 if i >= len(text) || text[i] != '}' {
-                    append(&lexer.diagnostics, shared.Diagnostic_StringUnicodeClose { token_index = lexer.token_index, pos = i32(start + i) })
+                    append(&lexer.diagnostics, shared.Diagnostic_StringUnicodeCloser { token_index = lexer.token_index, pos = i32(start + i) })
 
                     return
                 }

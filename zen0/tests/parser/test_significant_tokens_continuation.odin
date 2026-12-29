@@ -96,10 +96,10 @@ test_significant_tokens_continuation :: proc(t: ^testing.T) {
 
     expect_significant(t, "@block { a\n}", {
         { kind = ._Keyword_Block, text = "@block" },
-        { kind = ._Brace_Open, text = "{" },
+        { kind = ._Delimiter_Opener_Brace, text = "{" },
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
-        { kind = ._Brace_Close, text = "}" },
+        { kind = ._Delimiter_Closer_Brace, text = "}" },
         { kind = ._EOF, text = "" }
     })
 

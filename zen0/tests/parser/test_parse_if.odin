@@ -92,7 +92,7 @@ test_parse_if :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Construction, text = "A { B @block { c } }" },
         { depth = 4, kind = ._Name_Referenced, text = "A" },
         { depth = 4, kind = ._Literal_Brace, text = "{ B @block { c } }" },
-        { depth = 5, kind = ._Unsettled_BraceItem, text = "B @block { c }" },
+        { depth = 5, kind = ._Unsettled_BraceListItem, text = "B @block { c }" },
         { depth = 6, kind = ._Construction, text = "B @block { c }" },
         { depth = 7, kind = ._Name_Referenced, text = "B" },
         { depth = 7, kind = ._Block, text = "@block { c }" },

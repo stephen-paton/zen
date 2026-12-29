@@ -18,48 +18,45 @@ package zen0__parser
 parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     signature := start(parser)
 
-    // the closers that end the parameters (their own `)`, or an enclosing `}` or `]` when the `)` is missing)
-    end := PAREN_ITEM_RECOVERY - { ._Comma }
-
     bump(parser)
 
-    outer_bound := enter_bracket(parser)
+    outer_bound := enter_delimited(parser)
 
     outer_is_newline_blind := parser.is_newline_blind
 
     parser.is_newline_blind = false
 
-    skip_list_newlines(parser, ._Paren_Close, end)
+    skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
 
-    for (current(parser) not_in end || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
+    for (current(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
 
-        if at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) { parse_declaration(parser, PAREN_ITEM_RECOVERY) }
+        if at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) { parse_declaration(parser, LIST_ITEM_RECOVERY) }
         else {
             error_expected(parser, categories = { ._Parameter })
-            recover(parser, PAREN_ITEM_RECOVERY)
+            recover(parser, LIST_ITEM_RECOVERY)
         }
 
-        skip_list_newlines(parser, ._Paren_Close, end)
+        skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
 
-        if (current(parser) in end && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
+        if (current(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
 
         if !at(parser, ._Comma) {
-            error_expected(parser, tokens = { ._Comma, ._Paren_Close })
-            recover(parser, PAREN_ITEM_RECOVERY)
-            skip_list_newlines(parser, ._Paren_Close, end)
+            error_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Paren })
+            recover(parser, LIST_ITEM_RECOVERY)
+            skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
 
             if !at(parser, ._Comma) { break }
         }
 
         bump(parser)
-        skip_list_newlines(parser, ._Paren_Close, end)
+        skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
     }
 
-    if at(parser, ._Paren_Close) { bump(parser) }
-    else { error_expected(parser, tokens = { ._Paren_Close }, is_past_newlines = true) }
+    if at(parser, ._Delimiter_Closer_Paren) { bump(parser) }
+    else { error_expected(parser, tokens = { ._Delimiter_Closer_Paren }, is_past_newlines = true) }
 
-    leave_bracket(parser, outer_bound)
+    leave_delimited(parser, outer_bound)
 
     parser.is_newline_blind = outer_is_newline_blind
 

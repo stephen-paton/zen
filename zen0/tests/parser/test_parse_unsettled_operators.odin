@@ -4,7 +4,8 @@ import "core:testing"
 
 @(test)
 test_parse_unsettled_operators :: proc(t: ^testing.T) {
-    // something that may be a type or a value, then `-`, `-%` or `-|`, has two readings, so the expression is left ungrouped
+    // something that may be a type or a value, then `-`, `-%` or `-|`, has two readings, so the expression is left
+    // ungrouped
     expect_expression(t, "len(a) - 1", {
         { depth = 0, kind = ._File, text = "len(a) - 1" },
         { depth = 1, kind = ._Unsettled_Operators, text = "len(a) - 1" },
@@ -52,7 +53,7 @@ test_parse_unsettled_operators :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Argument, text = "a" },
         { depth = 5, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Unsettled_Parens, text = "(b)" },
-        { depth = 4, kind = ._Unsettled_ParenItem, text = "b" },
+        { depth = 4, kind = ._Unsettled_ParenListItem, text = "b" },
         { depth = 5, kind = ._Name_Referenced, text = "b" },
         { depth = 2, kind = ._Literal_Number, text = "1" },
     })

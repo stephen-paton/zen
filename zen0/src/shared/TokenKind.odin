@@ -12,12 +12,12 @@ TokenKind :: enum u8 {
     _Colon,                      // `:`
     _Equals,                     // `=`
     _Comma,                      // `,`
-    _Paren_Open,                 // `(`
-    _Paren_Close,                // `)`
-    _Brace_Open,                 // `{`
-    _Brace_Close,                // `}`
-    _Bracket_Open,               // `[`
-    _Bracket_Close,              // `]`
+    _Delimiter_Opener_Paren,     // `(`
+    _Delimiter_Closer_Paren,     // `)`
+    _Delimiter_Opener_Brace,     // `{`
+    _Delimiter_Closer_Brace,     // `}`
+    _Delimiter_Opener_Bracket,   // `[`
+    _Delimiter_Closer_Bracket,   // `]`
     _Equals_Equals,              // `==`
     _Bang_Equals,                // `!=`
     _LessThan,                   // `<`
@@ -94,12 +94,12 @@ TokenKind :: enum u8 {
     _Comptime_Value,             // `$[a-z][A-Za-z0-9_]*`
     _Comptime_Label,             // `$_[A-Za-z0-9_]+`
     _Number,                     // `[0-9]` then letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly after a `p` (judged by `validate_number`)
-    _String_Open,                // `"` that opens an inline string
-    _String_Close,               // `"` that closes an inline string
+    _String_Opener,              // `"` that opens an inline string
+    _String_Closer,              // `"` that closes an inline string
     _String_Line,                // `|"` (a line of a string, running to the end of the line)
     _String_Text,                // A run of a string's text (with any escapes, judged by `validate_string_text`)
-    _Interpolation_Open,         // `@(` in a string's text (an expression follows)
-    _Interpolation_Close,        // `)` that closes an interpolation
+    _Interpolation_Opener,       // `@(` in a string's text (an expression follows)
+    _Interpolation_Closer,       // `)` that closes an interpolation
     _Comment,                    // `|-` to end of line (or optional closer `-|`)
     _Comment_Doc_File,           // `|^` to end of line
     _Comment_Doc_Next,           // `|>` to end of line

@@ -11,7 +11,7 @@ is_procedure_literal_ahead :: proc(parser: ^Parser) -> (is: bool) {
 
     next := peek(parser, offset)
 
-    if next == ._Paren_Close || next == ._Keyword_Mut {
+    if next == ._Delimiter_Closer_Paren || next == ._Keyword_Mut {
         is = true
 
         return

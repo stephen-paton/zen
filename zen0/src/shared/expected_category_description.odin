@@ -7,14 +7,16 @@ expected_category_description :: proc(category: ExpectedCategory) -> (descriptio
             description = "an expression"
         case ._Declaration:
             description = "a declaration"
-        case ._Item:
-            description = "an item"
+        case ._ListItem:
+            description = "a list item"
         case ._Name:
             description = "a name"
         case ._Type:
             description = "a type"
         case ._Parameter:
             description = "a parameter"
+        case ._Argument:
+            description = "an argument"
     }
 
     return

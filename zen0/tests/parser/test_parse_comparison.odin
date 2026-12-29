@@ -179,7 +179,7 @@ test_parse_comparison :: proc(t: ^testing.T) {
         { depth = 3, kind = ._Literal_Number, text = "1" },
     })
 
-    // a group, an argument, an item, a condition and a value all take comparisons
+    // a group, an argument, a list item, a condition and a value all take comparisons
     expect_expression(t, "(a < b) == (c < d)", {
         { depth = 0, kind = ._File, text = "(a < b) == (c < d)" },
         { depth = 1, kind = ._Operation_Binary_Comparison, text = "(a < b) == (c < d)" },
@@ -211,11 +211,11 @@ test_parse_comparison :: proc(t: ^testing.T) {
     expect_expression(t, "{ a < b, c }", {
         { depth = 0, kind = ._File, text = "{ a < b, c }" },
         { depth = 1, kind = ._Literal_Brace, text = "{ a < b, c }" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "a < b" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "a < b" },
         { depth = 3, kind = ._Operation_Binary_Comparison, text = "a < b" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
-        { depth = 2, kind = ._Unsettled_BraceItem, text = "c" },
+        { depth = 2, kind = ._Unsettled_BraceListItem, text = "c" },
         { depth = 3, kind = ._Name_Referenced, text = "c" },
     })
 

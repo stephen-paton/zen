@@ -25,8 +25,8 @@ NodeKind :: enum u8 {
     _Literal_Number,              // `123`, `0h1.8x2p3` (any `_Number` token)
     _Literal_String,              // `"text"`, or a run of `|"` lines (with any `@raw` before an opener)
     _Interpolation,               // `@(expression)` in a string
-    _Literal_Brace,               // `{ item, item, }`
-    _Unsettled_BraceItem,         // One item of a brace literal (unsettled until the type it constructs is known)
+    _Literal_Brace,               // `{ list item, list item, }`
+    _Unsettled_BraceListItem,     // One list item of a brace literal (unsettled until the type it constructs is known)
     _Signature,                   // `(name : Type, ...) -> Type` (its parameters, each a `_Declaration`, then any `_Result`), on its own or the start of a procedure literal
     _Literal_Procedure,           // `(name : Type, ...) -> Type @do { ... }` (its `_Signature`, then its `_Body`)
     _Result,                      // The result slot of a signature (the type after `->`)
@@ -34,10 +34,10 @@ NodeKind :: enum u8 {
     _Call,                        // `f(argument, argument, )`, where `f` is a value
     _Argument,                    // One argument of a call or a type application (`value` or `name = value`)
     _Unsettled_Postfix,           // A `(` or `[` after something that may be a type or a value, with every postfix step after it (grouped once the checker knows which)
-    _Unsettled_Parens,            // One `( item, item, )` step of an `_Unsettled_Postfix`
-    _Unsettled_ParenItem,         // One item of an `_Unsettled_Parens` (`value` or `name = value`)
-    _Unsettled_Brackets,          // One `[ item, item, ]` step of an `_Unsettled_Postfix`
-    _Unsettled_BracketItem,       // One item of an `_Unsettled_Brackets` (`value` or `name = value`)
+    _Unsettled_Parens,            // One `( list item, list item, )` step of an `_Unsettled_Postfix`
+    _Unsettled_ParenListItem,     // One list item of an `_Unsettled_Parens` (`value` or `name = value`)
+    _Unsettled_Brackets,          // One `[ list item, list item, ]` step of an `_Unsettled_Postfix`
+    _Unsettled_BracketListItem,   // One list item of an `_Unsettled_Brackets` (`value` or `name = value`)
     _TypeAnnotation,              // The type slot of a declaration (`: Type :`)
     _Block,                       // `@block { line\n line }`, or with a label before the `@block` (a block standing on its own)
     _Body,                        // `@do { line\n line }` (the body of an arm of an `@if` chain or of a loop)
@@ -50,7 +50,7 @@ NodeKind :: enum u8 {
     _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`, or with a label before the `@if`
     _IfBranch,                    // One arm of an `@if` chain, of a `@while` and its tail, or of a `@for`'s tail (its keyword says whether a condition comes before the body)
     _ForBranch,                   // The repeating arm of a `@for` (`[@mut] name, ... @in source, ... @do { ... }`: its names, then its sources, then its body)
-    _Loop_Bare,                   // `@loop @do { ... }`, or with a label before the `@loop` (no condition or items; its body repeats until something leaves it)
+    _Loop_Bare,                   // `@loop @do { ... }`, or with a label before the `@loop` (no condition or sources; its body repeats until something leaves it)
     _Loop_While,                  // `@while c @do { ... }`, then any `@elif` and `@else` arms, or with a label before the `@while` (its first arm repeats while `c` holds; when `c` fails, the rest are tried as an `@if` chain's are)
     _Loop_For,                    // `@for x @in xs @do { ... }`, then any `@elif` and `@else` arms, or with a label before the `@for` (its first arm repeats once for each step of its sources, taken side by side; when they run out, the rest are tried as an `@if` chain's are)
 }

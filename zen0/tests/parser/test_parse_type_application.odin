@@ -217,11 +217,11 @@ test_parse_type_application :: proc(t: ^testing.T) {
         { depth = 4, kind = ._Argument, text = "3" },
         { depth = 5, kind = ._Literal_Number, text = "3" },
         { depth = 3, kind = ._Literal_Brace, text = "{ 1, 2, 3 }" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "1" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "1" },
         { depth = 5, kind = ._Literal_Number, text = "1" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "2" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "2" },
         { depth = 5, kind = ._Literal_Number, text = "2" },
-        { depth = 4, kind = ._Unsettled_BraceItem, text = "3" },
+        { depth = 4, kind = ._Unsettled_BraceListItem, text = "3" },
         { depth = 5, kind = ._Literal_Number, text = "3" },
     })
 

@@ -14,7 +14,7 @@ next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
 
         pop(&lexer.modes)
 
-        kind = ._String_Close
+        kind = ._String_Closer
 
         return
     }
@@ -24,7 +24,7 @@ next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
 
         append(&lexer.modes, LexerMode_Interpolation { opener_index = lexer.token_index })
 
-        kind = ._Interpolation_Open
+        kind = ._Interpolation_Opener
 
         return
     }

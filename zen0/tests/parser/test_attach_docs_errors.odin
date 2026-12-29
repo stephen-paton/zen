@@ -15,7 +15,7 @@ test_attach_docs_errors :: proc(t: ^testing.T) {
     expect_docs(t, "x :: { _a |> Nothing next\n, _b }", {}, { { message = "doc comment has nothing to document", at = "|> Nothing next" } })
 
     // `|^` only comes before the first item
-    expect_docs(t, "x :: a\n|^ Too late", {}, { { message = "a file doc comment must come before the first item", at = "|^ Too late" } })
+    expect_docs(t, "x :: a\n|^ Too late", {}, { { message = "a file doc comment must come before the first declaration", at = "|^ Too late" } })
 
     // an orphan does not stop the next doc comment attaching
     expect_docs(t, "|< Nothing previous\n|> Next\nx :: a", {

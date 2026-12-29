@@ -82,7 +82,7 @@ test_keyword_kinds :: proc(t: ^testing.T) {
     input = "@if{"
     expect_tokens(t, input, {
         { kind = ._Keyword_If, text = "@if" },
-        { kind = ._Brace_Open, text = "{" },
+        { kind = ._Delimiter_Opener_Brace, text = "{" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)
