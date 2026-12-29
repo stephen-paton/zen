@@ -17,19 +17,7 @@ import "core:unicode/utf8"
 diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []Token, allocator := context.allocator) -> (message: string) {
     switch variant in diagnostic {
         case Diagnostic_Expected:
-            descriptions: [len(ExpectedCategory) + len(TokenKind)]string
-
-            count := 0
-
-            for category in variant.categories {
-                descriptions[count] = expected_category_description(category)
-                count += 1
-            }
-
-            for kind in variant.tokens {
-                descriptions[count] = token_kind_description(kind)
-                count += 1
-            }
+            count := card(variant.categories) + card(variant.tokens)
 
             assert(count > 0, "expected nothing")
 
@@ -37,18 +25,31 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
 
             strings.write_string(&builder, "expected ")
 
-            for description, i in descriptions[:count] {
-                if i == count - 1 && i > 0 { strings.write_string(&builder, " or ") }
-                else if i > 0 { strings.write_string(&builder, ", ") }
+            written := 0
 
-                strings.write_string(&builder, description)
+            for category in variant.categories {
+                if written == count - 1 && written > 0 { strings.write_string(&builder, " or ") }
+                else if written > 0 { strings.write_string(&builder, ", ") }
+
+                strings.write_string(&builder, expected_category_description(category))
+
+                written += 1
+            }
+
+            for kind in variant.tokens {
+                if written == count - 1 && written > 0 { strings.write_string(&builder, " or ") }
+                else if written > 0 { strings.write_string(&builder, ", ") }
+
+                write_token_kind_text(&builder, kind)
+
+                written += 1
             }
 
             strings.write_string(&builder, ", found ")
 
             found := token_list[variant.token_index]
 
-            if found.kind == ._Newline || found.kind == ._EOF { strings.write_string(&builder, token_kind_description(found.kind)) }
+            if found.kind == ._Newline || found.kind == ._EOF { write_token_kind_text(&builder, found.kind) }
             else {
                 strings.write_string(&builder, "`")
                 strings.write_string(&builder, token_text(src, found))
@@ -126,7 +127,13 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
                     closer = ._Delimiter_Closer_Bracket
             }
 
-            message = strings.concatenate({ token_kind_description(opener), " has no closing ", token_kind_description(closer) }, allocator)
+            builder := strings.builder_make(allocator)
+
+            write_token_kind_text(&builder, opener)
+            strings.write_string(&builder, " has no closing ")
+            write_token_kind_text(&builder, closer)
+
+            message = strings.to_string(builder)
         case Diagnostic_DelimiterUnopened:
             closer := token_list[variant.token_index].kind
             opener := TokenKind._Delimiter_Opener_Paren
@@ -138,7 +145,13 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
                     opener = ._Delimiter_Opener_Bracket
             }
 
-            message = strings.concatenate({ token_kind_description(closer), " has no opening ", token_kind_description(opener) }, allocator)
+            builder := strings.builder_make(allocator)
+
+            write_token_kind_text(&builder, closer)
+            strings.write_string(&builder, " has no opening ")
+            write_token_kind_text(&builder, opener)
+
+            message = strings.to_string(builder)
     }
 
     return
