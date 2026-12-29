@@ -12,7 +12,7 @@ import "../shared"
 // continues the one before it, so `total := price` then a line starting `+ tax` is one line), unless a blank line lies
 // in the run (comment lines don't stop it)
 //
-// Inside `( )` or a brace literal (unless a block or a body, `@block { }` or `@do { }`, inside them is nearer),
+// Inside `( )`, `[ ]` or a brace literal (unless a block or a body, `@block { }` or `@do { }`, inside them is nearer),
 // newlines are always seen, with no continuation, since only the parser knows whether they mean nothing there (inside
 // a group) or end an item (inside a list)
 //
@@ -93,6 +93,9 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
             case ._Paren_Open:
                 append(&enclosing, Enclosure._Paren)
                 append(&opener_positions, pos)
+            case ._Bracket_Open:
+                append(&enclosing, Enclosure._Bracket)
+                append(&opener_positions, pos)
             case ._Brace_Open:
                 is_block := previous == ._Keyword_Block || previous == ._Keyword_Do
 
@@ -105,6 +108,8 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 append(&opener_positions, pos)
             case ._Paren_Close:
                 closes = { ._Paren }
+            case ._Bracket_Close:
+                closes = { ._Bracket }
             case ._Brace_Close:
                 closes = { ._Brace_Literal, ._Brace_Block }
             case ._Interpolation_Close:
@@ -135,6 +140,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
 @(private="file")
 Enclosure :: enum u8 {
     _Paren,         // `( )`
+    _Bracket,       // `[ ]`
     _Brace_Literal, // A brace literal (`{ }` not directly after `@block` or `@do`)
     _Brace_Block,   // A block or a body (`{ }` directly after `@block` or `@do`)
     _Interpolation, // `@( )` in a string

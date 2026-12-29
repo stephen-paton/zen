@@ -2,11 +2,11 @@ package zen0__parser
 
 import "../shared"
 
-// Parses a name (an identifier or `@`), a bare `_`, a number, a string, a procedure literal, a group, a brace literal,
-// a block, an `@if` chain or a loop (each with any label before it)
+// Parses a name (an identifier or `@`), a bare `_`, a number, a string, a signature or a procedure literal, a group, a
+// brace literal, a block, an `@if` chain or a loop (each with any label before it)
 //
-// A `(` opens a procedure literal when what follows it says so (see `is_procedure_literal_ahead`), and a group
-// otherwise
+// A `(` opens a signature (and any procedure literal it begins) when what follows it says so (see
+// `is_procedure_literal_ahead`), and a group otherwise
 //
 // A range operator begins an expression but not a primary (a range is never an operand of arithmetic), so it is
 // reported here like anything else that can't begin one

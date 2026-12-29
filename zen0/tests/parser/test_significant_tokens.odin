@@ -40,4 +40,27 @@ test_significant_tokens :: proc(t: ^testing.T) {
         { kind = ._Newline, text = "\n" },
         { kind = ._EOF, text = "" }
     })
+
+    // inside `[ ]`, newlines are always seen, with no continuation (only the parser knows whether they end an item)
+    expect_significant(t, "T[a\n* b]", {
+        { kind = ._Identifier_Type, text = "T" },
+        { kind = ._Bracket_Open, text = "[" },
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Newline, text = "\n" },
+        { kind = ._Star, text = "*" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._Bracket_Close, text = "]" },
+        { kind = ._EOF, text = "" }
+    })
+
+    // and after the `]`, a line starting with an infix token continues the one before it again
+    expect_significant(t, "T[a]\n* b", {
+        { kind = ._Identifier_Type, text = "T" },
+        { kind = ._Bracket_Open, text = "[" },
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Bracket_Close, text = "]" },
+        { kind = ._Star, text = "*" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._EOF, text = "" }
+    })
 }

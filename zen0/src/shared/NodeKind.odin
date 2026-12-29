@@ -11,9 +11,10 @@ NodeKind :: enum u8 {
     _Label_Referenced,            // A use of a label (`$_name` after `@give`, `@break` or `@continue`, naming what it leaves)
     _Unsettled_Blank,             // A bare `_` that is neither a whole assignment target nor a whole type
     _Discard,                     // A bare `_` as the whole target of an assignment (`_ = value`), or as a name of a `@for` (`@for _ @in xs`)
-    _Infer,                       // A bare `_` as the whole type of a declaration (`name : _ = value`)
+    _Infer,                       // A bare `_` as the whole type of a declaration (`name : _ = value`), the whole result of a signature (`-> _`), or a whole argument of a type application (`Array[I32, _]`)
     _MemberAccess,                // `a.b`
     _Construction,                // `T val`
+    _TypeApplication,             // `T[argument, argument, ]`, where `T` is a type (itself a type)
     _Operation_Binary_Arithmetic, // `a + b` (any arithmetic operator with two operands)
     _Operation_Prefix_Arithmetic, // `-a` (any arithmetic prefix operator)
     _Range,                       // `a..<b`, `a..=b`, `a..`, `..<b`, `..=b` or `..` (its children are the ends given, a lone one being the start when it comes before the operator)
@@ -26,14 +27,17 @@ NodeKind :: enum u8 {
     _Interpolation,               // `@(expression)` in a string
     _Literal_Brace,               // `{ item, item, }`
     _Unsettled_BraceItem,         // One item of a brace literal (unsettled until the type it constructs is known)
-    _Literal_Procedure,           // `(name : Type, ...) -> Type @do { ... }` (its parameters, each a `_Declaration`, then any `_Result`, then its `_Body`)
-    _Result,                      // The result slot of a procedure literal (the type after `->`)
+    _Signature,                   // `(name : Type, ...) -> Type` (its parameters, each a `_Declaration`, then any `_Result`), on its own or the start of a procedure literal
+    _Literal_Procedure,           // `(name : Type, ...) -> Type @do { ... }` (its `_Signature`, then its `_Body`)
+    _Result,                      // The result slot of a signature (the type after `->`)
     _Group,                       // `(expression)` (it takes the shape of the expression inside it)
     _Call,                        // `f(argument, argument, )`, where `f` is a value
-    _Argument,                    // One argument of a call (`value` or `name = value`)
-    _Unsettled_Postfix,           // A `(` after something that may be a type or a value, with every postfix step after it (grouped once the checker knows which)
+    _Argument,                    // One argument of a call or a type application (`value` or `name = value`)
+    _Unsettled_Postfix,           // A `(` or `[` after something that may be a type or a value, with every postfix step after it (grouped once the checker knows which)
     _Unsettled_Parens,            // One `( item, item, )` step of an `_Unsettled_Postfix`
     _Unsettled_ParenItem,         // One item of an `_Unsettled_Parens` (`value` or `name = value`)
+    _Unsettled_Brackets,          // One `[ item, item, ]` step of an `_Unsettled_Postfix`
+    _Unsettled_BracketItem,       // One item of an `_Unsettled_Brackets` (`value` or `name = value`)
     _TypeAnnotation,              // The type slot of a declaration (`: Type :`)
     _Block,                       // `@block { line\n line }`, or with a label before the `@block` (a block standing on its own)
     _Body,                        // `@do { line\n line }` (the body of an arm of an `@if` chain or of a loop)

@@ -1,7 +1,8 @@
 package zen0__parser
 
-// Parses a procedure literal (`(name : Type, name : Type, ) -> Type @do { ... }`, or without the `-> Type` when it has
-// no result), each parameter a declaration (completed as a `_Declaration`)
+// Parses a signature (`(name : Type, name : Type, ) -> Type`, or without the `-> Type` when it has no result), and the
+// procedure literal it begins when a body follows it (`... @do { ... }`), each parameter a declaration (completed as a
+// `_Declaration`)
 //
 // Parameters are separated by commas (with an optional trailing comma), and newlines between parameters and around
 // commas mean nothing, but a parameter ends with its line (as an argument does)
@@ -11,10 +12,11 @@ package zen0__parser
 //
 // A `->` with nothing that can begin a type after it is reported as a missing type (and no `_Result` is completed)
 //
-// On an error in the signature, everything up to the `@do` (or the end of the line) is wrapped in an `_Error` node, so
-// the body still parses (a missing `@do` is reported only if nothing before it was)
+// Anything after the signature that begins an expression but can't continue one is reported as a missing `->` or
+// `@do`, and everything up to the `@do` (or the end of the line) is wrapped in an `_Error` node, so a body after it
+// still parses
 parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
-    literal := start(parser)
+    signature := start(parser)
 
     // the closers that end the parameters (their own `)`, or an enclosing `}` or `]` when the `)` is missing)
     end := PAREN_ITEM_RECOVERY - { ._Comma }
@@ -29,8 +31,6 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
     skip_list_newlines(parser, ._Paren_Close, end)
 
-    ok := true
-
     for (current(parser) not_in end || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
 
@@ -38,8 +38,6 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
         else {
             error_expected(parser, categories = { ._Parameter })
             recover(parser, PAREN_ITEM_RECOVERY)
-
-            ok = false
         }
 
         skip_list_newlines(parser, ._Paren_Close, end)
@@ -51,8 +49,6 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
             recover(parser, PAREN_ITEM_RECOVERY)
             skip_list_newlines(parser, ._Paren_Close, end)
 
-            ok = false
-
             if !at(parser, ._Comma) { break }
         }
 
@@ -61,17 +57,13 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
     }
 
     if at(parser, ._Paren_Close) { bump(parser) }
-    else {
-        error_expected(parser, tokens = { ._Paren_Close }, is_past_newlines = true)
-
-        ok = false
-    }
+    else { error_expected(parser, tokens = { ._Paren_Close }, is_past_newlines = true) }
 
     leave_bracket(parser, outer_bound)
 
     parser.is_newline_blind = outer_is_newline_blind
 
-    skip_newlines_before(parser, { ._Minus_GreaterThan, ._Keyword_Do })
+    skip_newlines_before(parser, { ._Minus_GreaterThan })
 
     has_result := at(parser, ._Minus_GreaterThan)
 
@@ -82,27 +74,35 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
             result := start(parser)
 
             if type_value, _, type_ok := parse_expression(parser); type_ok { settle_blank(parser, type_value, ._Infer) }
-            else {
-                recover(parser, IF_BRANCH_RECOVERY)
-
-                ok = false
-            }
+            else { recover(parser, IF_BRANCH_RECOVERY) }
 
             _ = complete(parser, result, ._Result)
         }
         else {
             error_expected(parser, categories = { ._Type })
             recover(parser, IF_BRANCH_RECOVERY)
-
-            ok = false
         }
-
-        skip_newlines_before(parser, { ._Keyword_Do })
     }
 
-    if !at(parser, ._Keyword_Do) {
-        if ok && has_result { error_expected(parser, tokens = { ._Keyword_Do }) }
-        else if ok { error_expected(parser, tokens = { ._Minus_GreaterThan, ._Keyword_Do }) }
+    completed = complete(parser, signature, ._Signature)
+
+    // newlines before a `@do` belong to the literal, not to its signature
+    offset := 0
+
+    for peek(parser, offset) == ._Newline { offset += 1 }
+
+    has_body := peek(parser, offset) == ._Keyword_Do && !is_blank_line_ahead(parser, offset)
+    is_stray := is_expression_start(current(parser)) && current(parser) not_in INFIX_TOKENS
+
+    if !has_body && !is_stray { return }
+
+    literal := precede(parser, completed)
+
+    skip_newlines_before(parser, { ._Keyword_Do })
+
+    if is_stray {
+        if has_result { error_expected(parser, tokens = { ._Keyword_Do }) }
+        else { error_expected(parser, tokens = { ._Minus_GreaterThan, ._Keyword_Do }) }
 
         recover(parser, IF_BRANCH_RECOVERY)
     }
