@@ -21,4 +21,14 @@ test_attach_docs_errors :: proc(t: ^testing.T) {
     expect_docs(t, "|< Nothing previous\n|> Next\nx :: a", {
         { comment = "|> Next", kind = ._Declaration, text = "x :: a" },
     }, { { message = "doc comment has nothing to document", at = "|< Nothing previous" } })
+
+    // an item left unclosed ends at its last real token (newlines after it belong to its parent), so a `|<` on a line
+    // after it still documents it
+    expect_docs(t, "x :: (\n|< After\n", {
+        { comment = "|< After", kind = ._Declaration, text = "x :: (" },
+    }, { { message = "expected an expression, found the end of the file", at = "" } })
+
+    expect_docs(t, "x :: (p +\n|< After\n]", {
+        { comment = "|< After", kind = ._Declaration, text = "x :: (p +" },
+    }, { { message = "expected an expression, found `]`", at = "]" } })
 }

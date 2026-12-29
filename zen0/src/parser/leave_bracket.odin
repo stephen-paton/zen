@@ -1,0 +1,8 @@
+package zen0__parser
+
+// Restores the bound the parser had before it entered a bracket (`outer`, from `enter_bracket`), once its closer (if
+// any) has been consumed
+leave_bracket :: proc(parser: ^Parser, outer: Bound) {
+    parser.end_pos = outer.end_pos
+    parser.closer_pos = outer.closer_pos
+}

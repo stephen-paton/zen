@@ -43,7 +43,9 @@ parse_range :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
         range = precede(parser, completed)
 
         if !is_chained {
-            append(&parser.events, Event_Error { diagnostic = shared.Diagnostic_RangeChained { token_index = parser.significant_indices[parser.pos] } })
+            token_index := parser.significant_indices[parser.pos]
+
+            record_error(parser, shared.Diagnostic_RangeChained { token_index = token_index }, token_index)
 
             is_chained = true
         }

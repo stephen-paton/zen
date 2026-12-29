@@ -6,6 +6,9 @@ import "../shared"
 //
 // Nested parentheses, braces and brackets are skipped whole, so a token in `stop` inside them does not end the skip
 //
+// The closer of the bracket around it always ends the skip, so recovery never consumes a closer whose opener is still
+// open (and anything further out lies past the bracket's bound)
+//
 // Newlines just before a token in `stop` (or the end of the file) are left out, so they stay with what follows
 recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
     m := start(parser)
@@ -14,7 +17,7 @@ recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
     depth := 0
 
     for !at(parser, ._EOF) {
-        if depth == 0 && current(parser) in stop { break }
+        if depth == 0 && (current(parser) in stop || is_at_closer(parser)) { break }
 
         if depth == 0 && at(parser, ._Newline) {
             offset := 0

@@ -17,5 +17,7 @@ error_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {}, 
 
     for (is_past_newlines || parser.is_newline_blind) && pos < end && parser.token_list[parser.significant_indices[pos]].kind == ._Newline { pos += 1 }
 
-    append(&parser.events, Event_Error { diagnostic = shared.Diagnostic_Expected { tokens = tokens, categories = categories, token_index = parser.significant_indices[pos] } })
+    token_index := parser.significant_indices[pos]
+
+    record_error(parser, shared.Diagnostic_Expected { tokens = tokens, categories = categories, token_index = token_index }, token_index)
 }

@@ -21,6 +21,8 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
     bump(parser)
 
+    outer_bound := enter_bracket(parser)
+
     outer_is_newline_blind := parser.is_newline_blind
 
     parser.is_newline_blind = false
@@ -63,6 +65,8 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
         ok = false
     }
+
+    leave_bracket(parser, outer_bound)
 
     parser.is_newline_blind = outer_is_newline_blind
 

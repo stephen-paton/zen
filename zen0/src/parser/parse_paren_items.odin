@@ -17,6 +17,8 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
 
     bump(parser)
 
+    outer_bound := enter_bracket(parser)
+
     outer_is_newline_blind := parser.is_newline_blind
 
     parser.is_newline_blind = false
@@ -46,7 +48,9 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
         }
         else if is_expression_start(current(parser)) {
             if has_named {
-                append(&parser.events, Event_Error { diagnostic = shared.Diagnostic_ArgumentMisplaced { token_index = parser.significant_indices[parser.pos] } })
+                token_index := parser.significant_indices[parser.pos]
+
+                record_error(parser, shared.Diagnostic_ArgumentMisplaced { token_index = token_index }, token_index)
             }
 
             item := start(parser)
@@ -77,6 +81,8 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
 
     if at(parser, ._Paren_Close) { bump(parser) }
     else { error_expected(parser, tokens = { ._Paren_Close }, is_past_newlines = true) }
+
+    leave_bracket(parser, outer_bound)
 
     parser.is_newline_blind = outer_is_newline_blind
 }

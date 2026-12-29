@@ -11,6 +11,8 @@ parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
 
     bump(parser)
 
+    outer_bound := enter_bracket(parser)
+
     outer_is_newline_blind := parser.is_newline_blind
 
     parser.is_newline_blind = true
@@ -27,6 +29,8 @@ parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
 
     if at(parser, ._Paren_Close) { bump(parser) }
     else { error_expected(parser, tokens = { ._Paren_Close }) }
+
+    leave_bracket(parser, outer_bound)
 
     parser.is_newline_blind = outer_is_newline_blind
 

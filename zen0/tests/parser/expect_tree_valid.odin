@@ -2,12 +2,14 @@ package zen0__tests__parser
 
 import "core:testing"
 
+import "../../src/parser"
 import "../../src/shared"
 
 // Expects the tree to be well formed
 //
-// Well formed means the root covers every token (so the tree is lossless), every child lies within its parent, and
-// siblings are in order without overlapping
+// Well formed means the root covers every token (so the tree is lossless), every child lies within its parent, siblings
+// are in order without overlapping, no node but the root begins or ends with a newline or a token the parser never sees
+// (trivia, or a misplaced `@raw`), and no token has more than one diagnostic
 expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shared.Tree, loc := #caller_location) {
     if !testing.expect(t, len(tree.nodes) > 0, "tree has no root", loc = loc) { return }
 
@@ -34,5 +36,26 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
             previous_end = c.token_end
             child = int(c.subtree_end)
         }
+
+        if i == 0 || node.token_start == node.token_end { continue }
+
+        testing.expect(t, !is_edge_unseen(token_list, int(node.token_start)), "node begins with a newline or trivia", loc = loc)
+        testing.expect(t, !is_edge_unseen(token_list, int(node.token_end) - 1), "node ends with a newline or trivia", loc = loc)
     }
+
+    for diagnostic, i in tree.diagnostics {
+        for other in tree.diagnostics[i + 1:] {
+            testing.expect(t, diagnostic_token_index(diagnostic) != diagnostic_token_index(other), "a token has more than one diagnostic", loc = loc)
+        }
+    }
+}
+
+// Returns whether the token at `token_index` may not sit at a node's edge (a newline, trivia, or a misplaced `@raw`)
+@(private="file")
+is_edge_unseen :: proc(token_list: []shared.Token, token_index: int) -> (is: bool) {
+    kind := token_list[token_index].kind
+
+    is = kind == ._Newline || parser.is_trivia(kind) || (kind == ._Keyword_Raw && !parser.is_raw_placed(token_list, token_index))
+
+    return
 }

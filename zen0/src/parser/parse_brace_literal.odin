@@ -14,6 +14,8 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     bump(parser)
 
+    outer_bound := enter_bracket(parser)
+
     outer_is_newline_blind := parser.is_newline_blind
 
     parser.is_newline_blind = false
@@ -50,6 +52,8 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     if at(parser, ._Brace_Close) { bump(parser) }
     else { error_expected(parser, tokens = { ._Brace_Close }, is_past_newlines = true) }
+
+    leave_bracket(parser, outer_bound)
 
     parser.is_newline_blind = outer_is_newline_blind
 

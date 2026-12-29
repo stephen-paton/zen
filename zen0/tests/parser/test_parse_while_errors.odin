@@ -4,11 +4,12 @@ import "core:testing"
 
 @(test)
 test_parse_while_errors :: proc(t: ^testing.T) {
+    // one diagnostic per token, so the missing `@do` (which follows from the missing condition) isn't reported too
     expect_expression(t, "@while", {
         { depth = 0, kind = ._File, text = "@while" },
         { depth = 1, kind = ._Loop_While, text = "@while" },
         { depth = 2, kind = ._IfBranch, text = "@while" },
-    }, { { message = "expected an expression, found the end of the file", at = "" }, { message = "expected `@do`, found the end of the file", at = "" } })
+    }, { { message = "expected an expression, found the end of the file", at = "" } })
 
     expect_expression(t, "@while a", {
         { depth = 0, kind = ._File, text = "@while a" },

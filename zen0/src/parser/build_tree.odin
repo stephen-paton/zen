@@ -5,6 +5,9 @@ import "../shared"
 // Builds the tree from the parser's events, consuming them in the process
 //
 // An `Event_Start` reached through a `forward_parent_distance` is turned into a tombstone
+//
+// Newlines at a node's edges belong to its parent, so every node but the root begins and ends with a token that isn't a
+// newline (a node that took only newlines is empty, where it opened)
 build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
     stack: [dynamic]OpenNode
     defer delete(stack)
@@ -41,14 +44,11 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                 }
 
                 #reverse for kind in kinds {
-                    token_start := i32(0)
-
                     if len(stack) == 0 { assert(len(tree.nodes) == 0, "more than one root node") }
-                    else { token_start = parser.significant_indices[significant_pos] }
 
                     assert(len(tree.nodes) < int(max(i32)), "too many nodes for 32-bit indices")
 
-                    append(&tree.nodes, { kind = kind, token_start = token_start })
+                    append(&tree.nodes, { kind = kind })
                     append(&stack, { node_index = len(tree.nodes) - 1, significant_start = significant_pos })
                 }
             case Event_Finish:
@@ -57,9 +57,25 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                 open := pop(&stack)
                 node := &tree.nodes[open.node_index]
 
-                if len(stack) == 0 { node.token_end = i32(len(parser.token_list)) }
-                else if significant_pos == open.significant_start { node.token_end = node.token_start }
-                else { node.token_end = parser.significant_indices[significant_pos - 1] + 1 }
+                // the node's first and last tokens that aren't newlines (as positions, `last_pos` one past the last)
+                first_pos := open.significant_start
+                last_pos := significant_pos
+
+                for first_pos < last_pos && is_newline_at(parser, first_pos) { first_pos += 1 }
+                for last_pos > first_pos && is_newline_at(parser, last_pos - 1) { last_pos -= 1 }
+
+                if len(stack) == 0 {
+                    node.token_start = 0
+                    node.token_end = i32(len(parser.token_list))
+                }
+                else if first_pos == last_pos {
+                    node.token_start = parser.significant_indices[open.significant_start]
+                    node.token_end = node.token_start
+                }
+                else {
+                    node.token_start = parser.significant_indices[first_pos]
+                    node.token_end = parser.significant_indices[last_pos - 1] + 1
+                }
 
                 node.subtree_end = i32(len(tree.nodes))
             case Event_Token:
@@ -70,6 +86,14 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
     }
 
     assert(len(stack) == 0, "start without finish")
+
+    return
+}
+
+// Returns whether the significant token at `pos` is a newline
+@(private="file")
+is_newline_at :: proc(parser: ^Parser, pos: int) -> (is: bool) {
+    is = parser.token_list[parser.significant_indices[pos]].kind == ._Newline
 
     return
 }
