@@ -131,4 +131,131 @@ test_parse_recovery_brackets :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Declared, text = "y" },
         { depth = 2, kind = ._Name_Referenced, text = "b" },
     }, { { message = "expected a declaration, found `)`", at = ")" } })
+
+    // inside a matched bracket only its own closer ends anything, so a stray closer is consumed as an error and the
+    // bracket still ends at its own closer
+    expect_expression(t, "f(a ] b)", {
+        { depth = 0, kind = ._File, text = "f(a ] b)" },
+        { depth = 1, kind = ._Call, text = "f(a ] b)" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Error, text = "] b" },
+    }, { { message = "expected `,` or `)`, found `]`", at = "]" } })
+
+    expect_expression(t, "{ a ) b }", {
+        { depth = 0, kind = ._File, text = "{ a ) b }" },
+        { depth = 1, kind = ._Literal_Brace, text = "{ a ) b }" },
+        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Error, text = ") b" },
+    }, { { message = "expected `,` or `}`, found `)`", at = ")" } })
+
+    expect_expression(t, "(x ] y)", {
+        { depth = 0, kind = ._File, text = "(x ] y)" },
+        { depth = 1, kind = ._Group, text = "(x ] y)" },
+        { depth = 2, kind = ._Name_Referenced, text = "x" },
+        { depth = 2, kind = ._Error, text = "] y" },
+    }, { { message = "expected `)`, found `]`", at = "]" } })
+
+    expect_expression(t, "f(@if c } d)", {
+        { depth = 0, kind = ._File, text = "f(@if c } d)" },
+        { depth = 1, kind = ._Call, text = "f(@if c } d)" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "@if c } d" },
+        { depth = 3, kind = ._If, text = "@if c } d" },
+        { depth = 4, kind = ._IfBranch, text = "@if c } d" },
+        { depth = 5, kind = ._Name_Referenced, text = "c" },
+        { depth = 5, kind = ._Error, text = "} d" },
+    }, { { message = "expected `@do`, found `}`", at = "}" } })
+
+    expect_expression(t, "(x : I32 ]) -> I32 @do { }", {
+        { depth = 0, kind = ._File, text = "(x : I32 ]) -> I32 @do { }" },
+        { depth = 1, kind = ._Literal_Procedure, text = "(x : I32 ]) -> I32 @do { }" },
+        { depth = 2, kind = ._Declaration, text = "x : I32" },
+        { depth = 3, kind = ._Name_Declared, text = "x" },
+        { depth = 3, kind = ._TypeAnnotation, text = "I32" },
+        { depth = 4, kind = ._Name_Referenced, text = "I32" },
+        { depth = 2, kind = ._Error, text = "]" },
+        { depth = 2, kind = ._Result, text = "I32" },
+        { depth = 3, kind = ._Name_Referenced, text = "I32" },
+        { depth = 2, kind = ._Body, text = "@do { }" },
+    }, { { message = "expected `,` or `)`, found `]`", at = "]" } })
+
+    expect_expression(t, "f(a b\n] )", {
+        { depth = 0, kind = ._File, text = "f(a b\n] )" },
+        { depth = 1, kind = ._Call, text = "f(a b\n] )" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Error, text = "b\n]" },
+    }, { { message = "expected `,` or `)`, found `b`", at = "b" } })
+
+    expect_expression(t, "f({ a ] )", {
+        { depth = 0, kind = ._File, text = "f({ a ] )" },
+        { depth = 1, kind = ._Call, text = "f({ a ] )" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "{ a" },
+        { depth = 3, kind = ._Literal_Brace, text = "{ a" },
+        { depth = 4, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 5, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Error, text = "]" },
+    }, { { message = "expected `}`, found `]`", at = "]" } })
+
+    // an unclosed bracket still ends at a closer of another kind (most likely its own, mistyped)
+    expect_expression(t, "f(a]", {
+        { depth = 0, kind = ._File, text = "f(a]" },
+        { depth = 1, kind = ._Call, text = "f(a" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+    }, { { message = "expected `)`, found `]`", at = "]" } })
+
+    // after recovering from a bad item, a list looks past newlines for its closer
+    expect_expression(t, "f(a b\n)", {
+        { depth = 0, kind = ._File, text = "f(a b\n)" },
+        { depth = 1, kind = ._Call, text = "f(a b\n)" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Error, text = "b" },
+    }, { { message = "expected `,` or `)`, found `b`", at = "b" } })
+
+    expect_expression(t, "{ a b\n}", {
+        { depth = 0, kind = ._File, text = "{ a b\n}" },
+        { depth = 1, kind = ._Literal_Brace, text = "{ a b\n}" },
+        { depth = 2, kind = ._Unsettled_BraceItem, text = "a" },
+        { depth = 3, kind = ._Name_Referenced, text = "a" },
+        { depth = 2, kind = ._Error, text = "b" },
+    }, { { message = "expected `,` or `}`, found `b`", at = "b" } })
+
+    expect_expression(t, "(a : I32 = 1 2\n) @do { }", {
+        { depth = 0, kind = ._File, text = "(a : I32 = 1 2\n) @do { }" },
+        { depth = 1, kind = ._Literal_Procedure, text = "(a : I32 = 1 2\n) @do { }" },
+        { depth = 2, kind = ._Declaration, text = "a : I32 = 1" },
+        { depth = 3, kind = ._Name_Declared, text = "a" },
+        { depth = 3, kind = ._TypeAnnotation, text = "I32" },
+        { depth = 4, kind = ._Name_Referenced, text = "I32" },
+        { depth = 3, kind = ._Literal_Number, text = "1" },
+        { depth = 2, kind = ._Error, text = "2" },
+        { depth = 2, kind = ._Body, text = "@do { }" },
+    }, { { message = "expected `,` or `)`, found `2`", at = "2" } })
+
+    // recovery skips a bracket or an interpolation that has a closer whole, through that closer
+    expect_expression(t, "f(x \"@(,)\" y)", {
+        { depth = 0, kind = ._File, text = "f(x \"@(,)\" y)" },
+        { depth = 1, kind = ._Call, text = "f(x \"@(,)\" y)" },
+        { depth = 2, kind = ._Name_Referenced, text = "f" },
+        { depth = 2, kind = ._Argument, text = "x" },
+        { depth = 3, kind = ._Name_Referenced, text = "x" },
+        { depth = 2, kind = ._Error, text = "\"@(,)\" y" },
+    }, { { message = "expected `,` or `)`, found `\"`", at = "\"" } })
+
+    expect_file(t, "(]\n)\nx :: a", {
+        { depth = 0, kind = ._File, text = "(]\n)\nx :: a" },
+        { depth = 1, kind = ._Error, text = "(]\n)" },
+        { depth = 1, kind = ._Declaration, text = "x :: a" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._Name_Referenced, text = "a" },
+    }, { { message = "expected a declaration, found `(`", at = "(" } })
 }

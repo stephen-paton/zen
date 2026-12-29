@@ -19,7 +19,11 @@ enter_bracket :: proc(parser: ^Parser) -> (outer: Bound) {
         bound_end = min(end, closer + 1)
         parser.closer_pos = closer
     }
-    else if around, has_around := parser.closer_pos.?; has_around { bound_end = min(end, around) }
+    else {
+        if around, has_around := parser.closer_pos.?; has_around { bound_end = min(end, around) }
+
+        parser.closer_pos = nil
+    }
 
     if bound_end < end { parser.end_pos = bound_end }
 

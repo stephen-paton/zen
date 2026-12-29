@@ -31,7 +31,7 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
     ok := true
 
-    for (current(parser) not_in end) && !at(parser, ._EOF) && !at(parser, ._Newline) {
+    for (current(parser) not_in end || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
 
         if at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) { parse_declaration(parser, PAREN_ITEM_RECOVERY) }
@@ -44,11 +44,12 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
         skip_list_newlines(parser, ._Paren_Close, end)
 
-        if current(parser) in end || at(parser, ._EOF) || at(parser, ._Newline) { break }
+        if (current(parser) in end && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Paren_Close })
             recover(parser, PAREN_ITEM_RECOVERY)
+            skip_list_newlines(parser, ._Paren_Close, end)
 
             ok = false
 

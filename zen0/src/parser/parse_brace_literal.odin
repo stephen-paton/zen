@@ -22,7 +22,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     skip_list_newlines(parser, ._Brace_Close, end)
 
-    for (current(parser) not_in end) && !at(parser, ._EOF) && !at(parser, ._Newline) {
+    for (current(parser) not_in end || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         if is_expression_start(current(parser)) {
             item := start(parser)
 
@@ -37,11 +37,12 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
         skip_list_newlines(parser, ._Brace_Close, end)
 
-        if current(parser) in end || at(parser, ._EOF) || at(parser, ._Newline) { break }
+        if (current(parser) in end && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Brace_Close })
             recover(parser, BRACE_ITEM_RECOVERY)
+            skip_list_newlines(parser, ._Brace_Close, end)
 
             if !at(parser, ._Comma) { break }
         }

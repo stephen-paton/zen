@@ -27,7 +27,7 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
 
     has_named := false
 
-    for (current(parser) not_in end) && !at(parser, ._EOF) && !at(parser, ._Newline) {
+    for (current(parser) not_in end || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
         is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
 
         if is_name && peek(parser, 1) == ._Equals {
@@ -66,11 +66,12 @@ parse_paren_items :: proc(parser: ^Parser, kind: shared.NodeKind) {
 
         skip_list_newlines(parser, ._Paren_Close, end)
 
-        if current(parser) in end || at(parser, ._EOF) || at(parser, ._Newline) { break }
+        if (current(parser) in end && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
 
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Paren_Close })
             recover(parser, PAREN_ITEM_RECOVERY)
+            skip_list_newlines(parser, ._Paren_Close, end)
 
             if !at(parser, ._Comma) { break }
         }
