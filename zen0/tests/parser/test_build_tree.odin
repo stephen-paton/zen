@@ -28,7 +28,7 @@ test_build_tree :: proc(t: ^testing.T) {
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
-            { depth = 0, kind = ._File, text = src }
+            { depth = 0, kind = ._File, text = src },
         })
     }
 
@@ -49,7 +49,7 @@ test_build_tree :: proc(t: ^testing.T) {
 
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
-            { depth = 0, kind = ._File, text = "" }
+            { depth = 0, kind = ._File, text = "" },
         })
     }
 
@@ -77,7 +77,7 @@ test_build_tree :: proc(t: ^testing.T) {
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
             { depth = 0, kind = ._File, text = src },
-            { depth = 1, kind = ._Declaration, text = "a  b" }
+            { depth = 1, kind = ._Declaration, text = "a  b" },
         })
     }
 
@@ -105,7 +105,7 @@ test_build_tree :: proc(t: ^testing.T) {
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
             { depth = 0, kind = ._File, text = src },
-            { depth = 1, kind = ._Declaration, text = src }
+            { depth = 1, kind = ._Declaration, text = src },
         })
     }
 
@@ -147,7 +147,7 @@ test_build_tree :: proc(t: ^testing.T) {
             { depth = 0, kind = ._File, text = src },
             { depth = 1, kind = ._Construction, text = src },
             { depth = 2, kind = ._MemberAccess, text = "@.Enum" },
-            { depth = 2, kind = ._Literal_Brace, text = "{ _a }" }
+            { depth = 2, kind = ._Literal_Brace, text = "{ _a }" },
         })
     }
 
@@ -186,7 +186,7 @@ test_build_tree :: proc(t: ^testing.T) {
             { depth = 0, kind = ._File, text = src },
             { depth = 1, kind = ._Construction, text = "a b c" },
             { depth = 2, kind = ._MemberAccess, text = "a b" },
-            { depth = 3, kind = ._Declaration, text = "a" }
+            { depth = 3, kind = ._Declaration, text = "a" },
         })
     }
 
@@ -216,6 +216,69 @@ test_build_tree :: proc(t: ^testing.T) {
         })
     }
 
+    // an abandoned node opened by `precede` leaves the completed node in the parent
+    {
+        src := "a"
+
+        fixture := make_fixture(src)
+        defer delete_fixture(&fixture)
+
+        p := &fixture.parser
+
+        root := parser.start(p)
+        m := parser.start(p)
+
+        parser.bump(p)
+
+        done := parser.complete(p, m, ._Declaration)
+        outer := parser.precede(p, done)
+
+        parser.abandon(p, outer)
+
+        _ = parser.complete(p, root, ._File)
+
+        tree := parser.build_tree(p)
+        defer shared.delete_tree(&tree)
+
+        expect_tree_valid(t, fixture.token_list[:], &tree)
+        expect_tree(t, src, fixture.token_list[:], &tree, {
+            { depth = 0, kind = ._File, text = src },
+            { depth = 1, kind = ._Declaration, text = "a" },
+        })
+    }
+
+    // even when a token comes after it (so it is left as a tombstone)
+    {
+        src := "a b"
+
+        fixture := make_fixture(src)
+        defer delete_fixture(&fixture)
+
+        p := &fixture.parser
+
+        root := parser.start(p)
+        m := parser.start(p)
+
+        parser.bump(p)
+
+        done := parser.complete(p, m, ._Declaration)
+        outer := parser.precede(p, done)
+
+        parser.bump(p)
+        parser.abandon(p, outer)
+
+        _ = parser.complete(p, root, ._File)
+
+        tree := parser.build_tree(p)
+        defer shared.delete_tree(&tree)
+
+        expect_tree_valid(t, fixture.token_list[:], &tree)
+        expect_tree(t, src, fixture.token_list[:], &tree, {
+            { depth = 0, kind = ._File, text = src },
+            { depth = 1, kind = ._Declaration, text = "a" },
+        })
+    }
+
     // an empty node sits at the next significant token, covering nothing
     {
         src := "a b"
@@ -242,7 +305,7 @@ test_build_tree :: proc(t: ^testing.T) {
         expect_tree_valid(t, fixture.token_list[:], &tree)
         expect_tree(t, src, fixture.token_list[:], &tree, {
             { depth = 0, kind = ._File, text = src },
-            { depth = 1, kind = ._Error, text = "" }
+            { depth = 1, kind = ._Error, text = "" },
         })
         testing.expect_value(t, tree.nodes[1].token_start, 2) // `b`
     }
