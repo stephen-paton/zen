@@ -12,5 +12,5 @@ record_error :: proc(parser: ^Parser, diagnostic: shared.Diagnostic, token_index
     }
 
     parser.last_reported_error_token_index = token_index
-    append(&parser.events, Event_Error { diagnostic = diagnostic })
+    append(&parser.diagnostics, diagnostic)
 }

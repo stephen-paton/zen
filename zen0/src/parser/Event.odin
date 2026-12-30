@@ -6,5 +6,4 @@ Event :: union #no_nil {
     Event_Start,
     Event_Finish,
     Event_Token,
-    Event_Error,
 }

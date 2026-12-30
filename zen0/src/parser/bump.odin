@@ -14,7 +14,7 @@ bump :: proc(parser: ^Parser) {
     if current(parser) in DELIMITER_OPENERS && parser.matched_delimiter_indices[parser.pos] == SIGNIFICANT_TOKEN_INDEX_NONE {
         token_index := parser.significant_token_indices[parser.pos]
 
-        append(&parser.events, Event_Error { diagnostic = shared.Diagnostic_DelimiterUnclosed { token_index = token_index } })
+        append(&parser.diagnostics, shared.Diagnostic_DelimiterUnclosed { token_index = token_index })
     }
 
     // a closer without an opener is reported as it is consumed, if nothing reported it where it was found

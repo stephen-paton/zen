@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// The state of parsing one file's tokens into events
+// The state of parsing one file's tokens into events and diagnostics
 Parser :: struct {
     token_list: []shared.Token,                                // Every token of the file
     significant_token_indices: []shared.TokenIndex,            // The indices of the tokens the parser sees
@@ -13,5 +13,6 @@ Parser :: struct {
     closer_pos: Maybe(shared.SignificantTokenIndex),           // The position of the closer of the innermost delimited region around the parser, if it has one (so no other closer ends anything in it)
     is_newline_blind: bool,                                    // Whether newlines mean nothing where the parser is (inside a group), so it looks past them
     events: [dynamic]Event,                                    // What the parser has recorded so far (turned into the tree by `build_tree`)
+    diagnostics: [dynamic]shared.Diagnostic,                   // The diagnostics reported so far, in the order found (moved into the tree by `build_tree`)
     last_reported_error_token_index: Maybe(shared.TokenIndex), // The token of the last error reported, if any (none is reported at or before it)
 }

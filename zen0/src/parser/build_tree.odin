@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Builds the tree from the parser's events, consuming them in the process
+// Builds the tree from the parser's events and diagnostics, consuming them in the process
 //
 // An `Event_Start` reached through a `forward_parent_distance` is turned into a tombstone
 //
@@ -80,12 +80,13 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                 node.subtree_end = shared.NodeIndex(len(tree.nodes))
             case Event_Token:
                 significant_pos += 1
-            case Event_Error:
-                append(&tree.diagnostics, event.diagnostic)
         }
     }
 
     assert(len(stack) == 0, "start without finish")
+
+    tree.diagnostics = parser.diagnostics
+    parser.diagnostics = {}
 
     return
 }

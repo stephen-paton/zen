@@ -105,6 +105,9 @@ test_parser_core :: proc(t: ^testing.T) {
         parser.error_expected(p, tokens = { ._Colon })
 
         testing.expect(t, parser.at(p, ._Identifier_Value))
-        expect_events(t, p, { parser.Event_Error { diagnostic = shared.Diagnostic_Expected { tokens = { ._Colon }, token_index = 0 } } })
+        expect_events(t, p, {})
+        if testing.expect_value(t, len(p.diagnostics), 1) {
+            testing.expect_value(t, p.diagnostics[0], shared.Diagnostic_Expected { tokens = { ._Colon }, token_index = 0 })
+        }
     }
 }
