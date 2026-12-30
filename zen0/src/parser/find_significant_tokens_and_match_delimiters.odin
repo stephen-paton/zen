@@ -48,30 +48,14 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
     defer delete(is_match_consistent_with_indentation)
 
     for is_guided in ([]bool { false, true }) {
-        clear(&significant_token_indices)
-        clear(&matched_delimiter_indices)
-        clear(&implicit_region_ends)
-
-        // what the next token is inside, innermost last
-        enclosing: [dynamic]Enclosure
-        defer delete(enclosing)
-
-        // the position of each opener in `enclosing`
-        opener_positions: [dynamic]shared.SignificantTokenIndex
-        defer delete(opener_positions)
-
-        // the indentation of the line of each opener in `enclosing`
-        opener_indents: [dynamic]i32
-        defer delete(opener_indents)
-
-        // the kind of the last token the parser sees (so a `{` directly after `@block` or `@do` opens a block)
-        previous := shared.TokenKind._EOF
-
-        // the indentation of the line the next token is on, whether it starts that line, and the position of the first
-        // newline before that line
-        indent := i32(0)
-        is_line_start := true
-        line_break_pos := shared.SignificantTokenIndex(0)
+        pre_pass := PrePass {
+            token_list = token_list,
+            is_guided = is_guided,
+            is_match_consistent_with_indentation = is_match_consistent_with_indentation,
+            previous = ._EOF,
+            is_line_start = true,
+        }
+        defer delete_enclosure_stack(&pre_pass.enclosing)
 
         for i := 0; i < len(token_list); i += 1 {
             kind := token_list[i].kind
@@ -82,143 +66,232 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
 
             if kind == ._Newline {
                 // an interpolation always ends with its line
-                for enclosure, j in enclosing {
-                    if enclosure == ._Interpolation {
-                        resize(&enclosing, j)
-                        resize(&opener_positions, j)
-                        resize(&opener_indents, j)
+                end_interpolations(&pre_pass.enclosing)
 
-                        break
-                    }
-                }
+                end := find_newline_run_end(token_list, shared.TokenIndex(i))
 
-                end := i + 1
+                if !is_line_continued(&pre_pass, shared.TokenIndex(i), end) { record_line_break(&pre_pass, shared.TokenIndex(i), end) }
 
-                for end < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline || (token_list[end].kind == ._Keyword_Raw && !is_raw_placed(token_list, shared.TokenIndex(end)))) { end += 1 }
-
-                is_in_list_or_group := len(enclosing) > 0 && enclosing[len(enclosing) - 1] != ._Brace_Block
-                is_unbroken := end < len(token_list) && !has_blank_line(token_list, shared.TokenIndex(i), shared.TokenIndex(end))
-
-                if is_unbroken && !is_in_list_or_group && token_list[end].kind in INFIX_TOKENS {
-                    i = end - 1
-
-                    continue
-                }
-
-                if is_unbroken && starts_string_line(token_list, shared.TokenIndex(end)) {
-                    i = end - 1
-
-                    continue
-                }
-
-                is_line_start = true
-                line_break_pos = shared.SignificantTokenIndex(len(significant_token_indices))
-
-                append(&significant_token_indices, shared.TokenIndex(i))
-                append(&matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
-                append(&implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
-
-                // the next line's indentation is measured from the run's last newline
-                last := end - 1
-
-                for token_list[last].kind != ._Newline { last -= 1 }
-
-                if end < len(token_list) { indent = token_list[end].start - token_list[last + 1].start }
-
-                // a newline inside a list or a group doesn't stop a `{` straight after `@block` or `@do` from opening a
-                // block
-                if !is_in_list_or_group { previous = ._Newline }
-
-                i = end - 1
+                i = int(end) - 1
 
                 continue
             }
 
             // the enclosures a closer ends (the innermost of them, and anything left open inside it)
-            closes: bit_set[Enclosure]
+            closes := find_enclosures_closed_by(kind)
 
-            #partial switch kind {
-                case ._Delimiter_Closer_Paren:
-                    closes = { ._Paren }
-                case ._Delimiter_Closer_Bracket:
-                    closes = { ._Bracket }
-                case ._Delimiter_Closer_Brace:
-                    closes = { ._Brace_Literal, ._Brace_Block }
-                case ._Interpolation_Closer:
-                    closes = { ._Interpolation }
-            }
-
-            if is_line_start {
-                is_line_start = false
+            if pre_pass.is_line_start {
+                pre_pass.is_line_start = false
 
                 // the first line has no newline before it, so its indentation is all that comes before its first token
-                if len(significant_token_indices) == 0 { indent = token_list[i].start }
+                if len(pre_pass.significant_token_indices) == 0 { pre_pass.indent = token_list[i].start }
 
-                // the openers this line's indentation leaves without a closer (see above)
-                for is_guided && len(enclosing) > 0 {
-                    innermost := len(enclosing) - 1
-
-                    if enclosing[innermost] == ._Interpolation || opener_indents[innermost] < indent { break }
-
-                    if opener_indents[innermost] == indent && enclosing[innermost] in closes { break }
-
-                    if is_match_consistent_with_indentation[significant_token_indices[opener_positions[innermost]]] { break }
-
-                    implicit_region_ends[opener_positions[innermost]] = line_break_pos
-
-                    resize(&enclosing, innermost)
-                    resize(&opener_positions, innermost)
-                    resize(&opener_indents, innermost)
-                }
+                if pre_pass.is_guided { end_regions_by_indentation(&pre_pass, closes) }
             }
 
-            pos := shared.SignificantTokenIndex(len(significant_token_indices))
+            pos := shared.SignificantTokenIndex(len(pre_pass.significant_token_indices))
 
-            #partial switch kind {
-                case ._Delimiter_Opener_Paren:
-                    append(&enclosing, Enclosure._Paren)
-                case ._Delimiter_Opener_Bracket:
-                    append(&enclosing, Enclosure._Bracket)
-                case ._Delimiter_Opener_Brace:
-                    is_block := previous == ._Keyword_Block || previous == ._Keyword_Do
+            open_enclosure(&pre_pass, kind, pos)
+            record_significant_token(&pre_pass, shared.TokenIndex(i))
+            match_closer(&pre_pass, closes, pos)
 
-                    if is_block { append(&enclosing, Enclosure._Brace_Block) }
-                    else { append(&enclosing, Enclosure._Brace_Literal) }
-                case ._Interpolation_Opener:
-                    append(&enclosing, Enclosure._Interpolation)
-            }
-
-            if len(enclosing) > len(opener_positions) {
-                append(&opener_positions, pos)
-                append(&opener_indents, indent)
-            }
-
-            append(&significant_token_indices, shared.TokenIndex(i))
-            append(&matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
-            append(&implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
-
-            #reverse for enclosure, j in enclosing {
-                if enclosure in closes {
-                    matched_delimiter_indices[opener_positions[j]] = pos
-                    matched_delimiter_indices[pos] = opener_positions[j]
-
-                    if !is_guided && token_list[significant_token_indices[pos - 1]].kind == ._Newline && opener_indents[j] == indent { is_match_consistent_with_indentation[significant_token_indices[opener_positions[j]]] = true }
-
-                    resize(&enclosing, j)
-                    resize(&opener_positions, j)
-                    resize(&opener_indents, j)
-
-                    break
-                }
-            }
-
-            previous = kind
+            pre_pass.previous = kind
         }
 
+        significant_token_indices = pre_pass.significant_token_indices
+        matched_delimiter_indices = pre_pass.matched_delimiter_indices
+        implicit_region_ends = pre_pass.implicit_region_ends
+
         if is_guided || is_every_opener_closed(token_list, significant_token_indices[:], matched_delimiter_indices[:]) { break }
+
+        delete(significant_token_indices)
+        delete(matched_delimiter_indices)
+        delete(implicit_region_ends)
     }
 
     return
+}
+
+// The state of one run of finding a file's significant tokens and matching its delimiters (the first run, or the
+// rerun guided by indentation)
+@(private="file")
+PrePass :: struct {
+    token_list: []shared.Token,                                       // Every token of the file
+    is_guided: bool,                                                  // Whether this run is the rerun guided by indentation
+    is_match_consistent_with_indentation: []bool,                     // For each opener (by token index), whether its exact match is consistent with indentation (its closer starts a line indented as deep as its line)
+    enclosing: EnclosureStack,                                        // What the next token is inside, innermost last
+    previous: shared.TokenKind,                                       // The kind of the last token the parser sees, not counting a newline inside a list or a group (so a `{` directly after `@block` or `@do` opens a block)
+    indent: i32,                                                      // The indentation of the line the next token is on
+    is_line_start: bool,                                              // Whether the next token starts its line
+    line_break_pos: shared.SignificantTokenIndex,                     // The position of the first newline before the next token's line
+    significant_token_indices: [dynamic]shared.TokenIndex,            // The indices of the tokens the parser sees, found so far
+    matched_delimiter_indices: [dynamic]shared.SignificantTokenIndex, // For each significant token found so far, the position of its closer if it is an opener, or of its opener if it is a closer (`SIGNIFICANT_TOKEN_INDEX_NONE` if neither, or if its match isn't found yet)
+    implicit_region_ends: [dynamic]shared.SignificantTokenIndex,      // For each significant token found so far, the position where its region ends if it is an opener whose region indentation ends (`SIGNIFICANT_TOKEN_INDEX_NONE` if not, or not yet)
+}
+
+// Ends every interpolation still open, and everything opened inside the outermost one
+@(private="file")
+end_interpolations :: proc(stack: ^EnclosureStack) {
+    if stack.enclosure_counts[._Interpolation] == 0 { return }
+
+    // the outermost interpolation, found from the innermost end (everything above it was opened on this line, so the
+    // search passes only what it closes)
+    outermost := len(stack.enclosures) - 1
+    interpolation_count := stack.enclosure_counts[._Interpolation]
+
+    for {
+        if stack.enclosures[outermost] == ._Interpolation { interpolation_count -= 1 }
+
+        if interpolation_count == 0 { break }
+
+        outermost -= 1
+    }
+
+    truncate_enclosures(stack, outermost)
+}
+
+// Finds the index just past the run of newlines starting at `start` (with any trivia among or after them, a misplaced
+// `@raw` included)
+@(private="file")
+find_newline_run_end :: proc(token_list: []shared.Token, start: shared.TokenIndex) -> (end: shared.TokenIndex) {
+    end = start + 1
+
+    for int(end) < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline || (token_list[end].kind == ._Keyword_Raw && !is_raw_placed(token_list, end))) { end += 1 }
+
+    return
+}
+
+// Returns whether the line before the run of newlines from `start` to `end` is continued by the line after it
+@(private="file")
+is_line_continued :: proc(pre_pass: ^PrePass, start: shared.TokenIndex, end: shared.TokenIndex) -> (is: bool) {
+    token_list := pre_pass.token_list
+
+    if int(end) == len(token_list) || has_blank_line(token_list, start, end) { return }
+
+    if !is_in_list_or_group(&pre_pass.enclosing) && token_list[end].kind in INFIX_TOKENS { return true }
+
+    is = starts_string_line(token_list, end)
+
+    return
+}
+
+// Records a line break at the run of newlines from `start` to `end`, with the indentation of the line after it
+@(private="file")
+record_line_break :: proc(pre_pass: ^PrePass, start: shared.TokenIndex, end: shared.TokenIndex) {
+    token_list := pre_pass.token_list
+
+    pre_pass.is_line_start = true
+    pre_pass.line_break_pos = shared.SignificantTokenIndex(len(pre_pass.significant_token_indices))
+
+    record_significant_token(pre_pass, start)
+
+    // the next line's indentation is measured from the run's last newline
+    last := end - 1
+
+    for token_list[last].kind != ._Newline { last -= 1 }
+
+    if int(end) < len(token_list) { pre_pass.indent = token_list[end].start - token_list[last + 1].start }
+
+    // a newline inside a list or a group doesn't stop a `{` straight after `@block` or `@do` from opening a block
+    if !is_in_list_or_group(&pre_pass.enclosing) { pre_pass.previous = ._Newline }
+}
+
+// Finds which enclosures a token of `kind` can close (none if it isn't a closer)
+@(private="file")
+find_enclosures_closed_by :: proc(kind: shared.TokenKind) -> (closes: bit_set[Enclosure]) {
+    #partial switch kind {
+        case ._Delimiter_Closer_Paren:
+            closes = { ._Paren }
+        case ._Delimiter_Closer_Bracket:
+            closes = { ._Bracket }
+        case ._Delimiter_Closer_Brace:
+            closes = { ._Brace_Literal, ._Brace_Block }
+        case ._Interpolation_Closer:
+            closes = { ._Interpolation }
+    }
+
+    return
+}
+
+// Ends the delimited regions the indentation of the next token's line leaves without a closer, recording where each
+// ends
+@(private="file")
+end_regions_by_indentation :: proc(pre_pass: ^PrePass, closes: bit_set[Enclosure]) {
+    stack := &pre_pass.enclosing
+
+    // the openers this line's indentation leaves without a closer (see `find_significant_tokens_and_match_delimiters`)
+    for len(stack.enclosures) > 0 {
+        innermost := len(stack.enclosures) - 1
+
+        if stack.enclosures[innermost] == ._Interpolation || stack.opener_indents[innermost] < pre_pass.indent { break }
+
+        if stack.opener_indents[innermost] == pre_pass.indent && stack.enclosures[innermost] in closes { break }
+
+        if pre_pass.is_match_consistent_with_indentation[pre_pass.significant_token_indices[stack.opener_positions[innermost]]] { break }
+
+        pre_pass.implicit_region_ends[stack.opener_positions[innermost]] = pre_pass.line_break_pos
+
+        truncate_enclosures(stack, innermost)
+    }
+}
+
+// Opens the enclosure a token of `kind` at `pos` starts, if it is an opener
+@(private="file")
+open_enclosure :: proc(pre_pass: ^PrePass, kind: shared.TokenKind, pos: shared.SignificantTokenIndex) {
+    #partial switch kind {
+        case ._Delimiter_Opener_Paren:
+            push_enclosure(&pre_pass.enclosing, ._Paren, pos, pre_pass.indent)
+        case ._Delimiter_Opener_Bracket:
+            push_enclosure(&pre_pass.enclosing, ._Bracket, pos, pre_pass.indent)
+        case ._Delimiter_Opener_Brace:
+            is_block := pre_pass.previous == ._Keyword_Block || pre_pass.previous == ._Keyword_Do
+
+            if is_block { push_enclosure(&pre_pass.enclosing, ._Brace_Block, pos, pre_pass.indent) }
+            else { push_enclosure(&pre_pass.enclosing, ._Brace_Literal, pos, pre_pass.indent) }
+        case ._Interpolation_Opener:
+            push_enclosure(&pre_pass.enclosing, ._Interpolation, pos, pre_pass.indent)
+    }
+}
+
+// Records the token at `index` as significant, with no matched delimiter or implicit region end yet
+@(private="file")
+record_significant_token :: proc(pre_pass: ^PrePass, index: shared.TokenIndex) {
+    append(&pre_pass.significant_token_indices, index)
+    append(&pre_pass.matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
+    append(&pre_pass.implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
+}
+
+// Matches the token at `pos` to the innermost opener still open of the enclosures in `closes`, if any, closing anything
+// left open inside it
+@(private="file")
+match_closer :: proc(pre_pass: ^PrePass, closes: bit_set[Enclosure], pos: shared.SignificantTokenIndex) {
+    stack := &pre_pass.enclosing
+
+    // a closer with nothing of its kind open closes nothing (so the stack isn't searched)
+    is_closing := false
+
+    for enclosure in closes {
+        if stack.enclosure_counts[enclosure] > 0 { is_closing = true }
+    }
+
+    if !is_closing { return }
+
+    #reverse for enclosure, j in stack.enclosures {
+        if enclosure in closes {
+            opener_pos := stack.opener_positions[j]
+
+            pre_pass.matched_delimiter_indices[opener_pos] = pos
+            pre_pass.matched_delimiter_indices[pos] = opener_pos
+
+            is_closer_line_start := pre_pass.token_list[pre_pass.significant_token_indices[pos - 1]].kind == ._Newline
+
+            if !pre_pass.is_guided && is_closer_line_start && stack.opener_indents[j] == pre_pass.indent { pre_pass.is_match_consistent_with_indentation[pre_pass.significant_token_indices[opener_pos]] = true }
+
+            truncate_enclosures(stack, j)
+
+            return
+        }
+    }
 }
 
 // Returns whether every opener of a delimited region has a closer
@@ -231,6 +304,55 @@ is_every_opener_closed :: proc(token_list: []shared.Token, significant_token_ind
     is = true
 
     return
+}
+
+// Returns whether the innermost enclosure on `stack` is a list or a group (`( )`, `[ ]` or a brace literal)
+@(private="file")
+is_in_list_or_group :: proc(stack: ^EnclosureStack) -> (is: bool) {
+    assert(stack.enclosure_counts[._Interpolation] == 0, "an interpolation is still open at a newline")
+
+    is = len(stack.enclosures) > 0 && stack.enclosures[len(stack.enclosures) - 1] != ._Brace_Block
+
+    return
+}
+
+// What a token is inside, innermost last, with the opener of each
+@(private="file")
+EnclosureStack :: struct {
+    enclosures: [dynamic]Enclosure,                          // The enclosures a token is inside, innermost last
+    opener_positions: [dynamic]shared.SignificantTokenIndex, // The position of the opener of each of `enclosures`
+    opener_indents: [dynamic]i32,                            // The indentation of the line of the opener of each of `enclosures`
+    enclosure_counts: [Enclosure]int,                        // How many of each enclosure `enclosures` holds
+}
+
+// Pushes an enclosure onto the stack, with the position and line indentation of its opener (counting it in
+// `enclosure_counts`)
+@(private="file")
+push_enclosure :: proc(stack: ^EnclosureStack, enclosure: Enclosure, opener_pos: shared.SignificantTokenIndex, opener_indent: i32) {
+    append(&stack.enclosures, enclosure)
+    append(&stack.opener_positions, opener_pos)
+    append(&stack.opener_indents, opener_indent)
+
+    stack.enclosure_counts[enclosure] += 1
+}
+
+// Truncates the stack to its first `length` enclosures, with the position and line indentation of each one's opener
+// (subtracting those removed from `enclosure_counts`)
+@(private="file")
+truncate_enclosures :: proc(stack: ^EnclosureStack, length: int) {
+    for enclosure in stack.enclosures[length:] { stack.enclosure_counts[enclosure] -= 1 }
+
+    resize(&stack.enclosures, length)
+    resize(&stack.opener_positions, length)
+    resize(&stack.opener_indents, length)
+}
+
+// Frees everything `stack` owns
+@(private="file")
+delete_enclosure_stack :: proc(stack: ^EnclosureStack) {
+    delete(stack.enclosures)
+    delete(stack.opener_positions)
+    delete(stack.opener_indents)
 }
 
 // What a token can be inside, for deciding whether a newline ends a line (the delimited regions, and interpolations
