@@ -19,13 +19,13 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     x_index := 0
     base_start := 0
 
-    if !has_prefix { part_base = 10 }
+    if !has_prefix { part_base = ._Decimal }
 
     i := has_prefix ? 2 : 0
 
     for i < len(text) {
         char := text[i]
-        pos := i32(start + i)
+        pos := shared.ByteOffset(start + i)
 
         if char == '_' {
             if digit_count == 0 {
@@ -58,7 +58,7 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
         }
 
         if separator_start != -1 {
-            append(&lexer.diagnostics, shared.Diagnostic_NumberSeparator { token_index = lexer.token_index, pos = i32(start + separator_start) })
+            append(&lexer.diagnostics, shared.Diagnostic_NumberSeparator { token_index = lexer.token_index, pos = shared.ByteOffset(start + separator_start) })
 
             return
         }
@@ -86,7 +86,7 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
                 }
 
                 part = ._Base
-                part_base = 10
+                part_base = ._Decimal
                 x_index = i
                 base_start = i + 1
             case 'p', 'P':
@@ -103,7 +103,7 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
                 }
 
                 if !is_scale_base_valid(text[base_start:i]) {
-                    append(&lexer.diagnostics, shared.Diagnostic_NumberBase { token_index = lexer.token_index, pos = i32(start + base_start) })
+                    append(&lexer.diagnostics, shared.Diagnostic_NumberBase { token_index = lexer.token_index, pos = shared.ByteOffset(start + base_start) })
 
                     return
                 }
@@ -118,13 +118,13 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     }
 
     if separator_start != -1 {
-        append(&lexer.diagnostics, shared.Diagnostic_NumberSeparator { token_index = lexer.token_index, pos = i32(start + separator_start) })
+        append(&lexer.diagnostics, shared.Diagnostic_NumberSeparator { token_index = lexer.token_index, pos = shared.ByteOffset(start + separator_start) })
     }
     else if digit_count == 0 {
-        append(&lexer.diagnostics, shared.Diagnostic_NumberNoDigits { token_index = lexer.token_index, pos = i32(lexer.pos), base = part_base })
+        append(&lexer.diagnostics, shared.Diagnostic_NumberNoDigits { token_index = lexer.token_index, pos = shared.ByteOffset(lexer.pos), base = part_base })
     }
     else if part == ._Base {
-        append(&lexer.diagnostics, shared.Diagnostic_NumberNoPower { token_index = lexer.token_index, pos = i32(start + x_index) })
+        append(&lexer.diagnostics, shared.Diagnostic_NumberNoPower { token_index = lexer.token_index, pos = shared.ByteOffset(start + x_index) })
     }
 }
 

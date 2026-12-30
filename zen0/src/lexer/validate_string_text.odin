@@ -12,7 +12,7 @@ validate_string_text :: proc(lexer: ^Lexer, start: int) {
     for i := 0; i < len(text); i += 1 {
         if text[i] != '\\' { continue }
 
-        pos := i32(start + i)
+        pos := shared.ByteOffset(start + i)
 
         if i + 1 >= len(text) {
             append(&lexer.diagnostics, shared.Diagnostic_StringEscape { token_index = lexer.token_index, pos = pos })
@@ -36,10 +36,10 @@ validate_string_text :: proc(lexer: ^Lexer, start: int) {
 
                 digits_start := i
 
-                for i < len(text) && is_digit_of_base(text[i], 16) { i += 1 }
+                for i < len(text) && is_digit_of_base(text[i], ._Hex) { i += 1 }
 
                 if i >= len(text) || text[i] != '}' {
-                    append(&lexer.diagnostics, shared.Diagnostic_StringUnicodeCloser { token_index = lexer.token_index, pos = i32(start + i) })
+                    append(&lexer.diagnostics, shared.Diagnostic_StringUnicodeCloser { token_index = lexer.token_index, pos = shared.ByteOffset(start + i) })
 
                     return
                 }

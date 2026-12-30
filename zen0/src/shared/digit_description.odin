@@ -1,18 +1,16 @@
 package zen0__shared
 
 // Returns how a digit of `base` reads in a message
-digit_description :: proc(base: u8) -> (description: string) {
+digit_description :: proc(base: DigitBase) -> (description: string) {
     switch base {
-        case 2:
+        case ._Binary:
             description = "a binary digit"
-        case 8:
+        case ._Octal:
             description = "an octal digit"
-        case 10:
+        case ._Decimal:
             description = "a decimal digit"
-        case 16:
+        case ._Hex:
             description = "a hex digit"
-        case:
-            panic("no such number base")
     }
 
     return

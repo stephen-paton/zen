@@ -4,5 +4,5 @@ package zen0__shared
 Diagnostic_NumberNoDigits :: struct {
     token_index: TokenIndex, // The number
     pos: ByteOffset,         // Where the digits should start
-    base: u8,                // The base of the part (2, 8, 10 or 16)
+    base: DigitBase,         // The base of the part
 }

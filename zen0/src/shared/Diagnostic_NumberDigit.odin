@@ -4,5 +4,5 @@ package zen0__shared
 Diagnostic_NumberDigit :: struct {
     token_index: TokenIndex, // The number
     pos: ByteOffset,         // The character
-    base: u8,                // The base of the part it's in (2, 8, 10 or 16)
+    base: DigitBase,         // The base of the part it's in
 }
