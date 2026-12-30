@@ -27,11 +27,11 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                 append(&kinds, event.kind)
 
                 {
-                    j := i
+                    j := EventIndex(i)
                     distance := event.forward_parent_distance
 
                     for distance != 0 {
-                        j += distance
+                        j += EventIndex(distance)
 
                         parent := parser.events[j].(Event_Start)
 

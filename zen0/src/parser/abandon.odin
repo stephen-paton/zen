@@ -6,5 +6,5 @@ abandon :: proc(parser: ^Parser, marker: Marker) {
     if child_index, is_preceding := marker.forward_child_event_index.?; is_preceding { (&parser.events[child_index].(Event_Start)).forward_parent_distance = 0 }
 
     // remove the node ONLY if it is safe to do so (it is the last item), otherwise leave it as a tombstone
-    if marker.event_index == len(parser.events) - 1 { pop(&parser.events) }
+    if marker.event_index == EventIndex(len(parser.events) - 1) { pop(&parser.events) }
 }

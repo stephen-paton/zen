@@ -4,7 +4,7 @@ package zen0__parser
 precede :: proc(parser: ^Parser, completed: CompletedMarker) -> (marker: Marker) {
     marker = start(parser)
 
-    (&parser.events[completed.event_index].(Event_Start)).forward_parent_distance = marker.event_index - completed.event_index
+    (&parser.events[completed.event_index].(Event_Start)).forward_parent_distance = EventDistance(marker.event_index - completed.event_index)
 
     marker.forward_child_event_index = completed.event_index
 
