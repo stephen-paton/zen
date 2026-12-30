@@ -13,5 +13,5 @@ Parser :: struct {
     closer_pos: Maybe(shared.SignificantTokenIndex),           // The position of the closer of the innermost delimited region around the parser, if it has one (so no other closer ends anything in it)
     is_newline_blind: bool,                                    // Whether newlines mean nothing where the parser is (inside a group), so it looks past them
     events: [dynamic]Event,                                    // What the parser has recorded so far (turned into the tree by `build_tree`)
-    error_token_indices: [dynamic]shared.TokenIndex,           // The tokens that already have a diagnostic (so none gets a second)
+    last_reported_error_token_index: Maybe(shared.TokenIndex), // The token of the last error reported, if any (none is reported at or before it)
 }
