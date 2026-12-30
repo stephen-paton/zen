@@ -29,6 +29,14 @@ test_significant_tokens_string :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
+    // inside a run of newlines too (so the line after it can continue the one before it)
+    expect_significant(t, "a\n@raw\n+ b", {
+        { kind = ._Identifier_Value, text = "a" },
+        { kind = ._Plus, text = "+" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._EOF, text = "" }
+    })
+
     // a placed `@raw` is significant
     expect_significant(t, "@raw |\"a", {
         { kind = ._Keyword_Raw, text = "@raw" },
@@ -52,7 +60,6 @@ test_significant_tokens_string :: proc(t: ^testing.T) {
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._String_Line, text = "|\"" },
         { kind = ._String_Text, text = "b" },
-        { kind = ._Newline, text = "\n" },
         { kind = ._Newline, text = "\n" },
         { kind = ._String_Line, text = "|\"" },
         { kind = ._String_Text, text = "d" },

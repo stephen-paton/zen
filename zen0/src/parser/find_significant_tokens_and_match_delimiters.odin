@@ -23,6 +23,9 @@ import "../shared"
 // before (so a missing `}` is blamed on the opener whose lines it belongs to, and the declarations after it still
 // parse)
 //
+// A run of newlines (with any trivia between them) that the parser sees is seen as its first newline, the rest
+// treated as trivia (so the parser passes the run in one step, however long it is)
+//
 // A run of newlines (with any trivia between them) that ends where an infix token starts is treated as trivia (the line
 // continues the one before it, so `total := price` then a line starting `+ tax` is one line), unless a blank line lies
 // in the run (comment lines don't stop it)
@@ -91,7 +94,7 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
 
                 end := i + 1
 
-                for end < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline) { end += 1 }
+                for end < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline || (token_list[end].kind == ._Keyword_Raw && !is_raw_placed(token_list, shared.TokenIndex(end)))) { end += 1 }
 
                 is_in_list_or_group := len(enclosing) > 0 && enclosing[len(enclosing) - 1] != ._Brace_Block
                 is_unbroken := end < len(token_list) && !has_blank_line(token_list, shared.TokenIndex(i), shared.TokenIndex(end))
@@ -111,15 +114,16 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
                 is_line_start = true
                 line_break_pos = shared.SignificantTokenIndex(len(significant_token_indices))
 
-                for j in i..<end {
-                    if token_list[j].kind == ._Newline {
-                        append(&significant_token_indices, shared.TokenIndex(j))
-                        append(&matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
-                        append(&implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
+                append(&significant_token_indices, shared.TokenIndex(i))
+                append(&matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
+                append(&implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
 
-                        if end < len(token_list) { indent = token_list[end].start - token_list[j + 1].start }
-                    }
-                }
+                // the next line's indentation is measured from the run's last newline
+                last := end - 1
+
+                for token_list[last].kind != ._Newline { last -= 1 }
+
+                if end < len(token_list) { indent = token_list[end].start - token_list[last + 1].start }
 
                 // a newline inside a list or a group doesn't stop a `{` straight after `@block` or `@do` from opening a
                 // block

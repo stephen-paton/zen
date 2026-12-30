@@ -27,9 +27,17 @@ test_significant_tokens :: proc(t: ^testing.T) {
         { kind = ._EOF, text = "" }
     })
 
+    // a run of newlines is seen as its first newline
     expect_significant(t, "a\n\nb", {
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
+        { kind = ._Identifier_Value, text = "b" },
+        { kind = ._EOF, text = "" }
+    })
+
+    // with any trivia between them
+    expect_significant(t, "a\n  |- c\n\nb", {
+        { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._EOF, text = "" }

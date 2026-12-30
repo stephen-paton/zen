@@ -79,7 +79,6 @@ test_significant_tokens_continuation :: proc(t: ^testing.T) {
     expect_significant(t, "a\n\n+ b", {
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
-        { kind = ._Newline, text = "\n" },
         { kind = ._Plus, text = "+" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._EOF, text = "" }

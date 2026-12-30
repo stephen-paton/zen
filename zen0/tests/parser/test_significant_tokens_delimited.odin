@@ -30,7 +30,6 @@ test_significant_tokens_delimited :: proc(t: ^testing.T) {
         { kind = ._Delimiter_Opener_Paren, text = "(" },
         { kind = ._Identifier_Value, text = "a" },
         { kind = ._Newline, text = "\n" },
-        { kind = ._Newline, text = "\n" },
         { kind = ._Comma, text = "," },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._Delimiter_Closer_Paren, text = ")" },
@@ -41,7 +40,6 @@ test_significant_tokens_delimited :: proc(t: ^testing.T) {
     expect_significant(t, "{ a\n\nb }", {
         { kind = ._Delimiter_Opener_Brace, text = "{" },
         { kind = ._Identifier_Value, text = "a" },
-        { kind = ._Newline, text = "\n" },
         { kind = ._Newline, text = "\n" },
         { kind = ._Identifier_Value, text = "b" },
         { kind = ._Delimiter_Closer_Brace, text = "}" },
