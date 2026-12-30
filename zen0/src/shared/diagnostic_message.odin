@@ -52,7 +52,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             if found.kind == ._Newline || found.kind == ._EOF { write_token_kind_text(&builder, found.kind) }
             else {
                 strings.write_string(&builder, "`")
-                strings.write_string(&builder, token_text(src, found))
+                strings.write_string(&builder, slice_token_text(src, token_list, variant.token_index))
                 strings.write_string(&builder, "`")
             }
 
@@ -75,9 +75,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
 
             message = strings.concatenate({ "expected ", digit_description(variant.base), " after `", src[variant.pos - before_length:variant.pos], "`" }, allocator)
         case Diagnostic_NumberNoPower:
-            number := token_list[variant.token_index]
-
-            message = strings.concatenate({ "`", src[variant.pos:number.start + number.length], "` needs `p` and a power" }, allocator)
+            message = strings.concatenate({ "`", src[variant.pos:token_list[variant.token_index + 1].start], "` needs `p` and a power" }, allocator)
         case Diagnostic_NumberNoBase:
             message = strings.concatenate({ "`", src[variant.pos:variant.pos + 1], "` needs `x` and a base before it" }, allocator)
         case Diagnostic_NumberPoint:
@@ -91,8 +89,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
         case Diagnostic_InterpolationUnclosed:
             message = strings.clone("`@(` has no closing `)`", allocator)
         case Diagnostic_StringEscape:
-            text := token_list[variant.token_index]
-            text_end := text.start + text.length
+            text_end := token_list[variant.token_index + 1].start
 
             if variant.pos + 1 >= text_end { message = strings.clone("`\\` has nothing after it", allocator) }
             else {

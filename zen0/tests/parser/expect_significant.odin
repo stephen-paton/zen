@@ -23,6 +23,6 @@ expect_significant :: proc(t: ^testing.T, src: string, expected: []ExpectedToken
         token := token_list[significant_token_indices[i]]
 
         testing.expect_value(t, token.kind, expected[i].kind, loc)
-        testing.expect_value(t, shared.token_text(src, token), expected[i].text, loc)
+        testing.expect_value(t, shared.slice_token_text(src, token_list[:], significant_token_indices[i]), expected[i].text, loc)
     }
 }

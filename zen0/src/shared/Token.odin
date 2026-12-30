@@ -4,5 +4,4 @@ package zen0__shared
 Token :: struct {
     kind: TokenKind,   // The token's kind
     start: ByteOffset, // The byte offset where the token starts
-    length: i32,       // The token's length in bytes
 }

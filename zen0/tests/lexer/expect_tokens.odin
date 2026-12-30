@@ -17,6 +17,6 @@ expect_tokens :: proc(t: ^testing.T, src: string, expected: []ExpectedToken, loc
 
     for i in 0..<min(len(token_list), len(expected)) {
         testing.expect_value(t, token_list[i].kind, expected[i].kind, loc)
-        testing.expect_value(t, shared.token_text(src, token_list[i]), expected[i].text, loc)
+        testing.expect_value(t, shared.slice_token_text(src, token_list[:], shared.TokenIndex(i)), expected[i].text, loc)
     }
 }

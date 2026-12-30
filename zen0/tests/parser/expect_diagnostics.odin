@@ -16,6 +16,6 @@ expect_diagnostics :: proc(t: ^testing.T, src: string, token_list: []shared.Toke
         defer delete(message)
 
         testing.expect_value(t, message, expected[i].message, loc)
-        testing.expect_value(t, shared.token_text(src, token_list[diagnostic_token_index(diagnostic)]), expected[i].at, loc)
+        testing.expect_value(t, shared.slice_token_text(src, token_list, diagnostic_token_index(diagnostic)), expected[i].at, loc)
     }
 }

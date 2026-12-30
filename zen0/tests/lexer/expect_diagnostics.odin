@@ -23,9 +23,7 @@ expect_diagnostics :: proc(t: ^testing.T, src: string, expected: []ExpectedDiagn
         testing.expect_value(t, message, expected[i].message, loc)
 
         token_index, pos := diagnostic_location(diagnostic, token_list[:])
-        token := token_list[token_index]
-
-        testing.expect_value(t, shared.token_text(src, token), expected[i].token, loc)
-        testing.expect_value(t, src[pos:token.start + token.length], expected[i].at, loc)
+        testing.expect_value(t, shared.slice_token_text(src, token_list[:], token_index), expected[i].token, loc)
+        testing.expect_value(t, src[pos:token_list[token_index + 1].start], expected[i].at, loc)
     }
 }

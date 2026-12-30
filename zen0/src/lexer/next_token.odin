@@ -16,7 +16,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
         if _, is_string := lexer.modes[len(lexer.modes) - 1].(LexerMode_String); is_string {
             string_kind := next_string_token(lexer)
 
-            token = { kind = string_kind, start = shared.ByteOffset(start), length = i32(lexer.pos - start) }
+            token = { kind = string_kind, start = shared.ByteOffset(start) }
 
             return
         }
@@ -25,7 +25,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
     if lexer.pos >= len(lexer.src) {
         track_raw(lexer, ._EOF)
 
-        token = { kind = ._EOF, start = shared.ByteOffset(start), length = 0 }
+        token = { kind = ._EOF, start = shared.ByteOffset(start) }
 
         return
     }
@@ -205,7 +205,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
     track_raw(lexer, kind)
 
-    token = { kind = kind, start = shared.ByteOffset(start), length = i32(lexer.pos - start) }
+    token = { kind = kind, start = shared.ByteOffset(start) }
 
     return
 }

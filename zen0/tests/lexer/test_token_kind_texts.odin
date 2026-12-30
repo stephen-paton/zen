@@ -19,7 +19,7 @@ test_token_kind_texts :: proc(t: ^testing.T) {
 
         first := token_list[0]
 
-        testing.expectf(t, first.kind == kind && int(first.length) == len(spelling.spelling), "`%s` lexes to %v, not %v", spelling.spelling, first.kind, kind)
+        testing.expectf(t, first.kind == kind && shared.slice_token_text(spelling.spelling, token_list[:], 0) == spelling.spelling, "`%s` lexes to %v, not %v", spelling.spelling, first.kind, kind)
     }
 
     // and those, inside a string with an interpolation
@@ -34,8 +34,8 @@ test_token_kind_texts :: proc(t: ^testing.T) {
 
         is_found := false
 
-        for token in token_list {
-            if token.kind == kind { is_found = shared.token_text(src, token) == spelling }
+        for token, i in token_list {
+            if token.kind == kind { is_found = shared.slice_token_text(src, token_list[:], shared.TokenIndex(i)) == spelling }
         }
 
         testing.expectf(t, is_found, "`%s` doesn't lex to %v in `%s`", spelling, kind, src)

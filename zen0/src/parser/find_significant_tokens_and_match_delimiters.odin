@@ -117,7 +117,7 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
                         append(&matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
                         append(&implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
 
-                        if end < len(token_list) { indent = token_list[end].start - (token_list[j].start + token_list[j].length) }
+                        if end < len(token_list) { indent = token_list[end].start - token_list[j + 1].start }
                     }
                 }
 

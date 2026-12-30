@@ -26,7 +26,7 @@ expect_docs :: proc(t: ^testing.T, src: string, expected: []ExpectedDoc, expecte
         doc := tree.docs[i]
         node := tree.nodes[doc.node_index]
 
-        testing.expect_value(t, shared.token_text(src, fixture.token_list[doc.token_index]), expected[i].comment, loc)
+        testing.expect_value(t, shared.slice_token_text(src, fixture.token_list[:], doc.token_index), expected[i].comment, loc)
         testing.expect_value(t, node.kind, expected[i].kind, loc)
         testing.expect_value(t, node_text(src, fixture.token_list[:], node), expected[i].text, loc)
     }
