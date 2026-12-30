@@ -144,6 +144,60 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "b" },
     }, { { message = "`)` has no opening `(`", at = ")" } })
 
+    // and recovery skips one as it skips any other token, so a body after it still parses
+    expect_file(t, "x :: @if a } b @do { c }", {
+        { depth = 0, kind = ._File, text = "x :: @if a } b @do { c }" },
+        { depth = 1, kind = ._Declaration, text = "x :: @if a } b @do { c }" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._If, text = "@if a } b @do { c }" },
+        { depth = 3, kind = ._Branch_If, text = "@if a } b @do { c }" },
+        { depth = 4, kind = ._Name_Referenced, text = "a" },
+        { depth = 4, kind = ._Error, text = "} b" },
+        { depth = 4, kind = ._Body, text = "@do { c }" },
+        { depth = 5, kind = ._Name_Referenced, text = "c" },
+    }, { { message = "`}` has no opening `{`", at = "}" } })
+
+    expect_file(t, "x :: @for a } @in xs @do { b }", {
+        { depth = 0, kind = ._File, text = "x :: @for a } @in xs @do { b }" },
+        { depth = 1, kind = ._Declaration, text = "x :: @for a } @in xs @do { b }" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._Loop_For, text = "@for a } @in xs @do { b }" },
+        { depth = 3, kind = ._Branch_For, text = "@for a } @in xs @do { b }" },
+        { depth = 4, kind = ._Name_Declared, text = "a" },
+        { depth = 4, kind = ._Error, text = "}" },
+        { depth = 4, kind = ._Name_Referenced, text = "xs" },
+        { depth = 4, kind = ._Body, text = "@do { b }" },
+        { depth = 5, kind = ._Name_Referenced, text = "b" },
+    }, { { message = "`}` has no opening `{`", at = "}" } })
+
+    expect_file(t, "x :: @for a @in xs } @do { b }", {
+        { depth = 0, kind = ._File, text = "x :: @for a @in xs } @do { b }" },
+        { depth = 1, kind = ._Declaration, text = "x :: @for a @in xs } @do { b }" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._Loop_For, text = "@for a @in xs } @do { b }" },
+        { depth = 3, kind = ._Branch_For, text = "@for a @in xs } @do { b }" },
+        { depth = 4, kind = ._Name_Declared, text = "a" },
+        { depth = 4, kind = ._Name_Referenced, text = "xs" },
+        { depth = 4, kind = ._Error, text = "}" },
+        { depth = 4, kind = ._Body, text = "@do { b }" },
+        { depth = 5, kind = ._Name_Referenced, text = "b" },
+    }, { { message = "`}` has no opening `{`", at = "}" } })
+
+    expect_file(t, "x :: (a : I32) -> } @do { b }", {
+        { depth = 0, kind = ._File, text = "x :: (a : I32) -> } @do { b }" },
+        { depth = 1, kind = ._Declaration, text = "x :: (a : I32) -> } @do { b }" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._Literal_Procedure, text = "(a : I32) -> } @do { b }" },
+        { depth = 3, kind = ._Signature, text = "(a : I32) -> }" },
+        { depth = 4, kind = ._Declaration, text = "a : I32" },
+        { depth = 5, kind = ._Name_Declared, text = "a" },
+        { depth = 5, kind = ._TypeAnnotation, text = "I32" },
+        { depth = 6, kind = ._Name_Referenced, text = "I32" },
+        { depth = 4, kind = ._Error, text = "}" },
+        { depth = 3, kind = ._Body, text = "@do { b }" },
+        { depth = 4, kind = ._Name_Referenced, text = "b" },
+    }, { { message = "`}` has no opening `{`", at = "}" } })
+
     // inside a matched delimited region only its own closer ends anything, so a stray closer is consumed as an error
     // and the region still ends at its own closer
     expect_expression(t, "f(a ] b)", {
