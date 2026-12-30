@@ -15,11 +15,13 @@ import "../shared"
 // A closer matches the innermost opener of its kind still open, and closes anything left open inside it, which then has
 // no closer; an interpolation, and anything left open inside it, ends with its line
 //
-// If that leaves an opener without a closer, the matching is redone, guided by indentation (so a file whose openers
-// all have closers is never affected, even with a stray closer in it): before each line, an opener on a line indented
+// If that leaves an opener without a closer, the matching is redone, guided by indentation (so a file whose openers all
+// have closers is never affected, even with a stray closer in it). Before each line, an opener on a line indented
 // deeper than it is left without a closer, and so is one on a line indented as deep, unless the line starts with its
-// closer; its delimited region ends before the newlines that end the line before (so a missing `}` is blamed on the
-// opener whose lines it belongs to, and the declarations after it still parse)
+// closer, or the opener's exact match is consistent with indentation (its closer starts a line indented as deep as its
+// line). An opener left without a closer this way has its delimited region end before the newlines that end the line
+// before (so a missing `}` is blamed on the opener whose lines it belongs to, and the declarations after it still
+// parse)
 //
 // A run of newlines (with any trivia between them) that ends where an infix token starts is treated as trivia (the line
 // continues the one before it, so `total := price` then a line starting `+ tax` is one line), unless a blank line lies
@@ -37,6 +39,11 @@ import "../shared"
 // A line's indentation is the bytes before its first token (so a tab counts as one), and a line continued by the next
 // keeps it
 find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token) -> (significant_token_indices: [dynamic]shared.TokenIndex, matched_delimiter_indices: [dynamic]shared.SignificantTokenIndex, implicit_region_ends: [dynamic]shared.SignificantTokenIndex) {
+    // for each opener (by token index), whether its exact match is consistent with indentation (its closer starts a
+    // line indented as deep as its line)
+    is_match_consistent_with_indentation := make([]bool, len(token_list))
+    defer delete(is_match_consistent_with_indentation)
+
     for is_guided in ([]bool { false, true }) {
         clear(&significant_token_indices)
         clear(&matched_delimiter_indices)
@@ -114,7 +121,8 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
                     }
                 }
 
-                // a newline inside a list or a group doesn't stop a `{` straight after `@block` or `@do` from opening a block
+                // a newline inside a list or a group doesn't stop a `{` straight after `@block` or `@do` from opening a
+                // block
                 if !is_in_list_or_group { previous = ._Newline }
 
                 i = end - 1
@@ -149,6 +157,8 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
                     if enclosing[innermost] == ._Interpolation || opener_indents[innermost] < indent { break }
 
                     if opener_indents[innermost] == indent && enclosing[innermost] in closes { break }
+
+                    if is_match_consistent_with_indentation[significant_token_indices[opener_positions[innermost]]] { break }
 
                     implicit_region_ends[opener_positions[innermost]] = line_break_pos
 
@@ -187,6 +197,8 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
                 if enclosure in closes {
                     matched_delimiter_indices[opener_positions[j]] = pos
                     matched_delimiter_indices[pos] = opener_positions[j]
+
+                    if !is_guided && token_list[significant_token_indices[pos - 1]].kind == ._Newline && opener_indents[j] == indent { is_match_consistent_with_indentation[significant_token_indices[opener_positions[j]]] = true }
 
                     resize(&enclosing, j)
                     resize(&opener_positions, j)

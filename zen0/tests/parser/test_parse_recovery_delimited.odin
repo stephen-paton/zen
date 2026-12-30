@@ -364,6 +364,26 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Literal_Number, text = "1" },
     }, { { message = "`(` has no closing `)`", at = "(" } })
 
+    // even when the lines inside it are indented no deeper than its own
+    expect_file(t, "f :: () @do {\n    x :: 1\n\ng :: {\n1,\n2\n}\n", {
+        { depth = 0, kind = ._File, text = "f :: () @do {\n    x :: 1\n\ng :: {\n1,\n2\n}\n" },
+        { depth = 1, kind = ._Declaration, text = "f :: () @do {\n    x :: 1" },
+        { depth = 2, kind = ._Name_Declared, text = "f" },
+        { depth = 2, kind = ._Literal_Procedure, text = "() @do {\n    x :: 1" },
+        { depth = 3, kind = ._Signature, text = "()" },
+        { depth = 3, kind = ._Body, text = "@do {\n    x :: 1" },
+        { depth = 4, kind = ._Declaration, text = "x :: 1" },
+        { depth = 5, kind = ._Name_Declared, text = "x" },
+        { depth = 5, kind = ._Literal_Number, text = "1" },
+        { depth = 1, kind = ._Declaration, text = "g :: {\n1,\n2\n}" },
+        { depth = 2, kind = ._Name_Declared, text = "g" },
+        { depth = 2, kind = ._Literal_Brace, text = "{\n1,\n2\n}" },
+        { depth = 3, kind = ._Unsettled_BraceListItem, text = "1" },
+        { depth = 4, kind = ._Literal_Number, text = "1" },
+        { depth = 3, kind = ._Unsettled_BraceListItem, text = "2" },
+        { depth = 4, kind = ._Literal_Number, text = "2" },
+    }, { { message = "`{` has no closing `}`", at = "{" } })
+
     // without a closer, a list ends at the first token that can't continue it (where the closer most likely belongs),
     // so what follows on the line still parses
     expect_file(t, "square :: (x : I32 -> I32 @do {\n    @return x * x\n}\n", {
