@@ -149,6 +149,8 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
             write_token_kind_text(&builder, opener)
 
             message = strings.to_string(builder)
+        case Diagnostic_NestingTooDeep:
+            message = strings.clone("expression is nested too deeply", allocator)
     }
 
     return

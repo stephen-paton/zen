@@ -25,4 +25,5 @@ Diagnostic :: union #no_nil {
     Diagnostic_ArgumentMisplaced,
     Diagnostic_DelimiterUnclosed,
     Diagnostic_DelimiterUnopened,
+    Diagnostic_NestingTooDeep,
 }

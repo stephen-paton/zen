@@ -12,6 +12,7 @@ Parser :: struct {
     end_pos: Maybe(shared.SignificantTokenIndex),              // Where what is being parsed ends (an interpolation, or a delimited region's contents), from which the parser sees the end of the file
     closer_pos: Maybe(shared.SignificantTokenIndex),           // The position of the closer of the innermost delimited region around the parser, if it has one (so no other closer ends anything in it)
     is_newline_blind: bool,                                    // Whether newlines mean nothing where the parser is (inside a group), so it looks past them
+    nesting_depth: int,                                        // How many expressions the parser is nested inside
     events: [dynamic]Event,                                    // What the parser has recorded so far (turned into the tree by `build_tree`)
     diagnostics: [dynamic]shared.Diagnostic,                   // The diagnostics reported so far, in the order found (moved into the tree by `build_tree`)
     last_reported_error_token_index: Maybe(shared.TokenIndex), // The token of the last error reported, if any (none is reported at or before it)

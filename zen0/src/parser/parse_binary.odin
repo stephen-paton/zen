@@ -1,5 +1,7 @@
 package zen0__parser
 
+import "../shared"
+
 // Parses an operand followed by any number of binary operators that bind at least as tightly as `min_power`, each with
 // the operand after it
 //
@@ -7,7 +9,25 @@ package zen0__parser
 //
 // Each operation is completed only once its right side is parsed, so an unsettled right side (see `parse_arithmetic`)
 // leaves it ungrouped
+//
+// Every expression nested in another passes through here, so this is where nesting is limited (one nested deeper than
+// `NESTING_DEPTH_MAX` is reported and skipped, up to the end of its line or a `,`)
 parse_binary :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
+    parser.nesting_depth += 1
+    defer parser.nesting_depth -= 1
+
+    // an expression past the limit is reported and skipped (so no input can run the parser out of stack)
+    if parser.nesting_depth > NESTING_DEPTH_MAX {
+        pass_blind_newlines(parser)
+
+        token_index := parser.significant_token_indices[parser.pos]
+
+        record_error(parser, shared.Diagnostic_NestingTooDeep { token_index = token_index }, token_index)
+        recover(parser, NESTING_RECOVERY)
+
+        return
+    }
+
     completed, shape, ok, unsettled = parse_prefix(parser)
 
     if !ok || unsettled { return }

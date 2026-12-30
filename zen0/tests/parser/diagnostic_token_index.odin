@@ -51,6 +51,8 @@ diagnostic_token_index :: proc(diagnostic: shared.Diagnostic) -> (token_index: s
             token_index = variant.token_index
         case shared.Diagnostic_DelimiterUnopened:
             token_index = variant.token_index
+        case shared.Diagnostic_NestingTooDeep:
+            token_index = variant.token_index
     }
 
     return
