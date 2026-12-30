@@ -10,7 +10,7 @@ import "../shared"
 peek :: proc(parser: ^Parser, offset: int) -> (kind: shared.TokenKind) {
     kind = ._EOF
 
-    end := len(parser.significant_indices)
+    end := shared.SignificantTokenIndex(len(parser.significant_token_indices))
 
     if end_pos, has_end := parser.end_pos.?; has_end { end = end_pos }
 
@@ -18,7 +18,7 @@ peek :: proc(parser: ^Parser, offset: int) -> (kind: shared.TokenKind) {
     remaining := offset
 
     for pos := parser.pos; pos < end; pos += 1 {
-        pos_kind := parser.token_list[parser.significant_indices[pos]].kind
+        pos_kind := parser.token_list[parser.significant_token_indices[pos]].kind
 
         if parser.is_newline_blind && pos_kind == ._Newline { continue }
 

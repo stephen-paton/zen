@@ -4,7 +4,7 @@ import "../../src/shared"
 
 // Returns the token and the position `diagnostic` points at (the token's start, for a diagnostic without a position of
 // its own)
-diagnostic_location :: proc(diagnostic: shared.Diagnostic, token_list: []shared.Token) -> (token_index: i32, pos: i32) {
+diagnostic_location :: proc(diagnostic: shared.Diagnostic, token_list: []shared.Token) -> (token_index: shared.TokenIndex, pos: shared.ByteOffset) {
     switch variant in diagnostic {
         case shared.Diagnostic_Expected:
             token_index = variant.token_index

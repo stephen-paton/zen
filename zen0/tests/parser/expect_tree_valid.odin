@@ -17,17 +17,17 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
     root := tree.nodes[0]
 
     testing.expect_value(t, root.token_start, 0, loc)
-    testing.expect_value(t, root.token_end, i32(len(token_list)), loc)
-    testing.expect_value(t, root.subtree_end, i32(len(tree.nodes)), loc)
+    testing.expect_value(t, root.token_end, shared.TokenIndex(len(token_list)), loc)
+    testing.expect_value(t, root.subtree_end, shared.NodeIndex(len(tree.nodes)), loc)
 
     for node, i in tree.nodes {
         testing.expect(t, node.token_start <= node.token_end, "node range is reversed", loc = loc)
-        testing.expect(t, int(node.subtree_end) > i && int(node.subtree_end) <= len(tree.nodes), "node subtree out of bounds", loc = loc)
+        testing.expect(t, node.subtree_end > shared.NodeIndex(i) && node.subtree_end <= shared.NodeIndex(len(tree.nodes)), "node subtree out of bounds", loc = loc)
 
         previous_end := node.token_start
-        child := i + 1
+        child := shared.NodeIndex(i + 1)
 
-        for child < int(node.subtree_end) {
+        for child < node.subtree_end {
             c := tree.nodes[child]
 
             testing.expect(t, c.token_start >= previous_end, "child starts before its previous sibling ends", loc = loc)
@@ -35,13 +35,13 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
             testing.expect(t, c.subtree_end <= node.subtree_end, "child subtree escapes its parent", loc = loc)
 
             previous_end = c.token_end
-            child = int(c.subtree_end)
+            child = c.subtree_end
         }
 
         if i == 0 || node.token_start == node.token_end { continue }
 
-        testing.expect(t, !is_edge_unseen(token_list, int(node.token_start)), "node begins with a newline or trivia", loc = loc)
-        testing.expect(t, !is_edge_unseen(token_list, int(node.token_end) - 1), "node ends with a newline or trivia", loc = loc)
+        testing.expect(t, !is_edge_unseen(token_list, node.token_start), "node begins with a newline or trivia", loc = loc)
+        testing.expect(t, !is_edge_unseen(token_list, node.token_end - 1), "node ends with a newline or trivia", loc = loc)
     }
 
     for diagnostic, i in tree.diagnostics {
@@ -58,7 +58,7 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
 
 // Returns whether the token at `token_index` may not sit at a node's edge (a newline, trivia, or a misplaced `@raw`)
 @(private="file")
-is_edge_unseen :: proc(token_list: []shared.Token, token_index: int) -> (is: bool) {
+is_edge_unseen :: proc(token_list: []shared.Token, token_index: shared.TokenIndex) -> (is: bool) {
     kind := token_list[token_index].kind
 
     is = kind == ._Newline || parser.is_trivia(kind) || (kind == ._Keyword_Raw && !parser.is_raw_placed(token_list, token_index))

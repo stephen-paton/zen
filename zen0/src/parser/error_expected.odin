@@ -12,13 +12,13 @@ error_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {}, 
     assert(tokens != {} || categories != {}, "expected nothing")
 
     pos := parser.pos
-    end := len(parser.significant_indices)
+    end := shared.SignificantTokenIndex(len(parser.significant_token_indices))
 
     if end_pos, has_end := parser.end_pos.?; has_end { end = end_pos }
 
-    for parser.is_newline_blind && pos < end && parser.token_list[parser.significant_indices[pos]].kind == ._Newline { pos += 1 }
+    for parser.is_newline_blind && pos < end && parser.token_list[parser.significant_token_indices[pos]].kind == ._Newline { pos += 1 }
 
-    token_index := parser.significant_indices[pos]
+    token_index := parser.significant_token_indices[pos]
 
     if is_stray_closer(parser, pos) { record_error(parser, shared.Diagnostic_DelimiterUnopened { token_index = token_index }, token_index) }
     else { record_error(parser, shared.Diagnostic_Expected { tokens = tokens, categories = categories, token_index = token_index }, token_index) }

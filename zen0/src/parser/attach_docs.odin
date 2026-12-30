@@ -13,33 +13,33 @@ import "../shared"
 // Where several items start or end at the same token (which only happens after an error, such as an unclosed brace),
 // the innermost one is documented
 attach_docs :: proc(tree: ^shared.Tree, token_list: []shared.Token) {
-    // the innermost item starting at, and ending just after, each token (or -1)
-    starting := make([]i32, len(token_list))
+    // the innermost item starting at, and ending just after, each token (or `NODE_INDEX_NONE`)
+    starting := make([]shared.NodeIndex, len(token_list))
     defer delete(starting)
 
-    ending := make([]i32, len(token_list))
+    ending := make([]shared.NodeIndex, len(token_list))
     defer delete(ending)
 
     for i in 0..<len(token_list) {
-        starting[i] = -1
-        ending[i] = -1
+        starting[i] = NODE_INDEX_NONE
+        ending[i] = NODE_INDEX_NONE
     }
 
-    first_item_start := i32(len(token_list))
+    first_item_start := shared.TokenIndex(len(token_list))
 
     // in preorder, so an inner item overwrites any outer one at the same token
     for node, i in tree.nodes {
         if !is_item(node.kind) { continue }
 
-        starting[node.token_start] = i32(i)
-        ending[node.token_end - 1] = i32(i)
+        starting[node.token_start] = shared.NodeIndex(i)
+        ending[node.token_end - 1] = shared.NodeIndex(i)
 
         first_item_start = min(first_item_start, node.token_start)
     }
 
     for token, i in token_list {
-        token_index := i32(i)
-        node_index := i32(-1)
+        token_index := shared.TokenIndex(i)
+        node_index := NODE_INDEX_NONE
 
         #partial switch token.kind {
             case ._Comment_Doc_File:
@@ -65,7 +65,7 @@ attach_docs :: proc(tree: ^shared.Tree, token_list: []shared.Token) {
                 continue
         }
 
-        if node_index == -1 {
+        if node_index == NODE_INDEX_NONE {
             append(&tree.diagnostics, shared.Diagnostic_DocOrphan { token_index = token_index })
 
             continue

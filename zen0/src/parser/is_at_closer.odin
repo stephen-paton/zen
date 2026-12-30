@@ -9,7 +9,7 @@ is_at_closer :: proc(parser: ^Parser) -> (is: bool) {
 
     pos := parser.pos
 
-    for parser.is_newline_blind && pos < closer && parser.token_list[parser.significant_indices[pos]].kind == ._Newline { pos += 1 }
+    for parser.is_newline_blind && pos < closer && parser.token_list[parser.significant_token_indices[pos]].kind == ._Newline { pos += 1 }
 
     is = pos == closer
 

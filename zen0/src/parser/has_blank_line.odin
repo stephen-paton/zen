@@ -5,7 +5,7 @@ import "../shared"
 // Returns whether a blank line (one holding nothing but whitespace) lies between `start` and `end` in `token_list`
 //
 // A line holding a comment is not blank
-has_blank_line :: proc(token_list: []shared.Token, start: int, end: int) -> (has: bool) {
+has_blank_line :: proc(token_list: []shared.Token, start: shared.TokenIndex, end: shared.TokenIndex) -> (has: bool) {
     // whether the line being read has held only whitespace since its newline (false until a newline is reached)
     is_blank := false
 

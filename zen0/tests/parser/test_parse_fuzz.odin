@@ -78,10 +78,10 @@ test_parse_fuzz :: proc(t: ^testing.T) {
 
             expect_tree_valid(t, fixture.token_list[:], &tree)
 
-            unclosed_counts: map[i32]int
+            unclosed_counts: map[shared.TokenIndex]int
             defer delete(unclosed_counts)
 
-            unopened_counts: map[i32]int
+            unopened_counts: map[shared.TokenIndex]int
             defer delete(unopened_counts)
 
             for diagnostic in tree.diagnostics {
@@ -93,9 +93,9 @@ test_parse_fuzz :: proc(t: ^testing.T) {
                 }
             }
 
-            for token_index, pos in fixture.significant_indices[:p.pos] {
+            for token_index, pos in fixture.significant_token_indices[:p.pos] {
                 kind := fixture.token_list[token_index].kind
-                expected_count := 1 if fixture.closers[pos] < 0 else 0
+                expected_count := 1 if fixture.matched_delimiter_indices[pos] == parser.SIGNIFICANT_TOKEN_INDEX_NONE else 0
 
                 if kind in parser.DELIMITER_OPENERS {
                     testing.expectf(t, unclosed_counts[token_index] == expected_count, "an opener is reported %d times, not %d", unclosed_counts[token_index], expected_count)

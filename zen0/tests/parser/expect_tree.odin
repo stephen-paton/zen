@@ -10,11 +10,11 @@ expect_tree :: proc(t: ^testing.T, src: string, token_list: []shared.Token, tree
     defer delete(depths)
 
     for node, i in tree.nodes {
-        child := i + 1
+        child := shared.NodeIndex(i + 1)
 
-        for child < int(node.subtree_end) {
+        for child < node.subtree_end {
             depths[child] = depths[i] + 1
-            child = int(tree.nodes[child].subtree_end)
+            child = tree.nodes[child].subtree_end
         }
     }
 

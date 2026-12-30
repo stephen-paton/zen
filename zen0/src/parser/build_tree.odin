@@ -16,7 +16,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
     kinds: [dynamic]shared.NodeKind
     defer delete(kinds)
 
-    significant_pos := 0
+    significant_pos := shared.SignificantTokenIndex(0)
 
     for i in 0..<len(parser.events) {
         switch event in parser.events[i] {
@@ -49,7 +49,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                     assert(len(tree.nodes) < int(max(i32)), "too many nodes for 32-bit indices")
 
                     append(&tree.nodes, { kind = kind })
-                    append(&stack, { node_index = len(tree.nodes) - 1, significant_start = significant_pos })
+                    append(&stack, { node_index = shared.NodeIndex(len(tree.nodes) - 1), significant_start = significant_pos })
                 }
             case Event_Finish:
                 assert(len(stack) > 0, "finish without start")
@@ -66,18 +66,18 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
 
                 if len(stack) == 0 {
                     node.token_start = 0
-                    node.token_end = i32(len(parser.token_list))
+                    node.token_end = shared.TokenIndex(len(parser.token_list))
                 }
                 else if first_pos == last_pos {
-                    node.token_start = parser.significant_indices[open.significant_start]
+                    node.token_start = parser.significant_token_indices[open.significant_start]
                     node.token_end = node.token_start
                 }
                 else {
-                    node.token_start = parser.significant_indices[first_pos]
-                    node.token_end = parser.significant_indices[last_pos - 1] + 1
+                    node.token_start = parser.significant_token_indices[first_pos]
+                    node.token_end = parser.significant_token_indices[last_pos - 1] + 1
                 }
 
-                node.subtree_end = i32(len(tree.nodes))
+                node.subtree_end = shared.NodeIndex(len(tree.nodes))
             case Event_Token:
                 significant_pos += 1
             case Event_Error:
@@ -92,8 +92,8 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
 
 // Returns whether the significant token at `pos` is a newline
 @(private="file")
-is_newline_at :: proc(parser: ^Parser, pos: int) -> (is: bool) {
-    is = parser.token_list[parser.significant_indices[pos]].kind == ._Newline
+is_newline_at :: proc(parser: ^Parser, pos: shared.SignificantTokenIndex) -> (is: bool) {
+    is = parser.token_list[parser.significant_token_indices[pos]].kind == ._Newline
 
     return
 }

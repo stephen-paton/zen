@@ -2,10 +2,15 @@ package zen0__parser
 
 import "../shared"
 
-// Returns the indices into `token_list` of the tokens that the parser sees, in order, and for each of them the position
-// (an index into those indices) of the closer matching it, if it is an opener with one, or of the opener matching it, if
-// it is a closer with one (or -1), and the position where its delimited region ends, if it is an opener whose region
-// indentation ends (or -1)
+// Finds the significant tokens (those that the parser sees) - in order - and - for those with them - matches each
+// opener to its closer
+//
+// Returns:
+// - `significant_token_indices` - the token index of each significant token
+// - `matched_delimiter_indices` - for each significant token, the position of its closer if it is an opener, or of its
+//   opener if it is a closer (`SIGNIFICANT_TOKEN_INDEX_NONE` if neither)
+// - `implicit_region_ends` - for each significant token, the position where its region ends if it is an opener whose
+//   region indentation ends (`SIGNIFICANT_TOKEN_INDEX_NONE` if not)
 //
 // A closer matches the innermost opener of its kind still open, and closes anything left open inside it, which then has
 // no closer; an interpolation, and anything left open inside it, ends with its line
@@ -31,10 +36,10 @@ import "../shared"
 //
 // A line's indentation is the bytes before its first token (so a tab counts as one), and a line continued by the next
 // keeps it
-significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dynamic]i32, closers: [dynamic]i32, implicit_region_ends: [dynamic]i32) {
+find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token) -> (significant_token_indices: [dynamic]shared.TokenIndex, matched_delimiter_indices: [dynamic]shared.SignificantTokenIndex, implicit_region_ends: [dynamic]shared.SignificantTokenIndex) {
     for is_guided in ([]bool { false, true }) {
-        clear(&indices)
-        clear(&closers)
+        clear(&significant_token_indices)
+        clear(&matched_delimiter_indices)
         clear(&implicit_region_ends)
 
         // what the next token is inside, innermost last
@@ -42,7 +47,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
         defer delete(enclosing)
 
         // the position of each opener in `enclosing`
-        opener_positions: [dynamic]int
+        opener_positions: [dynamic]shared.SignificantTokenIndex
         defer delete(opener_positions)
 
         // the indentation of the line of each opener in `enclosing`
@@ -56,14 +61,14 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
         // newline before that line
         indent := i32(0)
         is_line_start := true
-        line_break_pos := 0
+        line_break_pos := shared.SignificantTokenIndex(0)
 
         for i := 0; i < len(token_list); i += 1 {
             kind := token_list[i].kind
 
             if is_trivia(kind) { continue }
 
-            if kind == ._Keyword_Raw && !is_raw_placed(token_list, i) { continue }
+            if kind == ._Keyword_Raw && !is_raw_placed(token_list, shared.TokenIndex(i)) { continue }
 
             if kind == ._Newline {
                 // an interpolation always ends with its line
@@ -82,7 +87,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 for end < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline) { end += 1 }
 
                 is_in_list_or_group := len(enclosing) > 0 && enclosing[len(enclosing) - 1] != ._Brace_Block
-                is_unbroken := end < len(token_list) && !has_blank_line(token_list, i, end)
+                is_unbroken := end < len(token_list) && !has_blank_line(token_list, shared.TokenIndex(i), shared.TokenIndex(end))
 
                 if is_unbroken && !is_in_list_or_group && token_list[end].kind in INFIX_TOKENS {
                     i = end - 1
@@ -90,20 +95,20 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                     continue
                 }
 
-                if is_unbroken && starts_string_line(token_list, end) {
+                if is_unbroken && starts_string_line(token_list, shared.TokenIndex(end)) {
                     i = end - 1
 
                     continue
                 }
 
                 is_line_start = true
-                line_break_pos = len(indices)
+                line_break_pos = shared.SignificantTokenIndex(len(significant_token_indices))
 
                 for j in i..<end {
                     if token_list[j].kind == ._Newline {
-                        append(&indices, i32(j))
-                        append(&closers, -1)
-                        append(&implicit_region_ends, -1)
+                        append(&significant_token_indices, shared.TokenIndex(j))
+                        append(&matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
+                        append(&implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
 
                         if end < len(token_list) { indent = token_list[end].start - (token_list[j].start + token_list[j].length) }
                     }
@@ -135,7 +140,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 is_line_start = false
 
                 // the first line has no newline before it, so its indentation is all that comes before its first token
-                if len(indices) == 0 { indent = token_list[i].start }
+                if len(significant_token_indices) == 0 { indent = token_list[i].start }
 
                 // the openers this line's indentation leaves without a closer (see above)
                 for is_guided && len(enclosing) > 0 {
@@ -145,7 +150,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
 
                     if opener_indents[innermost] == indent && enclosing[innermost] in closes { break }
 
-                    implicit_region_ends[opener_positions[innermost]] = i32(line_break_pos)
+                    implicit_region_ends[opener_positions[innermost]] = line_break_pos
 
                     resize(&enclosing, innermost)
                     resize(&opener_positions, innermost)
@@ -153,7 +158,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 }
             }
 
-            pos := len(indices)
+            pos := shared.SignificantTokenIndex(len(significant_token_indices))
 
             #partial switch kind {
                 case ._Delimiter_Opener_Paren:
@@ -174,14 +179,14 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
                 append(&opener_indents, indent)
             }
 
-            append(&indices, i32(i))
-            append(&closers, -1)
-            append(&implicit_region_ends, -1)
+            append(&significant_token_indices, shared.TokenIndex(i))
+            append(&matched_delimiter_indices, SIGNIFICANT_TOKEN_INDEX_NONE)
+            append(&implicit_region_ends, SIGNIFICANT_TOKEN_INDEX_NONE)
 
             #reverse for enclosure, j in enclosing {
                 if enclosure in closes {
-                    closers[opener_positions[j]] = i32(pos)
-                    closers[pos] = i32(opener_positions[j])
+                    matched_delimiter_indices[opener_positions[j]] = pos
+                    matched_delimiter_indices[pos] = opener_positions[j]
 
                     resize(&enclosing, j)
                     resize(&opener_positions, j)
@@ -194,7 +199,7 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
             previous = kind
         }
 
-        if is_guided || is_every_opener_closed(token_list, indices[:], closers[:]) { break }
+        if is_guided || is_every_opener_closed(token_list, significant_token_indices[:], matched_delimiter_indices[:]) { break }
     }
 
     return
@@ -202,9 +207,9 @@ significant_token_indices :: proc(token_list: []shared.Token) -> (indices: [dyna
 
 // Returns whether every opener of a delimited region has a closer
 @(private="file")
-is_every_opener_closed :: proc(token_list: []shared.Token, indices: []i32, closers: []i32) -> (is: bool) {
-    for index, pos in indices {
-        if token_list[index].kind in DELIMITER_OPENERS && closers[pos] < 0 { return }
+is_every_opener_closed :: proc(token_list: []shared.Token, significant_token_indices: []shared.TokenIndex, matched_delimiter_indices: []shared.SignificantTokenIndex) -> (is: bool) {
+    for index, pos in significant_token_indices {
+        if token_list[index].kind in DELIMITER_OPENERS && matched_delimiter_indices[pos] == SIGNIFICANT_TOKEN_INDEX_NONE { return }
     }
 
     is = true

@@ -12,15 +12,15 @@ expect_significant :: proc(t: ^testing.T, src: string, expected: []ExpectedToken
     defer delete(token_list)
     defer delete(lexer_diagnostics)
 
-    indices, closers, implicit_region_ends := parser.significant_token_indices(token_list[:])
-    defer delete(indices)
-    defer delete(closers)
+    significant_token_indices, matched_delimiter_indices, implicit_region_ends := parser.find_significant_tokens_and_match_delimiters(token_list[:])
+    defer delete(significant_token_indices)
+    defer delete(matched_delimiter_indices)
     defer delete(implicit_region_ends)
 
-    testing.expect_value(t, len(indices), len(expected), loc)
+    testing.expect_value(t, len(significant_token_indices), len(expected), loc)
 
-    for i in 0..<min(len(indices), len(expected)) {
-        token := token_list[indices[i]]
+    for i in 0..<min(len(significant_token_indices), len(expected)) {
+        token := token_list[significant_token_indices[i]]
 
         testing.expect_value(t, token.kind, expected[i].kind, loc)
         testing.expect_value(t, shared.token_text(src, token), expected[i].text, loc)

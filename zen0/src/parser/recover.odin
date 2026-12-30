@@ -35,7 +35,7 @@ recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
         consumed = true
 
         // an opener with a closer is skipped whole, through its closer
-        if closer := int(parser.closers[parser.pos - 1]); is_opener && closer >= 0 {
+        if closer := parser.matched_delimiter_indices[parser.pos - 1]; is_opener && closer != SIGNIFICANT_TOKEN_INDEX_NONE {
             for parser.pos <= closer && !at(parser, ._EOF) { bump(parser) }
         }
     }

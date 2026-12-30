@@ -10,7 +10,7 @@ is_at_ignored_closer :: proc(parser: ^Parser, offset := 0) -> (is: bool) {
     if !has_closer { return }
 
     kind := peek(parser, offset)
-    own := parser.token_list[parser.significant_indices[closer]].kind
+    own := parser.token_list[parser.significant_token_indices[closer]].kind
 
     is = kind in DELIMITER_CLOSERS && kind != own
 

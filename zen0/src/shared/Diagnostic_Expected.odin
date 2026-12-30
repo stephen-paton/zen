@@ -4,5 +4,5 @@ package zen0__shared
 Diagnostic_Expected :: struct {
     tokens: bit_set[TokenKind],            // The tokens that were expected
     categories: bit_set[ExpectedCategory], // The categories that were expected (each standing for many tokens)
-    token_index: i32,                      // The token that was found
+    token_index: TokenIndex,               // The token that was found
 }

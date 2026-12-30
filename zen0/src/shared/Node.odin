@@ -4,8 +4,8 @@ package zen0__shared
 //
 // It owns every token in `token_start..<token_end` that no child node covers, trivia included
 Node :: struct {
-    kind: NodeKind,   // The node's kind
-    token_start: i32, // Index into the token list
-    token_end: i32,   // Exclusive
-    subtree_end: i32, // Index into the node list, just past this node's descendants
+    kind: NodeKind,          // The node's kind
+    token_start: TokenIndex, // The index of the token the node starts at
+    token_end: TokenIndex,   // The index of the token one after the node's last (`token_start` if the node has no tokens)
+    subtree_end: NodeIndex,  // The index of the node one after the node's subtree
 }

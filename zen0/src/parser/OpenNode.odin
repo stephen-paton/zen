@@ -1,7 +1,9 @@
 package zen0__parser
 
+import "../shared"
+
 // A node that `build_tree` has opened and not yet closed
 OpenNode :: struct {
-    node_index: int,        // Index into `tree.nodes`
-    significant_start: int, // The parser position when the node opened
+    node_index: shared.NodeIndex,                    // The index of the node
+    significant_start: shared.SignificantTokenIndex, // The parser position when the node opened
 }

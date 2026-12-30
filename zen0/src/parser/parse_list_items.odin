@@ -52,7 +52,7 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
         }
         else if is_expression_start(current(parser)) {
             if has_named {
-                token_index := parser.significant_indices[parser.pos]
+                token_index := parser.significant_token_indices[parser.pos]
 
                 record_error(parser, shared.Diagnostic_ArgumentMisplaced { token_index = token_index }, token_index)
             }
