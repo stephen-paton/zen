@@ -77,13 +77,13 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
             result := start(parser)
 
             if type_value, _, type_ok := parse_expression(parser); type_ok { settle_blank(parser, type_value, ._Infer) }
-            else { recover(parser, IF_BRANCH_RECOVERY) }
+            else { recover(parser, BEFORE_BODY_RECOVERY) }
 
             _ = complete(parser, result, ._Result)
         }
         else {
             error_expected(parser, categories = { ._Type })
-            recover(parser, IF_BRANCH_RECOVERY)
+            recover(parser, BEFORE_BODY_RECOVERY)
         }
     }
 
@@ -107,7 +107,7 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
         if has_result { error_expected(parser, tokens = { ._Keyword_Do }) }
         else { error_expected(parser, tokens = { ._Minus_GreaterThan, ._Keyword_Do }) }
 
-        recover(parser, IF_BRANCH_RECOVERY)
+        recover(parser, BEFORE_BODY_RECOVERY)
     }
 
     if at(parser, ._Keyword_Do) { parse_block(parser) }

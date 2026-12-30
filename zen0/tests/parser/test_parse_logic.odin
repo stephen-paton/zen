@@ -189,7 +189,7 @@ test_parse_logic :: proc(t: ^testing.T) {
     expect_expression(t, "@if p != nil @and p.ready @do { go() }", {
         { depth = 0, kind = ._File, text = "@if p != nil @and p.ready @do { go() }" },
         { depth = 1, kind = ._If, text = "@if p != nil @and p.ready @do { go() }" },
-        { depth = 2, kind = ._IfBranch, text = "@if p != nil @and p.ready @do { go() }" },
+        { depth = 2, kind = ._Branch_If, text = "@if p != nil @and p.ready @do { go() }" },
         { depth = 3, kind = ._Operation_Binary_Logic, text = "p != nil @and p.ready" },
         { depth = 4, kind = ._Operation_Binary_Comparison, text = "p != nil" },
         { depth = 5, kind = ._Name_Referenced, text = "p" },

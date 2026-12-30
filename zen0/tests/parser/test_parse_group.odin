@@ -72,7 +72,7 @@ test_parse_group :: proc(t: ^testing.T) {
     expect_expression(t, "@if (A @block { b }) @do { c }", {
         { depth = 0, kind = ._File, text = "@if (A @block { b }) @do { c }" },
         { depth = 1, kind = ._If, text = "@if (A @block { b }) @do { c }" },
-        { depth = 2, kind = ._IfBranch, text = "@if (A @block { b }) @do { c }" },
+        { depth = 2, kind = ._Branch_If, text = "@if (A @block { b }) @do { c }" },
         { depth = 3, kind = ._Group, text = "(A @block { b })" },
         { depth = 4, kind = ._Construction, text = "A @block { b }" },
         { depth = 5, kind = ._Name_Referenced, text = "A" },

@@ -39,7 +39,7 @@ test_parse_label_errors :: proc(t: ^testing.T) {
     expect_expression(t, "@if c $_l @do { a }", {
         { depth = 0, kind = ._File, text = "@if c $_l @do { a }" },
         { depth = 1, kind = ._If, text = "@if c $_l @do { a }" },
-        { depth = 2, kind = ._IfBranch, text = "@if c $_l @do { a }" },
+        { depth = 2, kind = ._Branch_If, text = "@if c $_l @do { a }" },
         { depth = 3, kind = ._Name_Referenced, text = "c" },
         { depth = 3, kind = ._Error, text = "$_l" },
         { depth = 3, kind = ._Body, text = "@do { a }" },
@@ -49,11 +49,11 @@ test_parse_label_errors :: proc(t: ^testing.T) {
     expect_expression(t, "@if a @do { b } @elif c $_m @do { d }", {
         { depth = 0, kind = ._File, text = "@if a @do { b } @elif c $_m @do { d }" },
         { depth = 1, kind = ._If, text = "@if a @do { b } @elif c $_m @do { d }" },
-        { depth = 2, kind = ._IfBranch, text = "@if a @do { b }" },
+        { depth = 2, kind = ._Branch_If, text = "@if a @do { b }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Body, text = "@do { b }" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },
-        { depth = 2, kind = ._IfBranch, text = "@elif c $_m @do { d }" },
+        { depth = 2, kind = ._Branch_If, text = "@elif c $_m @do { d }" },
         { depth = 3, kind = ._Name_Referenced, text = "c" },
         { depth = 3, kind = ._Error, text = "$_m" },
         { depth = 3, kind = ._Body, text = "@do { d }" },

@@ -68,7 +68,7 @@ test_parse_unsettled_postfix :: proc(t: ^testing.T) {
     expect_expression(t, "@if g(a)(x) @do { b }", {
         { depth = 0, kind = ._File, text = "@if g(a)(x) @do { b }" },
         { depth = 1, kind = ._If, text = "@if g(a)(x) @do { b }" },
-        { depth = 2, kind = ._IfBranch, text = "@if g(a)(x) @do { b }" },
+        { depth = 2, kind = ._Branch_If, text = "@if g(a)(x) @do { b }" },
         { depth = 3, kind = ._Unsettled_Postfix, text = "g(a)(x)" },
         { depth = 4, kind = ._Call, text = "g(a)" },
         { depth = 5, kind = ._Name_Referenced, text = "g" },

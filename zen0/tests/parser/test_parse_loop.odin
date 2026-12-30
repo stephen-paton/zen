@@ -46,7 +46,7 @@ test_parse_loop :: proc(t: ^testing.T) {
     expect_expression(t, "@if @loop @do { @give c } @do { b }", {
         { depth = 0, kind = ._File, text = "@if @loop @do { @give c } @do { b }" },
         { depth = 1, kind = ._If, text = "@if @loop @do { @give c } @do { b }" },
-        { depth = 2, kind = ._IfBranch, text = "@if @loop @do { @give c } @do { b }" },
+        { depth = 2, kind = ._Branch_If, text = "@if @loop @do { @give c } @do { b }" },
         { depth = 3, kind = ._Loop_Bare, text = "@loop @do { @give c }" },
         { depth = 4, kind = ._Body, text = "@do { @give c }" },
         { depth = 5, kind = ._Give, text = "@give c" },

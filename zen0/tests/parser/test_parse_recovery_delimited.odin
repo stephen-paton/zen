@@ -12,7 +12,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "@if c" },
         { depth = 3, kind = ._If, text = "@if c" },
-        { depth = 4, kind = ._IfBranch, text = "@if c" },
+        { depth = 4, kind = ._Branch_If, text = "@if c" },
         { depth = 5, kind = ._Name_Referenced, text = "c" },
     }, { { message = "expected `@do`, found `)`", at = ")" } })
 
@@ -22,7 +22,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "@while c" },
         { depth = 3, kind = ._Loop_While, text = "@while c" },
-        { depth = 4, kind = ._IfBranch, text = "@while c" },
+        { depth = 4, kind = ._Branch_If, text = "@while c" },
         { depth = 5, kind = ._Name_Referenced, text = "c" },
     }, { { message = "expected `@do`, found `)`", at = ")" } })
 
@@ -32,7 +32,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "@for x @in xs" },
         { depth = 3, kind = ._Loop_For, text = "@for x @in xs" },
-        { depth = 4, kind = ._ForBranch, text = "@for x @in xs" },
+        { depth = 4, kind = ._Branch_For, text = "@for x @in xs" },
         { depth = 5, kind = ._Name_Declared, text = "x" },
         { depth = 5, kind = ._Name_Referenced, text = "xs" },
     }, { { message = "expected `,` or `@do`, found `)`", at = ")" } })
@@ -43,7 +43,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "@for x y" },
         { depth = 3, kind = ._Loop_For, text = "@for x y" },
-        { depth = 4, kind = ._ForBranch, text = "@for x y" },
+        { depth = 4, kind = ._Branch_For, text = "@for x y" },
         { depth = 5, kind = ._Name_Declared, text = "x" },
         { depth = 5, kind = ._Error, text = "y" },
     }, { { message = "expected `,` or `@in`, found `y`", at = "y" } })
@@ -176,7 +176,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "@if c } d" },
         { depth = 3, kind = ._If, text = "@if c } d" },
-        { depth = 4, kind = ._IfBranch, text = "@if c } d" },
+        { depth = 4, kind = ._Branch_If, text = "@if c } d" },
         { depth = 5, kind = ._Name_Referenced, text = "c" },
         { depth = 5, kind = ._Error, text = "} d" },
     }, { { message = "`}` has no opening `{`", at = "}" } })
@@ -296,7 +296,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 6, kind = ._Name_Referenced, text = "I32" },
         { depth = 3, kind = ._Body, text = "@do {\n    @while n > 0 @do {\n        n -= 1\n}" },
         { depth = 4, kind = ._Loop_While, text = "@while n > 0 @do {\n        n -= 1" },
-        { depth = 5, kind = ._IfBranch, text = "@while n > 0 @do {\n        n -= 1" },
+        { depth = 5, kind = ._Branch_If, text = "@while n > 0 @do {\n        n -= 1" },
         { depth = 6, kind = ._Operation_Binary_Comparison, text = "n > 0" },
         { depth = 7, kind = ._Name_Referenced, text = "n" },
         { depth = 7, kind = ._Literal_Number, text = "0" },
@@ -408,7 +408,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
     expect_expression(t, "@if done(s @do { @break }", {
         { depth = 0, kind = ._File, text = "@if done(s @do { @break }" },
         { depth = 1, kind = ._If, text = "@if done(s @do { @break }" },
-        { depth = 2, kind = ._IfBranch, text = "@if done(s @do { @break }" },
+        { depth = 2, kind = ._Branch_If, text = "@if done(s @do { @break }" },
         { depth = 3, kind = ._Call, text = "done(s" },
         { depth = 4, kind = ._Name_Referenced, text = "done" },
         { depth = 4, kind = ._Argument, text = "s" },

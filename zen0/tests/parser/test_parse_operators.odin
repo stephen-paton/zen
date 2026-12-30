@@ -293,7 +293,7 @@ test_parse_operators :: proc(t: ^testing.T) {
     expect_expression(t, "@if a - b @do { c }", {
         { depth = 0, kind = ._File, text = "@if a - b @do { c }" },
         { depth = 1, kind = ._If, text = "@if a - b @do { c }" },
-        { depth = 2, kind = ._IfBranch, text = "@if a - b @do { c }" },
+        { depth = 2, kind = ._Branch_If, text = "@if a - b @do { c }" },
         { depth = 3, kind = ._Operation_Binary_Arithmetic, text = "a - b" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Name_Referenced, text = "b" },

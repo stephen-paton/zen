@@ -31,7 +31,7 @@ test_parse_diagnostics_once :: proc(t: ^testing.T) {
     expect_expression(t, "@if", {
         { depth = 0, kind = ._File, text = "@if" },
         { depth = 1, kind = ._If, text = "@if" },
-        { depth = 2, kind = ._IfBranch, text = "@if" },
+        { depth = 2, kind = ._Branch_If, text = "@if" },
     }, { { message = "expected an expression, found the end of the file", at = "" } })
 
     expect_expression(t, "@block {\n    x := (\n}", {

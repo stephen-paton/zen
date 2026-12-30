@@ -91,7 +91,7 @@ test_parse_block_errors :: proc(t: ^testing.T) {
         { depth = 0, kind = ._File, text = "@block {\n    @if a @do { x }\n    @do { y }\n}" },
         { depth = 1, kind = ._Block, text = "@block {\n    @if a @do { x }\n    @do { y }\n}" },
         { depth = 2, kind = ._If, text = "@if a @do { x }" },
-        { depth = 3, kind = ._IfBranch, text = "@if a @do { x }" },
+        { depth = 3, kind = ._Branch_If, text = "@if a @do { x }" },
         { depth = 4, kind = ._Name_Referenced, text = "a" },
         { depth = 4, kind = ._Body, text = "@do { x }" },
         { depth = 5, kind = ._Name_Referenced, text = "x" },

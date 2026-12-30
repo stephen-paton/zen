@@ -38,7 +38,7 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
     expect_expression(t, "@if count > 0\n    @and ready\n    @do {\n    go()\n}", {
         { depth = 0, kind = ._File, text = "@if count > 0\n    @and ready\n    @do {\n    go()\n}" },
         { depth = 1, kind = ._If, text = "@if count > 0\n    @and ready\n    @do {\n    go()\n}" },
-        { depth = 2, kind = ._IfBranch, text = "@if count > 0\n    @and ready\n    @do {\n    go()\n}" },
+        { depth = 2, kind = ._Branch_If, text = "@if count > 0\n    @and ready\n    @do {\n    go()\n}" },
         { depth = 3, kind = ._Operation_Binary_Logic, text = "count > 0\n    @and ready" },
         { depth = 4, kind = ._Operation_Binary_Comparison, text = "count > 0" },
         { depth = 5, kind = ._Name_Referenced, text = "count" },
@@ -53,18 +53,18 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
     expect_expression(t, "@if a\n\n    @do { go() }", {
         { depth = 0, kind = ._File, text = "@if a\n\n    @do { go() }" },
         { depth = 1, kind = ._If, text = "@if a" },
-        { depth = 2, kind = ._IfBranch, text = "@if a" },
+        { depth = 2, kind = ._Branch_If, text = "@if a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
     }, { { message = "expected `@do`, found a newline", at = "\n" } })
 
     expect_expression(t, "@if a @do { x }\n@elif b\n    @do { y }", {
         { depth = 0, kind = ._File, text = "@if a @do { x }\n@elif b\n    @do { y }" },
         { depth = 1, kind = ._If, text = "@if a @do { x }\n@elif b\n    @do { y }" },
-        { depth = 2, kind = ._IfBranch, text = "@if a @do { x }" },
+        { depth = 2, kind = ._Branch_If, text = "@if a @do { x }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Body, text = "@do { x }" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-        { depth = 2, kind = ._IfBranch, text = "@elif b\n    @do { y }" },
+        { depth = 2, kind = ._Branch_If, text = "@elif b\n    @do { y }" },
         { depth = 3, kind = ._Name_Referenced, text = "b" },
         { depth = 3, kind = ._Body, text = "@do { y }" },
         { depth = 4, kind = ._Name_Referenced, text = "y" },
@@ -74,10 +74,10 @@ test_parse_line_continuation :: proc(t: ^testing.T) {
     expect_expression(t, "@if a @do { x } @else\n    @do { y }", {
         { depth = 0, kind = ._File, text = "@if a @do { x } @else\n    @do { y }" },
         { depth = 1, kind = ._If, text = "@if a @do { x } @else" },
-        { depth = 2, kind = ._IfBranch, text = "@if a @do { x }" },
+        { depth = 2, kind = ._Branch_If, text = "@if a @do { x }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Body, text = "@do { x }" },
         { depth = 4, kind = ._Name_Referenced, text = "x" },
-        { depth = 2, kind = ._IfBranch, text = "@else" },
+        { depth = 2, kind = ._Branch_If, text = "@else" },
     }, { { message = "expected `@do`, found a newline", at = "\n" } })
 }

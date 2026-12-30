@@ -16,17 +16,17 @@ parse_if_branch :: proc(parser: ^Parser) {
     bump(parser)
 
     if has_condition {
-        if _, _, ok := parse_expression(parser); !ok { recover(parser, IF_BRANCH_RECOVERY) }
+        if _, _, ok := parse_expression(parser); !ok { recover(parser, BEFORE_BODY_RECOVERY) }
 
         skip_newlines_before(parser, { ._Keyword_Do })
     }
 
     if !at(parser, ._Keyword_Do) {
         error_expected(parser, tokens = { ._Keyword_Do })
-        recover(parser, IF_BRANCH_RECOVERY)
+        recover(parser, BEFORE_BODY_RECOVERY)
     }
 
     if at(parser, ._Keyword_Do) { parse_block(parser) }
 
-    _ = complete(parser, branch, ._IfBranch)
+    _ = complete(parser, branch, ._Branch_If)
 }

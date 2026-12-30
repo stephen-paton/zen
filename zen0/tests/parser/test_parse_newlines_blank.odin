@@ -38,7 +38,7 @@ test_parse_newlines_blank :: proc(t: ^testing.T) {
     expect_expression(t, "@if a\n    |- why\n    @do { go() }", {
         { depth = 0, kind = ._File, text = "@if a\n    |- why\n    @do { go() }" },
         { depth = 1, kind = ._If, text = "@if a\n    |- why\n    @do { go() }" },
-        { depth = 2, kind = ._IfBranch, text = "@if a\n    |- why\n    @do { go() }" },
+        { depth = 2, kind = ._Branch_If, text = "@if a\n    |- why\n    @do { go() }" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
         { depth = 3, kind = ._Body, text = "@do { go() }" },
         { depth = 4, kind = ._Call, text = "go()" },

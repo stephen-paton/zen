@@ -70,7 +70,7 @@ test_parse_newlines_lists :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Name_Referenced, text = "f" },
         { depth = 2, kind = ._Argument, text = "@if a\n    @do { 1 }" },
         { depth = 3, kind = ._If, text = "@if a\n    @do { 1 }" },
-        { depth = 4, kind = ._IfBranch, text = "@if a\n    @do { 1 }" },
+        { depth = 4, kind = ._Branch_If, text = "@if a\n    @do { 1 }" },
         { depth = 5, kind = ._Name_Referenced, text = "a" },
         { depth = 5, kind = ._Body, text = "@do { 1 }" },
         { depth = 6, kind = ._Literal_Number, text = "1" },

@@ -66,7 +66,7 @@ parse_for_branch :: proc(parser: ^Parser) {
 
         for {
             if _, _, source_ok := parse_expression(parser); !source_ok {
-                recover(parser, IF_BRANCH_RECOVERY)
+                recover(parser, BEFORE_BODY_RECOVERY)
 
                 ok = false
 
@@ -84,10 +84,10 @@ parse_for_branch :: proc(parser: ^Parser) {
     if !at(parser, ._Keyword_Do) {
         if ok { error_expected(parser, tokens = { ._Comma, ._Keyword_Do }) }
 
-        recover(parser, IF_BRANCH_RECOVERY)
+        recover(parser, BEFORE_BODY_RECOVERY)
     }
 
     if at(parser, ._Keyword_Do) { parse_block(parser) }
 
-    _ = complete(parser, branch, ._ForBranch)
+    _ = complete(parser, branch, ._Branch_For)
 }

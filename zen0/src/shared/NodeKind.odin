@@ -48,8 +48,8 @@ NodeKind :: enum u8 {
     _Continue,                    // `@continue` or `@continue $_name` (a whole line, starting the next pass of the innermost loop, or the labelled one)
     _Return,                      // `@return value` or `@return` (a whole line, leaving the procedure with `value`, or with nothing when it has no result)
     _If,                          // `@if c @do { ... } @elif c @do { ... } @else @do { ... }`, or with a label before the `@if`
-    _IfBranch,                    // One arm of an `@if` chain, of a `@while` and its tail, or of a `@for`'s tail (its keyword says whether a condition comes before the body)
-    _ForBranch,                   // The repeating arm of a `@for` (`[@mut] name, ... @in source, ... @do { ... }`: its names, then its sources, then its body)
+    _Branch_If,                   // One arm of an `@if` chain, of a `@while` and its tail, or of a `@for`'s tail (its keyword says whether a condition comes before the body)
+    _Branch_For,                  // The repeating arm of a `@for`, `[@mut] name, ... @in source, ... @do { ... }` (its names, then its sources, then its body)
     _Loop_Bare,                   // `@loop @do { ... }`, or with a label before the `@loop` (no condition or sources; its body repeats until something leaves it)
     _Loop_While,                  // `@while c @do { ... }`, then any `@elif` and `@else` arms, or with a label before the `@while` (its first arm repeats while `c` holds; when `c` fails, the rest are tried as an `@if` chain's are)
     _Loop_For,                    // `@for x @in xs @do { ... }`, then any `@elif` and `@else` arms, or with a label before the `@for` (its first arm repeats once for each step of its sources, taken side by side; when they run out, the rest are tried as an `@if` chain's are)
