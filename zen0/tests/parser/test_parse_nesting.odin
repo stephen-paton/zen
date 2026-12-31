@@ -21,6 +21,9 @@ test_parse_nesting :: proc(t: ^testing.T) {
 
     // inside a group, the expression past the limit starts at its first token, not at the newline before it
     expect_power_chain(t, 2 * parser.NESTING_DEPTH_MAX)
+
+    // and nested procedures, which use the most stack per level, stay within the stack too (even in a debug build)
+    expect_nested_procedures(t, 2 * parser.NESTING_DEPTH_MAX)
 }
 
 // Expects `x := ` then `count` `-`s then `1` (inside `f(` and `, b)` if `is_in_call`), then a line `y := 2`, to parse
@@ -107,4 +110,43 @@ expect_power_chain :: proc(t: ^testing.T, count: int, loc := #caller_location) {
     append(&expected, ExpectedNode { depth = 2, kind = ._Literal_Number, text = "2" })
 
     expect_file(t, src, expected[:], { { message = "expression is nested too deeply", at = "1" } }, loc)
+}
+
+// Expects `count` lines `x := () @do {` then `count` lines `}`, then a line `y := 2`, to parse as procedures each
+// declared in the body of the one before, with the procedure past the limit skipped as an `_Error` node and reported
+// at its first token
+@(private="file")
+expect_nested_procedures :: proc(t: ^testing.T, count: int, loc := #caller_location) {
+    nest := strings.concatenate({ strings.repeat("x := () @do {\n", count, context.temp_allocator), strings.repeat("}\n", count, context.temp_allocator) }, context.temp_allocator)
+    src := strings.concatenate({ nest, "y := 2" }, context.temp_allocator)
+
+    expected: [dynamic]ExpectedNode
+    defer delete(expected)
+
+    append(&expected, ExpectedNode { depth = 0, kind = ._File, text = src })
+
+    // each line is 14 bytes, and each procedure ends at its `}` (the closers come in the opposite order to the lines)
+    completed_count := parser.NESTING_DEPTH_MAX
+
+    for i in 0..<completed_count {
+        declaration := src[14 * i:14 * count + 2 * (count - 1 - i) + 1]
+
+        append(&expected, ExpectedNode { depth = 1 + 3 * i, kind = ._Declaration, text = declaration })
+        append(&expected, ExpectedNode { depth = 2 + 3 * i, kind = ._Name_Declared, text = "x" })
+        append(&expected, ExpectedNode { depth = 2 + 3 * i, kind = ._Literal_Procedure, text = declaration[len("x := "):] })
+        append(&expected, ExpectedNode { depth = 3 + 3 * i, kind = ._Signature, text = "()" })
+        append(&expected, ExpectedNode { depth = 3 + 3 * i, kind = ._Body, text = declaration[len("x := () "):] })
+    }
+
+    skipped := src[14 * completed_count:14 * count + 2 * (count - 1 - completed_count) + 1]
+
+    append(&expected, ExpectedNode { depth = 1 + 3 * completed_count, kind = ._Declaration, text = skipped })
+    append(&expected, ExpectedNode { depth = 2 + 3 * completed_count, kind = ._Name_Declared, text = "x" })
+    append(&expected, ExpectedNode { depth = 2 + 3 * completed_count, kind = ._Error, text = skipped[len("x := "):] })
+
+    append(&expected, ExpectedNode { depth = 1, kind = ._Declaration, text = "y := 2" })
+    append(&expected, ExpectedNode { depth = 2, kind = ._Name_Declared, text = "y" })
+    append(&expected, ExpectedNode { depth = 2, kind = ._Literal_Number, text = "2" })
+
+    expect_file(t, src, expected[:], { { message = "expression is nested too deeply", at = "(" } }, loc)
 }
