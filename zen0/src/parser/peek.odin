@@ -10,6 +10,10 @@ import "../shared"
 peek :: proc(parser: ^Parser, offset: int) -> (kind: shared.TokenKind) {
     kind = ._EOF
 
+    parser.peek_count += 1
+
+    ensure(parser.peek_count <= PEEK_COUNT_MAX, "the parser seems stuck")
+
     end := shared.SignificantTokenIndex(len(parser.significant_token_indices))
 
     if end_pos, has_end := parser.end_pos.?; has_end { end = end_pos }

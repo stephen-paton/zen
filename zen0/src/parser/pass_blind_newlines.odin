@@ -17,5 +17,7 @@ pass_blind_newlines :: proc(parser: ^Parser) {
         append(&parser.events, Event_Token {})
 
         parser.pos += 1
+
+        parser.peek_count = 0
     }
 }

@@ -13,6 +13,7 @@ Parser :: struct {
     delimited_region: DelimitedRegion,                         // The innermost delimited region around the parser (nil outside every region)
     is_newline_blind: bool,                                    // Whether newlines mean nothing where the parser is (inside a group), so it looks past them
     nesting_depth: int,                                        // How many expressions the parser is nested inside
+    peek_count: int,                                           // How many times the parser has looked ahead since it last advanced
     events: [dynamic]Event,                                    // What the parser has recorded so far (turned into the tree by `build_tree`)
     diagnostics: [dynamic]shared.Diagnostic,                   // The diagnostics reported so far, in the order found (moved into the tree by `build_tree`)
     last_reported_error_token_index: Maybe(shared.TokenIndex), // The token of the last error reported, if any (none is reported at or before it)
