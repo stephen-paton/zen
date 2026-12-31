@@ -251,16 +251,12 @@ consume_whitespace_chars :: proc(lexer: ^Lexer) {
     for lexer.pos < len(lexer.src) && (lexer.src[lexer.pos] == ' ' || lexer.src[lexer.pos] == '\t') { lexer.pos += 1 }
 }
 
-// Runs to (and doesn't consume) the end of the line, or to (and does consume) the first encountered `-|` (if a regular
-// line comment)
+// Consumes a comment's text until the end of the line (or the file), or through the `-|` that closes a `|-` comment
+// (when `closable`)
 @(private="file")
 consume_comment_text :: proc(lexer: ^Lexer, closable: bool) {
-    for lexer.pos < len(lexer.src) {
-        char := lexer.src[lexer.pos]
-
-        if char == '\n' || (char == '\r' && peek(lexer, 1) == '\n') { return }
-
-        if closable && char == '-' && peek(lexer, 1) == '|' {
+    for !is_line_end(lexer) {
+        if closable && lexer.src[lexer.pos] == '-' && peek(lexer, 1) == '|' {
             lexer.pos += 2
 
             return
