@@ -8,19 +8,19 @@ import "../../src/parser"
 @(test)
 test_parse_nesting :: proc(t: ^testing.T) {
     // as deep as the limit allows, nothing is reported
-    expect_prefix_chain(t, 127)
+    expect_prefix_chain(t, parser.NESTING_DEPTH_MAX - 1)
 
     // one level deeper, the operand past the limit is reported and skipped
-    expect_prefix_chain(t, 128)
+    expect_prefix_chain(t, parser.NESTING_DEPTH_MAX)
 
     // and however deep, the parser doesn't run out of stack, and the next line still parses
     expect_prefix_chain(t, 20_000)
 
     // in a list, the skip ends at the `,`, so the list items after it still parse
-    expect_prefix_chain(t, 200, is_in_call = true)
+    expect_prefix_chain(t, 2 * parser.NESTING_DEPTH_MAX, is_in_call = true)
 
     // inside a group, the expression past the limit starts at its first token, not at the newline before it
-    expect_power_chain(t, 200)
+    expect_power_chain(t, 2 * parser.NESTING_DEPTH_MAX)
 }
 
 // Expects `x := ` then `count` `-`s then `1` (inside `f(` and `, b)` if `is_in_call`), then a line `y := 2`, to parse
