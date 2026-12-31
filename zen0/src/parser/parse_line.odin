@@ -1,5 +1,7 @@
 package zen0__parser
 
+import "../shared"
+
 // Parses one line of a block (a declaration, an assignment, a compound assignment, a give, a break, a continue, a
 // return or an expression)
 //
@@ -59,4 +61,16 @@ parse_line :: proc(parser: ^Parser) {
 
     if is_compound { _ = complete(parser, assignment, ._Assignment_Compound) }
     else { _ = complete(parser, assignment, ._Assignment) }
+}
+
+// The operators that make a line a compound assignment (`target += value`)
+@(private="file")
+COMPOUND_ASSIGNMENT_OPERATORS :: bit_set[shared.TokenKind] {
+    ._Plus_Equals, ._Plus_Percent_Equals, ._Plus_Pipe_Equals,
+    ._Minus_Equals, ._Minus_Percent_Equals, ._Minus_Pipe_Equals,
+    ._Star_Equals, ._Star_Percent_Equals, ._Star_Pipe_Equals,
+    ._Star_Star_Equals, ._Star_Star_Percent_Equals, ._Star_Star_Pipe_Equals,
+    ._Slash_Equals, ._Slash_Percent_Equals, ._Slash_Pipe_Equals,
+    ._Slash_Slash_Equals, ._Slash_Slash_Percent_Equals, ._Slash_Slash_Pipe_Equals,
+    ._Percent_Equals, ._Percent_Percent_Equals,
 }

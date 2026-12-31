@@ -67,3 +67,8 @@ parse_binary :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMa
 
     return
 }
+
+// Where recovery stops past an expression nested too deeply (the end of the line, or a `,`, so the list items after
+// it still parse)
+@(private="file")
+NESTING_RECOVERY :: bit_set[shared.TokenKind] { ._Newline, ._Comma }

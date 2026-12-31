@@ -128,6 +128,50 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     }
 }
 
+// Returns the base that the prefix of `text` names (`0b`, `0o`, `0d` or `0h`, in either case), or `ok` is false if it
+// has none
+@(private="file")
+prefix_base :: proc(text: string) -> (base: shared.DigitBase, ok: bool) {
+    if len(text) < 2 || text[0] != '0' { return }
+
+    ok = true
+
+    switch text[1] {
+        case 'b', 'B':
+            base = ._Binary
+        case 'o', 'O':
+            base = ._Octal
+        case 'd', 'D':
+            base = ._Decimal
+        case 'h', 'H':
+            base = ._Hex
+        case:
+            ok = false
+    }
+
+    return
+}
+
+// Returns whether the decimal digits of a scale's base (with any `_`) are at least 2
+@(private="file")
+is_scale_base_valid :: proc(digits: string) -> (is: bool) {
+    value_start := -1
+
+    for char, i in transmute([]u8)digits {
+        if char == '_' || (char == '0' && value_start == -1) { continue }
+
+        if value_start == -1 { value_start = i }
+
+        if i > value_start || char >= '2' {
+            is = true
+
+            return
+        }
+    }
+
+    return
+}
+
 // A part of a number, in the order they come
 @(private="file")
 Part :: enum {

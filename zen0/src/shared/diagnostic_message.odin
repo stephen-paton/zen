@@ -155,3 +155,56 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
 
     return
 }
+
+// Returns how `category` reads in a message
+@(private="file")
+expected_category_description :: proc(category: ExpectedCategory) -> (description: string) {
+    switch category {
+        case ._Expression:
+            description = "an expression"
+        case ._Declaration:
+            description = "a declaration"
+        case ._ListItem:
+            description = "a list item"
+        case ._Name:
+            description = "a name"
+        case ._Type:
+            description = "a type"
+        case ._Parameter:
+            description = "a parameter"
+        case ._Argument:
+            description = "an argument"
+    }
+
+    return
+}
+
+// Writes how `kind` reads in a message, as its spelling quoted (`@give`) or its description (a number)
+@(private="file")
+write_token_kind_text :: proc(builder: ^strings.Builder, kind: TokenKind) {
+    switch text in TOKEN_KIND_TEXTS[kind] {
+        case TokenKindText_Spelling:
+            strings.write_string(builder, "`")
+            strings.write_string(builder, text.spelling)
+            strings.write_string(builder, "`")
+        case TokenKindText_Description:
+            strings.write_string(builder, text.description)
+    }
+}
+
+// Returns how a digit of `base` reads in a message
+@(private="file")
+digit_description :: proc(base: DigitBase) -> (description: string) {
+    switch base {
+        case ._Binary:
+            description = "a binary digit"
+        case ._Octal:
+            description = "an octal digit"
+        case ._Decimal:
+            description = "a decimal digit"
+        case ._Hex:
+            description = "a hex digit"
+    }
+
+    return
+}

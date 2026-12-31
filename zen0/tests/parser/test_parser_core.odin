@@ -111,3 +111,13 @@ test_parser_core :: proc(t: ^testing.T) {
         }
     }
 }
+
+// Expects the parser's events to be exactly `expected`
+@(private="file")
+expect_events :: proc(t: ^testing.T, p: ^parser.Parser, expected: []parser.Event, loc := #caller_location) {
+    testing.expect_value(t, len(p.events), len(expected), loc)
+
+    for i in 0..<min(len(p.events), len(expected)) {
+        testing.expect_value(t, p.events[i], expected[i], loc)
+    }
+}

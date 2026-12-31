@@ -1,5 +1,7 @@
 package zen0__parser
 
+import "../shared"
+
 // Parses arithmetic or a range, and any comparisons joining them
 //
 // Comparisons bind looser than every arithmetic operator and every range, and a run of them is one
@@ -29,3 +31,7 @@ parse_comparison :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape:
 
     return
 }
+
+// The operators that compare their operands (`==`, `!=`, `<`, `<=`, `>` and `>=`)
+@(private="file")
+COMPARISON_OPERATORS :: bit_set[shared.TokenKind] { ._Equals_Equals, ._Bang_Equals, ._LessThan, ._LessThan_Equals, ._GreaterThan, ._GreaterThan_Equals }

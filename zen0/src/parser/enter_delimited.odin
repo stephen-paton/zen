@@ -5,7 +5,7 @@ import "../shared"
 // Bounds the parser for the contents of the delimited region whose opener was just consumed, returning the bound to
 // restore once it is left (see `leave_delimited`)
 //
-// A delimited region with a closer is read up to and including it (and recovery never consumes it, see `is_at_closer`),
+// A delimited region with a closer is read up to and including it (and recovery never consumes it, see `recover`),
 // and one without ends just before the closer of the delimited region around it, so nothing inside an unclosed region
 // can consume a closer that belongs further out (or sooner, where indentation ends it, see
 // `find_significant_tokens_and_match_delimiters`)

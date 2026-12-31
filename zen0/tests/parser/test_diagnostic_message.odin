@@ -2,6 +2,7 @@ package zen0__tests__parser
 
 import "core:testing"
 
+import "../../src/lexer"
 import "../../src/shared"
 
 @(test)
@@ -32,4 +33,17 @@ test_diagnostic_message :: proc(t: ^testing.T) {
     expect_message(t, ")", shared.Diagnostic_DelimiterUnopened { token_index = 0 }, "`)` has no opening `(`")
     expect_message(t, "}", shared.Diagnostic_DelimiterUnopened { token_index = 0 }, "`}` has no opening `{`")
     expect_message(t, "]", shared.Diagnostic_DelimiterUnopened { token_index = 0 }, "`]` has no opening `[`")
+}
+
+// Expects `diagnostic`, over the tokens of `src`, to read as exactly `expected`
+@(private="file")
+expect_message :: proc(t: ^testing.T, src: string, diagnostic: shared.Diagnostic, expected: string, loc := #caller_location) {
+    token_list, lexer_diagnostics := lexer.lex_all(src)
+    defer delete(token_list)
+    defer delete(lexer_diagnostics)
+
+    message := shared.diagnostic_message(diagnostic, src, token_list[:])
+    defer delete(message)
+
+    testing.expect_value(t, message, expected, loc)
 }

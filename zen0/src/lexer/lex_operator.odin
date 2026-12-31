@@ -35,3 +35,33 @@ lex_operator :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
 
     return
 }
+
+// Returns whether `char`, after a `|`, makes a comment, a doc comment or a string line (`|-`, `|^`, `|>`, `|<` or `|"`)
+@(private="file")
+is_pipe_form_char :: proc(char: u8) -> (is: bool) {
+    is = char == '-' || char == '^' || char == '>' || char == '<' || char == '"'
+
+    return
+}
+
+// Returns the kind of the operator `text` (which must be one of the operators `lex_operator` consumes)
+//
+// The operators are `_Equals` and the kinds from `_Equals_Equals` to `_Percent_Percent_Equals`
+@(private="file")
+operator_kind :: proc(text: string) -> (kind: shared.TokenKind) {
+    if text == shared.TOKEN_KIND_TEXTS[._Equals].(shared.TokenKindText_Spelling).spelling {
+        kind = ._Equals
+
+        return
+    }
+
+    for candidate in shared.TokenKind._Equals_Equals..=shared.TokenKind._Percent_Percent_Equals {
+        if shared.TOKEN_KIND_TEXTS[candidate].(shared.TokenKindText_Spelling).spelling == text {
+            kind = candidate
+
+            return
+        }
+    }
+
+    panic("not an operator")
+}

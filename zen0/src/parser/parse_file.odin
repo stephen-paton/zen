@@ -1,5 +1,7 @@
 package zen0__parser
 
+import "../shared"
+
 // Parses a whole file (declarations, one per line, with any number of blank lines around them)
 parse_file :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     file := start(parser)
@@ -25,3 +27,7 @@ parse_file :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     return
 }
+
+// Where recovery stops on a line of a file (the end of the line)
+@(private="file")
+FILE_LINE_RECOVERY :: bit_set[shared.TokenKind] { ._Newline }

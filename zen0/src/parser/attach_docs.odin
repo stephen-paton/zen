@@ -74,3 +74,29 @@ attach_docs :: proc(tree: ^shared.Tree, token_list: []shared.Token) {
         append(&tree.docs, { token_index = token_index, node_index = node_index })
     }
 }
+
+// The node index that stands for none
+@(private="file")
+NODE_INDEX_NONE :: shared.NodeIndex(-1)
+
+// Returns whether a node of `kind` can be documented
+@(private="file")
+is_item :: proc(kind: shared.NodeKind) -> (is: bool) {
+    #partial switch kind {
+        case ._Declaration, ._Unsettled_BraceListItem:
+            is = true
+    }
+
+    return
+}
+
+// Returns whether a token of `kind` may sit between a doc comment and the item it documents
+@(private="file")
+is_doc_gap :: proc(kind: shared.TokenKind) -> (is: bool) {
+    #partial switch kind {
+        case ._Whitespace, ._Newline, ._Comment, ._Comment_Doc_File, ._Comment_Doc_Next, ._Comment_Doc_Prev:
+            is = true
+    }
+
+    return
+}

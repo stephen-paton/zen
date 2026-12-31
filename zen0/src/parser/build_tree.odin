@@ -91,6 +91,13 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
     return
 }
 
+// A node that `build_tree` has opened and not yet closed
+@(private="file")
+OpenNode :: struct {
+    node_index: shared.NodeIndex,                    // The index of the node
+    significant_start: shared.SignificantTokenIndex, // The parser position when the node opened
+}
+
 // Returns whether the significant token at `pos` is a newline
 @(private="file")
 is_newline_at :: proc(parser: ^Parser, pos: shared.SignificantTokenIndex) -> (is: bool) {

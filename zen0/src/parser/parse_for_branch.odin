@@ -1,5 +1,7 @@
 package zen0__parser
 
+import "../shared"
+
 // Parses the repeating arm of a `@for` (`@for name, name @in source, source @do { ... }`), each name an identifier
 // (with any `@mut` before it) or a bare `_`, and each source an expression
 //
@@ -91,3 +93,8 @@ parse_for_branch :: proc(parser: ^Parser) {
 
     _ = complete(parser, branch, ._Branch_For)
 }
+
+// Where recovery stops among a `@for`'s names (its `@in`, so the sources still parse, its `@do`, so the body still
+// parses, or the end of the line)
+@(private="file")
+FOR_NAME_RECOVERY :: bit_set[shared.TokenKind] { ._Keyword_In, ._Keyword_Do, ._Newline }
