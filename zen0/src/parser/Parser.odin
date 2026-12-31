@@ -15,6 +15,7 @@ Parser :: struct {
     nesting_depth: int,                                        // How many expressions the parser is nested inside
     peek_count: int,                                           // How many times the parser has looked ahead since it last advanced
     events: [dynamic]Event,                                    // What the parser has recorded so far (turned into the tree by `build_tree`)
+    open_marker_event_indices: [dynamic]EventIndex,            // The `event_index` of each marker not yet completed or abandoned, innermost last
     diagnostics: [dynamic]shared.Diagnostic,                   // The diagnostics reported so far, in the order found (moved into the tree by `build_tree`)
     last_reported_error_token_index: Maybe(shared.TokenIndex), // The token of the last error reported, if any (none is reported at or before it)
 }

@@ -9,6 +9,8 @@ import "../shared"
 // Newlines at a node's edges belong to its parent, so every node but the root begins and ends with a token that isn't a
 // newline (a node that took only newlines is empty, where it opened)
 build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
+    ensure(len(parser.open_marker_event_indices) == 0, "a marker is never closed")
+
     stack: [dynamic]OpenNode
     defer delete(stack)
 

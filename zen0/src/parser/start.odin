@@ -10,5 +10,7 @@ start :: proc(parser: ^Parser) -> (marker: Marker) {
 
     append(&parser.events, Event_Tombstone {})
 
+    append(&parser.open_marker_event_indices, marker.event_index)
+
     return
 }
