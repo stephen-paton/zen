@@ -4,7 +4,6 @@ import "core:reflect"
 import "core:strings"
 import "core:testing"
 
-import "../../src/lexer"
 import "../../src/parser"
 import "../../src/shared"
 
@@ -50,10 +49,6 @@ test_diagnostic_variants :: proc(t: ^testing.T) {
 expect_reported :: proc(t: ^testing.T, covered: ^map[typeid]bool, variant: typeid, src: string, expected: string, loc := #caller_location) {
     covered[variant] = true
 
-    token_list, lexer_diagnostics := lexer.lex_all(src)
-    defer delete(token_list)
-    defer delete(lexer_diagnostics)
-
     fixture := make_fixture(src)
     defer delete_fixture(&fixture)
 
@@ -64,11 +59,11 @@ expect_reported :: proc(t: ^testing.T, covered: ^map[typeid]bool, variant: typei
 
     parser.attach_docs(&tree, fixture.token_list[:])
 
-    for diagnostics in ([][]shared.Diagnostic{ lexer_diagnostics[:], tree.diagnostics[:] }) {
+    for diagnostics in ([][]shared.Diagnostic{ fixture.lexer_diagnostics[:], tree.diagnostics[:] }) {
         for diagnostic in diagnostics {
             if reflect.union_variant_typeid(diagnostic) != variant { continue }
 
-            message := shared.diagnostic_message(diagnostic, src, token_list[:])
+            message := shared.diagnostic_message(diagnostic, src, fixture.token_list[:])
             defer delete(message)
 
             if message == expected { return }

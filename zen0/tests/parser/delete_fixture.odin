@@ -8,5 +8,6 @@ delete_fixture :: proc(fixture: ^ParserFixture) {
     delete(fixture.implicit_region_ends)
     delete(fixture.matched_delimiter_indices)
     delete(fixture.significant_token_indices)
+    delete(fixture.lexer_diagnostics)
     delete(fixture.token_list)
 }
