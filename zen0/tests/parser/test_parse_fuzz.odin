@@ -131,8 +131,8 @@ INPUT_COUNT :: 300_000
 @(private="file")
 FRAGMENT_COUNT_MAX :: 30
 
-// The fragments half of an input's fragments (at random) are drawn from: a delimiter or a newline (an input joins its
-// fragments by a space or by nothing)
+// Delimiters and newlines, which half of an input's fragments (at random) are drawn from (an input joins its fragments
+// by a space or by nothing)
 @(private="file")
 DENSE_FRAGMENTS :: []string { "(", ")", "[", "]", "{", "}", "\n", "\n    ", "\n        " }
 

@@ -1,6 +1,6 @@
 package zen0__tests
 
-// To run: `odin test tests -all-packages -vet`
+// Imports every test package, so `odin test tests -all-packages -vet` runs them all
 
 @(require) import "lexer"
 @(require) import "parser"

@@ -1,7 +1,8 @@
 package zen0__parser
 
 // Returns whether the `(` at the parser's position opens a signature (and any procedure literal it begins) rather than
-// a group: the next significant token past it (and past any newlines) is `)` or `@mut`, or a name followed by `:`
+// a group, which it does when the next significant token past it (and past any newlines) is `)` or `@mut`, or a name
+// followed by `:`
 //
 // None of those can begin a group (a group holds one expression, and `name :` only ever begins a declaration)
 is_procedure_literal_ahead :: proc(parser: ^Parser) -> (is: bool) {

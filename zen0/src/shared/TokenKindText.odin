@@ -1,6 +1,6 @@
 package zen0__shared
 
-// How a kind of token is written: its fixed spelling, or a description where it has none (a name, a number)
+// How a kind of token is written (its fixed spelling, or a description where it has none)
 TokenKindText :: union #no_nil {
     TokenKindText_Spelling,
     TokenKindText_Description,
