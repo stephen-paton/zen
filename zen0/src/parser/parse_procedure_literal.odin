@@ -21,7 +21,7 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
     bump(parser)
 
-    outer_bound := enter_delimited(parser)
+    outer_bound := enter_delimited(parser, is_block = false)
 
     outer_is_newline_blind := parser.is_newline_blind
 
@@ -36,7 +36,7 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
         else {
             error_expected(parser, categories = { ._Parameter })
 
-            if is_in_unclosed_region(parser) { break }
+            if is_in_unclosed_inline_region(parser) { break }
 
             recover(parser, LIST_ITEM_RECOVERY)
         }
@@ -48,7 +48,7 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Paren })
 
-            if is_in_unclosed_region(parser) { break }
+            if is_in_unclosed_inline_region(parser) { break }
 
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)

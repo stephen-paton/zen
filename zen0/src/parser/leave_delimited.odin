@@ -4,5 +4,5 @@ package zen0__parser
 // closer (if any) has been consumed
 leave_delimited :: proc(parser: ^Parser, outer: Bound) {
     parser.end_pos = outer.end_pos
-    parser.closer_pos = outer.closer_pos
+    parser.delimited_region = outer.delimited_region
 }

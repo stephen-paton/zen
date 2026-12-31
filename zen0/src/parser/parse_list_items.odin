@@ -20,7 +20,7 @@ import "../shared"
 parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared.NodeKind, category: shared.ExpectedCategory, blank_kind := shared.NodeKind._Unsettled_Blank) {
     bump(parser)
 
-    outer_bound := enter_delimited(parser)
+    outer_bound := enter_delimited(parser, is_block = false)
 
     outer_is_newline_blind := parser.is_newline_blind
 
@@ -66,7 +66,7 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
         else {
             error_expected(parser, categories = { category })
 
-            if is_in_unclosed_region(parser) { break }
+            if is_in_unclosed_inline_region(parser) { break }
 
             recover(parser, LIST_ITEM_RECOVERY)
         }
@@ -78,7 +78,7 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
         if !at(parser, ._Comma) {
             error_expected(parser, tokens = { ._Comma, closer })
 
-            if is_in_unclosed_region(parser) { break }
+            if is_in_unclosed_inline_region(parser) { break }
 
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, closer, DELIMITER_CLOSERS)

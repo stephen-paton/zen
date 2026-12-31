@@ -269,7 +269,7 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Error, text = "]" },
     }, { { message = "`{` has no closing `}`", at = "{" }, { message = "`]` has no opening `[`", at = "]" } })
 
-    // an unclosed delimited region still ends at a closer of another kind (most likely its own, mistyped)
+    // an unclosed inline delimited region still ends at a closer of another kind (most likely its own, mistyped)
     expect_expression(t, "f(a]", {
         { depth = 0, kind = ._File, text = "f(a]" },
         { depth = 1, kind = ._Call, text = "f(a" },
@@ -277,6 +277,72 @@ test_parse_recovery_delimited :: proc(t: ^testing.T) {
         { depth = 2, kind = ._Argument, text = "a" },
         { depth = 3, kind = ._Name_Referenced, text = "a" },
     }, { { message = "`(` has no closing `)`", at = "(" } })
+
+    // and recovery stops there too, however deep inside the region it is
+    expect_file(t, "x :: f(@if a } b @do { c }", {
+        { depth = 0, kind = ._File, text = "x :: f(@if a } b @do { c }" },
+        { depth = 1, kind = ._Declaration, text = "x :: f(@if a" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._Call, text = "f(@if a" },
+        { depth = 3, kind = ._Name_Referenced, text = "f" },
+        { depth = 3, kind = ._Argument, text = "@if a" },
+        { depth = 4, kind = ._If, text = "@if a" },
+        { depth = 5, kind = ._Branch_If, text = "@if a" },
+        { depth = 6, kind = ._Name_Referenced, text = "a" },
+        { depth = 1, kind = ._Error, text = "} b @do { c }" },
+    }, { { message = "`(` has no closing `)`", at = "(" }, { message = "`}` has no opening `{`", at = "}" } })
+
+    expect_file(t, "x :: f(@if a ] b @do { c }", {
+        { depth = 0, kind = ._File, text = "x :: f(@if a ] b @do { c }" },
+        { depth = 1, kind = ._Declaration, text = "x :: f(@if a" },
+        { depth = 2, kind = ._Name_Declared, text = "x" },
+        { depth = 2, kind = ._Call, text = "f(@if a" },
+        { depth = 3, kind = ._Name_Referenced, text = "f" },
+        { depth = 3, kind = ._Argument, text = "@if a" },
+        { depth = 4, kind = ._If, text = "@if a" },
+        { depth = 5, kind = ._Branch_If, text = "@if a" },
+        { depth = 6, kind = ._Name_Referenced, text = "a" },
+        { depth = 1, kind = ._Error, text = "] b @do { c }" },
+    }, { { message = "`(` has no closing `)`", at = "(" }, { message = "`]` has no opening `[`", at = "]" } })
+
+    // but a block or a body without a closer ends where indentation ends it, so a stray closer in it is skipped like
+    // any other token, and the lines after it stay in the block
+    expect_file(t, "f :: () @do {\n    a b ]\n    c\n\ny :: 1", {
+        { depth = 0, kind = ._File, text = "f :: () @do {\n    a b ]\n    c\n\ny :: 1" },
+        { depth = 1, kind = ._Declaration, text = "f :: () @do {\n    a b ]\n    c" },
+        { depth = 2, kind = ._Name_Declared, text = "f" },
+        { depth = 2, kind = ._Literal_Procedure, text = "() @do {\n    a b ]\n    c" },
+        { depth = 3, kind = ._Signature, text = "()" },
+        { depth = 3, kind = ._Body, text = "@do {\n    a b ]\n    c" },
+        { depth = 4, kind = ._Name_Referenced, text = "a" },
+        { depth = 4, kind = ._Error, text = "b ]" },
+        { depth = 4, kind = ._Name_Referenced, text = "c" },
+        { depth = 1, kind = ._Declaration, text = "y :: 1" },
+        { depth = 2, kind = ._Name_Declared, text = "y" },
+        { depth = 2, kind = ._Literal_Number, text = "1" },
+    }, { { message = "`{` has no closing `}`", at = "{" }, { message = "expected a newline, found `b`", at = "b" }, { message = "`]` has no opening `[`", at = "]" } })
+
+    expect_file(t, "f :: () @do {\n    a ]\n    @if b @do {\n        c )\n        d\n    e\n\ny :: 1", {
+        { depth = 0, kind = ._File, text = "f :: () @do {\n    a ]\n    @if b @do {\n        c )\n        d\n    e\n\ny :: 1" },
+        { depth = 1, kind = ._Declaration, text = "f :: () @do {\n    a ]\n    @if b @do {\n        c )\n        d\n    e" },
+        { depth = 2, kind = ._Name_Declared, text = "f" },
+        { depth = 2, kind = ._Literal_Procedure, text = "() @do {\n    a ]\n    @if b @do {\n        c )\n        d\n    e" },
+        { depth = 3, kind = ._Signature, text = "()" },
+        { depth = 3, kind = ._Body, text = "@do {\n    a ]\n    @if b @do {\n        c )\n        d\n    e" },
+        { depth = 4, kind = ._Name_Referenced, text = "a" },
+        { depth = 4, kind = ._Error, text = "]" },
+        { depth = 4, kind = ._If, text = "@if b @do {\n        c )\n        d" },
+        { depth = 5, kind = ._Branch_If, text = "@if b @do {\n        c )\n        d" },
+        { depth = 6, kind = ._Name_Referenced, text = "b" },
+        { depth = 6, kind = ._Body, text = "@do {\n        c )\n        d" },
+        { depth = 7, kind = ._Name_Referenced, text = "c" },
+        { depth = 7, kind = ._Error, text = ")" },
+        { depth = 7, kind = ._Name_Referenced, text = "d" },
+        { depth = 4, kind = ._Name_Referenced, text = "e" },
+        { depth = 1, kind = ._Declaration, text = "y :: 1" },
+        { depth = 2, kind = ._Name_Declared, text = "y" },
+        { depth = 2, kind = ._Literal_Number, text = "1" },
+    }, { { message = "`{` has no closing `}`", at = "{" }, { message = "`]` has no opening `[`", at = "]" }, { message = "`{` has no closing `}`", at = "{" }, { message = "`)` has no opening `(`", at = ")" } })
 
     // after recovering from a bad list item, a list looks past newlines for its closer
     expect_expression(t, "f(a b\n)", {

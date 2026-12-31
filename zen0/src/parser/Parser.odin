@@ -10,7 +10,7 @@ Parser :: struct {
     implicit_region_ends: []shared.SignificantTokenIndex,      // For each significant token, the position where its region ends if it is an opener whose region indentation ends (`SIGNIFICANT_TOKEN_INDEX_NONE` if not)
     pos: shared.SignificantTokenIndex,                         // The position of the significant token the parser is at
     end_pos: Maybe(shared.SignificantTokenIndex),              // Where what is being parsed ends (an interpolation, or a delimited region's contents), from which the parser sees the end of the file
-    closer_pos: Maybe(shared.SignificantTokenIndex),           // The position of the closer of the innermost delimited region around the parser, if it has one (so no other closer ends anything in it)
+    delimited_region: DelimitedRegion,                         // The innermost delimited region around the parser (nil outside every region)
     is_newline_blind: bool,                                    // Whether newlines mean nothing where the parser is (inside a group), so it looks past them
     nesting_depth: int,                                        // How many expressions the parser is nested inside
     events: [dynamic]Event,                                    // What the parser has recorded so far (turned into the tree by `build_tree`)

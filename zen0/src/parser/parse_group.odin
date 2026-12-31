@@ -12,7 +12,7 @@ parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
 
     bump(parser)
 
-    outer_bound := enter_delimited(parser)
+    outer_bound := enter_delimited(parser, is_block = false)
 
     outer_is_newline_blind := parser.is_newline_blind
 
@@ -21,12 +21,12 @@ parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
     shape = ._Value
 
     if _, inner_shape, ok := parse_expression(parser); ok { shape = inner_shape }
-    else { recover(parser, DELIMITER_CLOSERS) }
+    else { recover(parser, {}) }
 
     if !at(parser, ._Delimiter_Closer_Paren) && !at(parser, ._EOF) {
         error_expected(parser, tokens = { ._Delimiter_Closer_Paren })
 
-        if !is_in_unclosed_region(parser) { recover(parser, DELIMITER_CLOSERS) }
+        if !is_in_unclosed_inline_region(parser) { recover(parser, {}) }
     }
 
     if at(parser, ._Delimiter_Closer_Paren) { bump(parser) }

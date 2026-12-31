@@ -42,7 +42,7 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     bump(parser)
 
-    outer_bound := enter_delimited(parser)
+    outer_bound := enter_delimited(parser, is_block = true)
 
     outer_is_newline_blind := parser.is_newline_blind
 
@@ -50,10 +50,10 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     skip_newlines(parser)
 
-    for !at(parser, ._Delimiter_Closer_Brace) && !at(parser, ._EOF) {
+    for (current(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !at(parser, ._EOF) {
         parse_line(parser)
 
-        if at(parser, ._Delimiter_Closer_Brace) || at(parser, ._EOF) { break }
+        if (current(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || at(parser, ._EOF) { break }
 
         if !at(parser, ._Newline) {
             error_expected(parser, tokens = { ._Newline })

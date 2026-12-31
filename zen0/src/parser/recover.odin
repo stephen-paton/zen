@@ -8,24 +8,28 @@ import "../shared"
 // matches them), so a token in `stop` inside them does not end the skip; one without a closer is skipped by itself,
 // since what it holds ends where the delimited region around it ends
 //
-// The closer of the delimited region around it always ends the skip, so recovery never consumes a closer whose opener
-// is still open (and anything further out lies past the region's bound)
+// A closer that ends the delimited region around it always ends the skip (its own, or any closer inside an inline one
+// without a closer), so recovery never consumes a closer whose opener is still open (anything further out lies past
+// the region's bound)
 //
-// Newlines just before a token in `stop` (or the end of the file) are left out, so they stay with what follows
+// A closer that ends nothing is skipped like any other token (see `is_at_ignored_closer`)
+//
+// Newlines just before a token in `stop`, a closer that ends the skip, or the end of the file are left out, so they stay
+// with what follows
 recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
     m := start(parser)
 
     consumed := false
 
     for !at(parser, ._EOF) {
-        if (current(parser) in stop && !is_at_ignored_closer(parser)) || is_at_closer(parser) { break }
+        if (current(parser) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser)) || is_at_closer(parser) { break }
 
         if at(parser, ._Newline) {
             offset := 0
 
             for peek(parser, offset) == ._Newline { offset += 1 }
 
-            if (peek(parser, offset) in stop && !is_at_ignored_closer(parser, offset)) || peek(parser, offset) == ._EOF { break }
+            if (peek(parser, offset) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser, offset)) || peek(parser, offset) == ._EOF { break }
         }
 
         is_opener := current(parser) in DELIMITER_OPENERS || at(parser, ._Interpolation_Opener)

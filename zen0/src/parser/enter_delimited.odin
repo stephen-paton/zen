@@ -9,8 +9,11 @@ import "../shared"
 // and one without ends just before the closer of the delimited region around it, so nothing inside an unclosed region
 // can consume a closer that belongs further out (or sooner, where indentation ends it, see
 // `find_significant_tokens_and_match_delimiters`)
-enter_delimited :: proc(parser: ^Parser) -> (outer: Bound) {
-    outer = { end_pos = parser.end_pos, closer_pos = parser.closer_pos }
+//
+// One without a closer is recorded as a block or a body when `is_block` is set, and as inline otherwise (see
+// `is_at_ignored_closer` for which closers end each)
+enter_delimited :: proc(parser: ^Parser, is_block: bool) -> (outer: Bound) {
+    outer = { end_pos = parser.end_pos, delimited_region = parser.delimited_region }
 
     end := shared.SignificantTokenIndex(len(parser.significant_token_indices))
 
@@ -20,14 +23,14 @@ enter_delimited :: proc(parser: ^Parser) -> (outer: Bound) {
 
     if closer := parser.matched_delimiter_indices[parser.pos - 1]; closer != SIGNIFICANT_TOKEN_INDEX_NONE {
         bound_end = min(end, closer + 1)
-        parser.closer_pos = closer
+        parser.delimited_region = DelimitedRegion_Closed { closer_pos = closer }
     }
     else {
-        if around, has_around := parser.closer_pos.?; has_around { bound_end = min(end, around) }
+        if around, has_around := parser.delimited_region.(DelimitedRegion_Closed); has_around { bound_end = min(end, around.closer_pos) }
 
         if implicit_region_end := parser.implicit_region_ends[parser.pos - 1]; implicit_region_end != SIGNIFICANT_TOKEN_INDEX_NONE { bound_end = min(bound_end, implicit_region_end) }
 
-        parser.closer_pos = nil
+        if is_block { parser.delimited_region = DelimitedRegion_UnclosedBlock {} } else { parser.delimited_region = DelimitedRegion_UnclosedInline {} }
     }
 
     if bound_end < end { parser.end_pos = bound_end }
