@@ -9,7 +9,7 @@ import "../shared"
 //
 // A closer found that matches no opener is reported as that instead, whatever was expected (it is the fault there)
 error_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {}, categories: bit_set[shared.ExpectedCategory] = {}) {
-    assert(tokens != {} || categories != {}, "expected nothing")
+    ensure(tokens != {} || categories != {}, "expected nothing")
 
     pos := parser.pos
     end := shared.SignificantTokenIndex(len(parser.significant_token_indices))

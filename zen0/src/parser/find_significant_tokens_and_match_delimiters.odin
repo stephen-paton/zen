@@ -325,7 +325,7 @@ is_every_opener_closed :: proc(token_list: []shared.Token, significant_token_ind
 // Returns whether the innermost enclosure on `stack` is a list or a group (`( )`, `[ ]` or a brace literal)
 @(private="file")
 is_in_list_or_group :: proc(stack: ^EnclosureStack) -> (is: bool) {
-    assert(stack.enclosure_counts[._Interpolation] == 0, "an interpolation is still open at a newline")
+    ensure(stack.enclosure_counts[._Interpolation] == 0, "an interpolation is still open at a newline")
 
     is = len(stack.enclosures) > 0 && stack.enclosures[len(stack.enclosures) - 1] != ._Brace_Block
 

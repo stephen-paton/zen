@@ -44,15 +44,15 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                 }
 
                 #reverse for kind in kinds {
-                    if len(stack) == 0 { assert(len(tree.nodes) == 0, "more than one root node") }
+                    if len(stack) == 0 { ensure(len(tree.nodes) == 0, "more than one root node") }
 
-                    assert(len(tree.nodes) < int(max(i32)), "too many nodes for 32-bit indices")
+                    ensure(len(tree.nodes) < int(max(i32)), "too many nodes for 32-bit indices")
 
                     append(&tree.nodes, { kind = kind })
                     append(&stack, { node_index = shared.NodeIndex(len(tree.nodes) - 1), significant_start = significant_pos })
                 }
             case Event_Finish:
-                assert(len(stack) > 0, "finish without start")
+                ensure(len(stack) > 0, "finish without start")
 
                 open := pop(&stack)
                 node := &tree.nodes[open.node_index]
@@ -83,7 +83,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
         }
     }
 
-    assert(len(stack) == 0, "start without finish")
+    ensure(len(stack) == 0, "start without finish")
 
     tree.diagnostics = parser.diagnostics
     parser.diagnostics = {}

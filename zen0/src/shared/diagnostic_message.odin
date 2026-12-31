@@ -19,7 +19,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
         case Diagnostic_Expected:
             count := card(variant.categories) + card(variant.tokens)
 
-            assert(count > 0, "expected nothing")
+            ensure(count > 0, "expected nothing")
 
             builder := strings.builder_make(allocator)
 

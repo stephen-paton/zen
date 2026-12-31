@@ -4,7 +4,7 @@ package zen0__parser
 start :: proc(parser: ^Parser) -> (marker: Marker) {
     pass_blind_newlines(parser)
 
-    assert(len(parser.events) < int(max(i32)), "too many events for 32-bit indices")
+    ensure(len(parser.events) < int(max(i32)), "too many events for 32-bit indices")
 
     marker = { event_index = EventIndex(len(parser.events)) }
 
