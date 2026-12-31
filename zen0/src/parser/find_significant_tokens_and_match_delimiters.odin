@@ -129,6 +129,14 @@ PrePass :: struct {
     implicit_region_ends: [dynamic]shared.SignificantTokenIndex,      // For each significant token found so far, the position where its region ends if it is an opener whose region indentation ends (`SIGNIFICANT_TOKEN_INDEX_NONE` if not, or not yet)
 }
 
+// Frees everything `stack` owns
+@(private="file")
+delete_enclosure_stack :: proc(stack: ^EnclosureStack) {
+    delete(stack.enclosures)
+    delete(stack.opener_positions)
+    delete(stack.opener_indents)
+}
+
 // Ends every interpolation still open, and everything opened inside the outermost one
 @(private="file")
 end_interpolations :: proc(stack: ^EnclosureStack) {
@@ -171,22 +179,6 @@ is_line_continued :: proc(pre_pass: ^PrePass, start: shared.TokenIndex, end: sha
     if !is_in_list_or_group(&pre_pass.enclosing) && token_list[end].kind in INFIX_TOKENS { return true }
 
     is = starts_string_line(token_list, end)
-
-    return
-}
-
-// Returns whether a `|"` line starts at `index` (its `|"`, or a `@raw` directly before it)
-@(private="file")
-starts_string_line :: proc(token_list: []shared.Token, index: shared.TokenIndex) -> (is: bool) {
-    next := index
-
-    if token_list[next].kind == ._Keyword_Raw {
-        next += 1
-
-        for token_list[next].kind == ._Whitespace { next += 1 }
-    }
-
-    is = token_list[next].kind == ._String_Line
 
     return
 }
@@ -322,16 +314,6 @@ is_every_opener_closed :: proc(token_list: []shared.Token, significant_token_ind
     return
 }
 
-// Returns whether the innermost enclosure on `stack` is a list or a group (`( )`, `[ ]` or a brace literal)
-@(private="file")
-is_in_list_or_group :: proc(stack: ^EnclosureStack) -> (is: bool) {
-    ensure(stack.enclosure_counts[._Interpolation] == 0, "an interpolation is still open at a newline")
-
-    is = len(stack.enclosures) > 0 && stack.enclosures[len(stack.enclosures) - 1] != ._Brace_Block
-
-    return
-}
-
 // What a token is inside, innermost last, with the opener of each
 @(private="file")
 EnclosureStack :: struct {
@@ -341,15 +323,15 @@ EnclosureStack :: struct {
     enclosure_counts: [Enclosure]int,                        // How many of each enclosure `enclosures` holds
 }
 
-// Pushes an enclosure onto the stack, with the position and line indentation of its opener (counting it in
-// `enclosure_counts`)
+// What a token can be inside, for deciding whether a newline ends a line (the delimited regions, and interpolations
+// too, which aren't delimited regions)
 @(private="file")
-push_enclosure :: proc(stack: ^EnclosureStack, enclosure: Enclosure, opener_pos: shared.SignificantTokenIndex, opener_indent: i32) {
-    append(&stack.enclosures, enclosure)
-    append(&stack.opener_positions, opener_pos)
-    append(&stack.opener_indents, opener_indent)
-
-    stack.enclosure_counts[enclosure] += 1
+Enclosure :: enum u8 {
+    _Paren,         // `( )`
+    _Bracket,       // `[ ]`
+    _Brace_Literal, // A brace literal (`{ }` not directly after `@block` or `@do`)
+    _Brace_Block,   // A block or a body (`{ }` directly after `@block` or `@do`)
+    _Interpolation, // `@( )` in a string
 }
 
 // Truncates the stack to its first `length` enclosures, with the position and line indentation of each one's opener
@@ -363,21 +345,39 @@ truncate_enclosures :: proc(stack: ^EnclosureStack, length: int) {
     resize(&stack.opener_indents, length)
 }
 
-// Frees everything `stack` owns
+// Pushes an enclosure onto the stack, with the position and line indentation of its opener (counting it in
+// `enclosure_counts`)
 @(private="file")
-delete_enclosure_stack :: proc(stack: ^EnclosureStack) {
-    delete(stack.enclosures)
-    delete(stack.opener_positions)
-    delete(stack.opener_indents)
+push_enclosure :: proc(stack: ^EnclosureStack, enclosure: Enclosure, opener_pos: shared.SignificantTokenIndex, opener_indent: i32) {
+    append(&stack.enclosures, enclosure)
+    append(&stack.opener_positions, opener_pos)
+    append(&stack.opener_indents, opener_indent)
+
+    stack.enclosure_counts[enclosure] += 1
 }
 
-// What a token can be inside, for deciding whether a newline ends a line (the delimited regions, and interpolations
-// too, which aren't delimited regions)
+// Returns whether the innermost enclosure on `stack` is a list or a group (`( )`, `[ ]` or a brace literal)
 @(private="file")
-Enclosure :: enum u8 {
-    _Paren,         // `( )`
-    _Bracket,       // `[ ]`
-    _Brace_Literal, // A brace literal (`{ }` not directly after `@block` or `@do`)
-    _Brace_Block,   // A block or a body (`{ }` directly after `@block` or `@do`)
-    _Interpolation, // `@( )` in a string
+is_in_list_or_group :: proc(stack: ^EnclosureStack) -> (is: bool) {
+    ensure(stack.enclosure_counts[._Interpolation] == 0, "an interpolation is still open at a newline")
+
+    is = len(stack.enclosures) > 0 && stack.enclosures[len(stack.enclosures) - 1] != ._Brace_Block
+
+    return
+}
+
+// Returns whether a `|"` line starts at `index` (its `|"`, or a `@raw` directly before it)
+@(private="file")
+starts_string_line :: proc(token_list: []shared.Token, index: shared.TokenIndex) -> (is: bool) {
+    next := index
+
+    if token_list[next].kind == ._Keyword_Raw {
+        next += 1
+
+        for token_list[next].kind == ._Whitespace { next += 1 }
+    }
+
+    is = token_list[next].kind == ._String_Line
+
+    return
 }

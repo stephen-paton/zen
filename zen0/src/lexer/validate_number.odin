@@ -128,6 +128,15 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     }
 }
 
+// A part of a number, in the order they come
+@(private="file")
+Part :: enum {
+    _Whole,    // The digits before any `.`
+    _Fraction, // The digits after the `.`
+    _Base,     // The scale's base (after `x`)
+    _Power,    // The scale's power (after `p` and any sign)
+}
+
 // Returns the base that the prefix of `text` names (`0b`, `0o`, `0d` or `0h`, in either case), or `ok` is false if it
 // has none
 @(private="file")
@@ -170,13 +179,4 @@ is_scale_base_valid :: proc(digits: string) -> (is: bool) {
     }
 
     return
-}
-
-// A part of a number, in the order they come
-@(private="file")
-Part :: enum {
-    _Whole,    // The digits before any `.`
-    _Fraction, // The digits after the `.`
-    _Base,     // The scale's base (after `x`)
-    _Power,    // The scale's power (after `p` and any sign)
 }

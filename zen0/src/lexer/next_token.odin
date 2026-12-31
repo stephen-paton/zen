@@ -251,6 +251,29 @@ consume_whitespace_chars :: proc(lexer: ^Lexer) {
     for lexer.pos < len(lexer.src) && (lexer.src[lexer.pos] == ' ' || lexer.src[lexer.pos] == '\t') { lexer.pos += 1 }
 }
 
+// Consumes all identifier (`[A-Za-z0-9_]`) characters until the next non-identifier character or the end of the file
+@(private="file")
+consume_identifier_chars :: proc(lexer: ^Lexer) {
+    for lexer.pos < len(lexer.src) && is_identifier_char(lexer.src[lexer.pos]) { lexer.pos += 1 }
+}
+
+// Consumes all number characters (letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly
+// after a `p`) until any other character or the end of the file
+@(private="file")
+consume_number_chars :: proc(lexer: ^Lexer) {
+    for lexer.pos < len(lexer.src) {
+        char := lexer.src[lexer.pos]
+
+        if is_identifier_char(char) {
+            lexer.pos += 1
+
+            if (char == 'p' || char == 'P') && (peek(lexer, 0) == '+' || peek(lexer, 0) == '-') { lexer.pos += 1 }
+        }
+        else if char == '.' && is_identifier_char(peek(lexer, 1)) && peek(lexer, 1) != '_' { lexer.pos += 1 }
+        else { return }
+    }
+}
+
 // Consumes a comment's text until the end of the line (or the file), or through the `-|` that closes a `|-` comment
 // (when `closable`)
 @(private="file")
@@ -272,12 +295,6 @@ open_string :: proc(lexer: ^Lexer, is_line: bool) {
     append(&lexer.modes, LexerMode_String { opener_index = lexer.token_index, is_line = is_line, is_raw = lexer.raw_index != nil })
 
     lexer.raw_index = nil
-}
-
-// Consumes all identifier (`[A-Za-z0-9_]`) characters until the next non-identifier character or the end of the file
-@(private="file")
-consume_identifier_chars :: proc(lexer: ^Lexer) {
-    for lexer.pos < len(lexer.src) && is_identifier_char(lexer.src[lexer.pos]) { lexer.pos += 1 }
 }
 
 // Returns the kind of the keyword `text` (including its `@`), or `_Keyword` if it has no kind of its own
@@ -318,21 +335,4 @@ comptime_kind :: proc(text: string) -> (kind: shared.TokenKind) {
     }
 
     return
-}
-
-// Consumes all number characters (letters, digits and `_`, a `.` before a letter or digit, and a `+` or `-` directly
-// after a `p`) until any other character or the end of the file
-@(private="file")
-consume_number_chars :: proc(lexer: ^Lexer) {
-    for lexer.pos < len(lexer.src) {
-        char := lexer.src[lexer.pos]
-
-        if is_identifier_char(char) {
-            lexer.pos += 1
-
-            if (char == 'p' || char == 'P') && (peek(lexer, 0) == '+' || peek(lexer, 0) == '-') { lexer.pos += 1 }
-        }
-        else if char == '.' && is_identifier_char(peek(lexer, 1)) && peek(lexer, 1) != '_' { lexer.pos += 1 }
-        else { return }
-    }
 }

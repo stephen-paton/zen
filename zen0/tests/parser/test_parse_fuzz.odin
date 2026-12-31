@@ -82,6 +82,31 @@ test_parse_fuzz :: proc(t: ^testing.T) {
     fuzz_input = ""
 }
 
+// Samples of the kinds that have no spelling in `TOKEN_KIND_TEXTS` (the other half of an input's fragments are drawn
+// from these and every spelling there)
+@(private="file")
+SAMPLES :: []string {
+    "x", "f", "T", "_red", "$_l", "$T", "$n", "1", "0x1F", "1.5", "1_000", "\"s\"", "\"a@(x)b\"", "\"@(", "|\"a",
+    "|- c\n", "|> d\n", "|< d\n", "|^ d\n", "@what", "~", " ", "\n", "\n\n", "\n    ", "\n        ",
+}
+
+// Logs the input being parsed and the list it belongs in, if the test crashed on it (`fuzz_input` is cleared whenever
+// the test ends without crashing)
+@(private="file")
+report_crashed_input :: proc(_: rawptr) {
+    if fuzz_input != "" { log.errorf("crashed on input %q (it belongs in `%s`)", fuzz_input, "REGRESSION_FILE_INPUTS" if fuzz_input_is_file else "REGRESSION_EXPRESSION_INPUTS") }
+}
+
+// Inputs that once broke an invariant when parsed as a file, checked before the random ones (each as the log printed
+// it)
+@(private="file")
+REGRESSION_FILE_INPUTS :: []string {}
+
+// Inputs that once broke an invariant when parsed as one expression, checked before the random ones (each as the log
+// printed it)
+@(private="file")
+REGRESSION_EXPRESSION_INPUTS :: []string {}
+
 // Expects `src`, parsed as a file (if `is_file`) or as one expression, not to crash the parser, to give a well formed
 // tree, to have every delimiter the pre-pass left unmatched reported exactly once (and no other), and to free
 // everything it allocates (and nothing else)
@@ -157,6 +182,16 @@ expect_invariants_kept :: proc(t: ^testing.T, src: string, is_file: bool) {
     }
 }
 
+// The input being parsed, so that `report_crashed_input` can report it (it runs on the test runner's main thread,
+// where the test's own variables can't be reached)
+@(private="file")
+fuzz_input: string
+
+// Whether `fuzz_input` is parsed as a file (or as one expression), so that `report_crashed_input` can name the list to
+// save it in
+@(private="file")
+fuzz_input_is_file: bool
+
 // How many random inputs are parsed
 @(private="file")
 INPUT_COUNT :: 300_000
@@ -169,38 +204,3 @@ FRAGMENT_COUNT_MAX :: 30
 // by a space or by nothing)
 @(private="file")
 DENSE_FRAGMENTS :: []string { "(", ")", "[", "]", "{", "}", "\n", "\n    ", "\n        " }
-
-// Samples of the kinds that have no spelling in `TOKEN_KIND_TEXTS` (the other half of an input's fragments are drawn
-// from these and every spelling there)
-@(private="file")
-SAMPLES :: []string {
-    "x", "f", "T", "_red", "$_l", "$T", "$n", "1", "0x1F", "1.5", "1_000", "\"s\"", "\"a@(x)b\"", "\"@(", "|\"a",
-    "|- c\n", "|> d\n", "|< d\n", "|^ d\n", "@what", "~", " ", "\n", "\n\n", "\n    ", "\n        ",
-}
-
-// Inputs that once broke an invariant when parsed as a file, checked before the random ones (each as the log printed
-// it)
-@(private="file")
-REGRESSION_FILE_INPUTS :: []string {}
-
-// Inputs that once broke an invariant when parsed as one expression, checked before the random ones (each as the log
-// printed it)
-@(private="file")
-REGRESSION_EXPRESSION_INPUTS :: []string {}
-
-// The input being parsed, so that `report_crashed_input` can report it (it runs on the test runner's main thread,
-// where the test's own variables can't be reached)
-@(private="file")
-fuzz_input: string
-
-// Whether `fuzz_input` is parsed as a file (or as one expression), so that `report_crashed_input` can name the list to
-// save it in
-@(private="file")
-fuzz_input_is_file: bool
-
-// Logs the input being parsed and the list it belongs in, if the test crashed on it (`fuzz_input` is cleared whenever
-// the test ends without crashing)
-@(private="file")
-report_crashed_input :: proc(_: rawptr) {
-    if fuzz_input != "" { log.errorf("crashed on input %q (it belongs in `%s`)", fuzz_input, "REGRESSION_FILE_INPUTS" if fuzz_input_is_file else "REGRESSION_EXPRESSION_INPUTS") }
-}
