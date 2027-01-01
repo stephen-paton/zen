@@ -2,5 +2,7 @@ package zen0
 
 // More than one file to compile
 UsageError_FileExtra :: struct {
-    path: string, // The first file after the one to compile, exactly as given
+    first_path: string,  // The first file given
+    second_path: string, // The second file given
+    more_count: int,     // How many files were given after the second
 }

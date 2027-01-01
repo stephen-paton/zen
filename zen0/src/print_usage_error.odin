@@ -11,7 +11,11 @@ print_usage_error :: proc(writer: io.Writer, error: UsageError) {
         case UsageError_FileMissing:
             fmt.wprintln(writer, "zen0: error: no file given", flush = false)
         case UsageError_FileExtra:
-            fmt.wprintf(writer, "zen0: error: more than one file given (`%s`)\n", variant.path, flush = false)
+            if variant.more_count == 0 {
+                fmt.wprintf(writer, "zen0: error: more than one file given (`%s` and `%s`)\n", variant.first_path, variant.second_path, flush = false)
+            } else {
+                fmt.wprintf(writer, "zen0: error: more than one file given (`%s`, `%s` and %d more)\n", variant.first_path, variant.second_path, variant.more_count, flush = false)
+            }
     }
 
     fmt.wprintln(writer, USAGE_LINE, flush = false)

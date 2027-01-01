@@ -13,7 +13,8 @@ test_run_zen0_errors :: proc(t: ^testing.T) {
     // a usage error, then the usage line, with exit code 2
     expect_run(t, { "--x" }, 2, "", "zen0: error: unknown option `--x`\nusage: zen0 [options] <file.zen>\n")
     expect_run(t, {}, 2, "", "zen0: error: no file given\nusage: zen0 [options] <file.zen>\n")
-    expect_run(t, { "a.zen", "b.zen" }, 2, "", "zen0: error: more than one file given (`b.zen`)\nusage: zen0 [options] <file.zen>\n")
+    expect_run(t, { "a.zen", "b.zen" }, 2, "", "zen0: error: more than one file given (`a.zen` and `b.zen`)\nusage: zen0 [options] <file.zen>\n")
+    expect_run(t, { "a.zen", "b.zen", "c.zen", "d.zen" }, 2, "", "zen0: error: more than one file given (`a.zen`, `b.zen` and 2 more)\nusage: zen0 [options] <file.zen>\n")
 
     // a file that can't be compiled, as an error about the whole file, with exit code 1
     path := write_temp_source_file(t, "x := 0b2\n")

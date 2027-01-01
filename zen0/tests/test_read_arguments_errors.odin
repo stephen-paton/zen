@@ -15,12 +15,12 @@ test_read_arguments_errors :: proc(t: ^testing.T) {
     expect_usage_error(t, { "--dump-tree" }, zen0.UsageError_FileMissing {})
     expect_usage_error(t, { "--" }, zen0.UsageError_FileMissing {})
 
-    // more than one file, naming the first extra
-    expect_usage_error(t, { "a.zen", "b.zen" }, zen0.UsageError_FileExtra { path = "b.zen" })
-    expect_usage_error(t, { "a.zen", "b.zen", "c.zen" }, zen0.UsageError_FileExtra { path = "b.zen" })
+    // more than one file, naming the first two
+    expect_usage_error(t, { "a.zen", "b.zen" }, zen0.UsageError_FileExtra { first_path = "a.zen", second_path = "b.zen" })
+    expect_usage_error(t, { "a.zen", "b.zen", "c.zen" }, zen0.UsageError_FileExtra { first_path = "a.zen", second_path = "b.zen", more_count = 1 })
 
     // the first error in the arguments, whichever kind it is
-    expect_usage_error(t, { "a.zen", "b.zen", "--x" }, zen0.UsageError_FileExtra { path = "b.zen" })
+    expect_usage_error(t, { "a.zen", "b.zen", "--x" }, zen0.UsageError_FileExtra { first_path = "a.zen", second_path = "b.zen" })
     expect_usage_error(t, { "--x", "a.zen", "b.zen" }, zen0.UsageError_OptionUnknown { option = "--x" })
 }
 

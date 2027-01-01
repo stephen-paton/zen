@@ -27,7 +27,9 @@ read_arguments :: proc(arguments: []string) -> (request: Request, error: UsageEr
             compile.path = argument
             is_path_given = true
         } else if error == nil {
-            error = UsageError_FileExtra { path = argument }
+            error = UsageError_FileExtra { first_path = compile.path, second_path = argument }
+        } else if extra, is_extra := &error.(UsageError_FileExtra); is_extra {
+            extra.more_count += 1
         }
     }
 
