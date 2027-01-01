@@ -9,8 +9,8 @@ import "shared"
 
 // Runs zen0 as `arguments` (the command line after the program's name) ask, writing to `stdout` and `stderr`
 //
-// It returns 0 if nothing was wrong, 1 if the file has errors or can't be read, or the output can't be written, and
-// 2 if the usage is wrong
+// Returns 0 if nothing was wrong, 1 if the file has errors or can't be read, or the output can't be written, and 2 if
+// the usage is wrong
 run_zen0 :: proc(arguments: []string, stdout: io.Writer, stderr: io.Writer) -> (exit_code: int) {
     stdout_buffer: bufio.Writer
     bufio.writer_init(&stdout_buffer, stdout)
