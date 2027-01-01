@@ -51,7 +51,7 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
 
             is_allowed := is_unclosed != is_other_unclosed
 
-            testing.expect(t, is_allowed || diagnostic_token_index(diagnostic) != diagnostic_token_index(other), "a token has more than one diagnostic", loc = loc)
+            testing.expect(t, is_allowed || shared.diagnostic_token_index(diagnostic) != shared.diagnostic_token_index(other), "a token has more than one diagnostic", loc = loc)
         }
     }
 }
