@@ -3,10 +3,12 @@ package zen0
 import "lexer"
 import "parser"
 
-// Runs every stage of the front end over `src`, gathering what they produce (owned by the caller)
+// Runs every stage of the front end over `src`, gathering what they produce
 //
 // `src` must be at most `SOURCE_SIZE_MAX` bytes, and source nested near the limit needs a large stack (see
 // `run_on_large_stack`)
+//
+// `output` must be freed by `delete_front_end_output`
 run_front_end :: proc(src: string) -> (output: FrontEndOutput) {
     output.token_list, output.diagnostics = lexer.lex_all(src)
 

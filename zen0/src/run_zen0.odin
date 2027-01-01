@@ -5,8 +5,6 @@ import "core:fmt"
 import "core:io"
 import "core:os"
 
-import "shared"
-
 // Runs zen0 as `arguments` (the command line after the program's name) ask, writing to `stdout` and `stderr`
 //
 // Returns 0 if nothing was wrong, 1 if the file has errors or can't be read, or the output can't be written, and 2 if
@@ -79,9 +77,7 @@ act_on_arguments :: proc(arguments: []string, stdout: io.Writer, stderr: io.Writ
         return 1
     }
 
-    defer delete(job.output.token_list)
-    defer shared.delete_tree(&job.output.tree)
-    defer delete(job.output.diagnostics)
+    defer delete_front_end_output(&job.output)
 
     line_starts := find_line_starts(src)
     defer delete(line_starts)
