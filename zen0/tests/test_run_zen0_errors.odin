@@ -6,7 +6,7 @@ import "core:path/filepath"
 import "core:strings"
 import "core:testing"
 
-import zen0 "../src"
+import "../src/driver"
 
 @(test)
 test_run_zen0_errors :: proc(t: ^testing.T) {
@@ -35,20 +35,20 @@ test_run_zen0_errors :: proc(t: ^testing.T) {
     stderr := strings.builder_make()
     defer strings.builder_destroy(&stderr)
 
-    exit_code := zen0.run_zen0({ "--version" }, FAILING_WRITER, strings.to_writer(&stderr))
+    exit_code := driver.run_zen0({ "--version" }, FAILING_WRITER, strings.to_writer(&stderr))
     testing.expect_value(t, exit_code, 1)
     testing.expect_value(t, strings.to_string(stderr), "zen0: error: can't write to stdout\n")
 
     // a failed write doesn't hide a failure the run already had
     strings.builder_reset(&stderr)
-    exit_code = zen0.run_zen0({ "--dump-tree", path }, FAILING_WRITER, strings.to_writer(&stderr))
+    exit_code = driver.run_zen0({ "--dump-tree", path }, FAILING_WRITER, strings.to_writer(&stderr))
     testing.expect_value(t, exit_code, 1)
     testing.expect_value(t, strings.to_string(stderr), fmt.tprintf("%s:1:8: error: `2` isn't a binary digit\n    x := 0b2\n           ^\nzen0: error: can't write to stdout\n", path))
 
     stdout := strings.builder_make()
     defer strings.builder_destroy(&stdout)
 
-    exit_code = zen0.run_zen0({ "--x" }, strings.to_writer(&stdout), FAILING_WRITER)
+    exit_code = driver.run_zen0({ "--x" }, strings.to_writer(&stdout), FAILING_WRITER)
     testing.expect_value(t, exit_code, 2)
     testing.expect_value(t, strings.to_string(stdout), "")
 

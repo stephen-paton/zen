@@ -2,7 +2,7 @@ package zen0__tests
 
 import "core:testing"
 
-import zen0 "../src"
+import "../src/driver"
 import "../src/shared"
 
 @(test)
@@ -21,7 +21,7 @@ test_sort_diagnostics :: proc(t: ^testing.T) {
         shared.Diagnostic_NumberDigit { token_index = 2, pos = 6, base = ._Binary },
         shared.Diagnostic_NumberDigit { token_index = 0, pos = 2, base = ._Binary },
     }
-    zen0.sort_diagnostics(diagnostics, token_list)
+    driver.sort_diagnostics(diagnostics, token_list)
     testing.expect_value(t, diagnostics[0], shared.Diagnostic(shared.Diagnostic_NumberDigit { token_index = 0, pos = 2, base = ._Binary }))
     testing.expect_value(t, diagnostics[1], shared.Diagnostic(shared.Diagnostic_NumberDigit { token_index = 2, pos = 6, base = ._Binary }))
     testing.expect_value(t, diagnostics[2], shared.Diagnostic(shared.Diagnostic_NumberDigit { token_index = 2, pos = 7, base = ._Binary }))
@@ -31,7 +31,7 @@ test_sort_diagnostics :: proc(t: ^testing.T) {
         shared.Diagnostic_NumberDigit { token_index = 2, pos = 6, base = ._Binary },
         shared.Diagnostic_DocOrphan { token_index = 2 },
     }
-    zen0.sort_diagnostics(diagnostics, token_list)
+    driver.sort_diagnostics(diagnostics, token_list)
     testing.expect_value(t, diagnostics[0], shared.Diagnostic(shared.Diagnostic_DocOrphan { token_index = 2 }))
     testing.expect_value(t, diagnostics[1], shared.Diagnostic(shared.Diagnostic_NumberDigit { token_index = 2, pos = 6, base = ._Binary }))
 
@@ -41,7 +41,7 @@ test_sort_diagnostics :: proc(t: ^testing.T) {
         shared.Diagnostic_DocFileLate { token_index = 0 },
         shared.Diagnostic_RawMisplaced { token_index = 0 },
     }
-    zen0.sort_diagnostics(diagnostics, token_list)
+    driver.sort_diagnostics(diagnostics, token_list)
     testing.expect_value(t, diagnostics[0], shared.Diagnostic(shared.Diagnostic_DocFileLate { token_index = 0 }))
     testing.expect_value(t, diagnostics[1], shared.Diagnostic(shared.Diagnostic_RawMisplaced { token_index = 0 }))
     testing.expect_value(t, diagnostics[2], shared.Diagnostic(shared.Diagnostic_DocOrphan { token_index = 2 }))
@@ -50,7 +50,7 @@ test_sort_diagnostics :: proc(t: ^testing.T) {
         shared.Diagnostic_RawMisplaced { token_index = 0 },
         shared.Diagnostic_DocFileLate { token_index = 0 },
     }
-    zen0.sort_diagnostics(diagnostics, token_list)
+    driver.sort_diagnostics(diagnostics, token_list)
     testing.expect_value(t, diagnostics[0], shared.Diagnostic(shared.Diagnostic_RawMisplaced { token_index = 0 }))
     testing.expect_value(t, diagnostics[1], shared.Diagnostic(shared.Diagnostic_DocFileLate { token_index = 0 }))
 }

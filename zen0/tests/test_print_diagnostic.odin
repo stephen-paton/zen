@@ -4,7 +4,7 @@ import "core:fmt"
 import "core:strings"
 import "core:testing"
 
-import zen0 "../src"
+import "../src/driver"
 import "../src/lexer"
 import "../src/shared"
 
@@ -61,16 +61,16 @@ test_print_diagnostic :: proc(t: ^testing.T) {
     defer delete(token_list)
     defer delete(lexer_diagnostics)
 
-    line_starts := zen0.find_line_starts(src)
+    line_starts := driver.find_line_starts(src)
     defer delete(line_starts)
 
     output := strings.builder_make()
     defer strings.builder_destroy(&output)
 
-    source_file := zen0.SourceFile { path = "main.zen", src = src, token_list = token_list[:], line_starts = line_starts[:] }
+    source_file := driver.SourceFile { path = "main.zen", src = src, token_list = token_list[:], line_starts = line_starts[:] }
     end_of_file := shared.Diagnostic_Expected { categories = { ._Expression }, token_index = shared.TokenIndex(len(token_list) - 1) }
 
-    zen0.print_diagnostic(strings.to_writer(&output), source_file, end_of_file)
+    driver.print_diagnostic(strings.to_writer(&output), source_file, end_of_file)
 
     testing.expect_value(t, strings.to_string(output), "main.zen:2:1: error: expected an expression, found the end of the file\n    \n    ^\n")
 }

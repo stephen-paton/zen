@@ -2,14 +2,14 @@ package zen0__tests
 
 import "core:testing"
 
-import zen0 "../src"
+import "../src/driver"
 
 @(test)
 test_read_source_file :: proc(t: ^testing.T) {
     // every byte, as it is in the file
     path := write_temp_source_file(t, "x := 1\r\ny := \"ä\"\n")
 
-    src, error := zen0.read_source_file(path)
+    src, error := driver.read_source_file(path)
     defer delete(src)
 
     testing.expect_value(t, src, "x := 1\r\ny := \"ä\"\n")

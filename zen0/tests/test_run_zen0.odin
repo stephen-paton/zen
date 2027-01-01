@@ -3,7 +3,7 @@ package zen0__tests
 import "core:strings"
 import "core:testing"
 
-import zen0 "../src"
+import "../src/driver"
 
 @(test)
 test_run_zen0 :: proc(t: ^testing.T) {
@@ -21,7 +21,7 @@ test_run_zen0 :: proc(t: ^testing.T) {
     output := strings.builder_make()
     defer strings.builder_destroy(&output)
 
-    exit_code := zen0.run_zen0({ "--dump-tree", path }, strings.to_writer(&output), strings.to_writer(&output))
+    exit_code := driver.run_zen0({ "--dump-tree", path }, strings.to_writer(&output), strings.to_writer(&output))
     text := strings.to_string(output)
     eof_line_end := strings.index(text, "_EOF 101:1 \"\"\n") + len("_EOF 101:1 \"\"\n")
     first_error_start := strings.index(text, ": error: ")
