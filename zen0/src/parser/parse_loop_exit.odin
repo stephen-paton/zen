@@ -8,7 +8,7 @@ parse_loop_exit :: proc(parser: ^Parser, kind: shared.NodeKind) {
 
     bump(parser)
 
-    if at(parser, ._Comptime_Label) {
+    if is_at(parser, ._Comptime_Label) {
         label := start(parser)
 
         bump(parser)

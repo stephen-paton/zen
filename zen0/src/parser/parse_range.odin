@@ -14,14 +14,14 @@ import "../shared"
 parse_range :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
     range: Marker
 
-    if current(parser) in RANGE_OPERATORS {
+    if current_kind(parser) in RANGE_OPERATORS {
         range = start(parser)
         ok = true
     }
     else {
         completed, shape, ok = parse_arithmetic(parser)
 
-        if !ok || current(parser) not_in RANGE_OPERATORS { return }
+        if !ok || current_kind(parser) not_in RANGE_OPERATORS { return }
 
         range = precede(parser, completed)
     }
@@ -29,7 +29,7 @@ parse_range :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
     is_chained := false
 
     for {
-        operator := current(parser)
+        operator := current_kind(parser)
 
         bump(parser)
 
@@ -38,7 +38,7 @@ parse_range :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
         completed = complete(parser, range, ._Range)
         shape = ._Value
 
-        if !ok || current(parser) not_in RANGE_OPERATORS { return }
+        if !ok || current_kind(parser) not_in RANGE_OPERATORS { return }
 
         range = precede(parser, completed)
 

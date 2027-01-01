@@ -14,15 +14,15 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     kind := shared.NodeKind._Block
 
-    if at(parser, ._Keyword_Do) { kind = ._Body }
+    if is_at(parser, ._Keyword_Do) { kind = ._Body }
 
-    if at(parser, ._Comptime_Label) {
+    if is_at(parser, ._Comptime_Label) {
         parse_label_declared(parser)
 
-        if !at(parser, ._Keyword_Block) {
-            error_expected(parser, tokens = LABELLED_TOKENS)
+        if !is_at(parser, ._Keyword_Block) {
+            record_expected(parser, tokens = LABELLED_TOKENS)
 
-            if !at(parser, ._Keyword_Do) {
+            if !is_at(parser, ._Keyword_Do) {
                 completed = complete(parser, block, ._Block)
 
                 return
@@ -32,8 +32,8 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     bump(parser)
 
-    if !at(parser, ._Delimiter_Opener_Brace) {
-        error_expected(parser, tokens = { ._Delimiter_Opener_Brace })
+    if !is_at(parser, ._Delimiter_Opener_Brace) {
+        record_expected(parser, tokens = { ._Delimiter_Opener_Brace })
 
         completed = complete(parser, block, kind)
 
@@ -50,20 +50,20 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     skip_newlines(parser)
 
-    for (current(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !at(parser, ._EOF) {
+    for (current_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) {
         parse_line(parser)
 
-        if (current(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || at(parser, ._EOF) { break }
+        if (current_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) { break }
 
-        if !at(parser, ._Newline) {
-            error_expected(parser, tokens = { ._Newline })
+        if !is_at(parser, ._Newline) {
+            record_expected(parser, tokens = { ._Newline })
             recover(parser, BLOCK_LINE_RECOVERY)
         }
 
         skip_newlines(parser)
     }
 
-    if at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
+    if is_at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
 
     leave_delimited(parser, outer_bound)
 

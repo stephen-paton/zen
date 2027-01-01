@@ -10,7 +10,7 @@ parse_give :: proc(parser: ^Parser) {
 
     bump(parser)
 
-    if at(parser, ._Comptime_Label) {
+    if is_at(parser, ._Comptime_Label) {
         label := start(parser)
 
         bump(parser)

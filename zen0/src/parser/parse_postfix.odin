@@ -16,38 +16,38 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
     if !ok { return }
 
     for {
-        if at(parser, ._Dot) {
+        if is_at(parser, ._Dot) {
             access := precede(parser, completed)
 
             shape = parse_member_step(parser)
 
             completed = complete(parser, access, ._MemberAccess)
         }
-        else if (at(parser, ._Delimiter_Opener_Paren) || at(parser, ._Delimiter_Opener_Bracket)) && shape == ._Unsettled {
+        else if (is_at(parser, ._Delimiter_Opener_Paren) || is_at(parser, ._Delimiter_Opener_Bracket)) && shape == ._Unsettled {
             unsettled := precede(parser, completed)
 
             for {
-                if at(parser, ._Delimiter_Opener_Paren) {
+                if is_at(parser, ._Delimiter_Opener_Paren) {
                     parens := start(parser)
 
                     parse_list_items(parser, ._Delimiter_Closer_Paren, ._Unsettled_ParenListItem, ._ListItem)
 
                     _ = complete(parser, parens, ._Unsettled_Parens)
                 }
-                else if at(parser, ._Delimiter_Opener_Bracket) {
+                else if is_at(parser, ._Delimiter_Opener_Bracket) {
                     brackets := start(parser)
 
                     parse_list_items(parser, ._Delimiter_Closer_Bracket, ._Unsettled_BracketListItem, ._ListItem)
 
                     _ = complete(parser, brackets, ._Unsettled_Brackets)
                 }
-                else if at(parser, ._Dot) { _ = parse_member_step(parser) }
+                else if is_at(parser, ._Dot) { _ = parse_member_step(parser) }
                 else { break }
             }
 
             completed = complete(parser, unsettled, ._Unsettled_Postfix)
         }
-        else if at(parser, ._Delimiter_Opener_Paren) && shape == ._Value {
+        else if is_at(parser, ._Delimiter_Opener_Paren) && shape == ._Value {
             call := precede(parser, completed)
 
             parse_list_items(parser, ._Delimiter_Closer_Paren, ._Argument, ._Argument)
@@ -55,7 +55,7 @@ parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
             completed = complete(parser, call, ._Call)
             shape = ._Unsettled
         }
-        else if at(parser, ._Delimiter_Opener_Bracket) && shape == ._Type {
+        else if is_at(parser, ._Delimiter_Opener_Bracket) && shape == ._Type {
             application := precede(parser, completed)
 
             parse_list_items(parser, ._Delimiter_Closer_Bracket, ._Argument, ._Argument, ._Infer)

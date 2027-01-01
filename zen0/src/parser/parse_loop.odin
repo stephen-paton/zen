@@ -8,15 +8,15 @@ package zen0__parser
 parse_loop :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     loop := start(parser)
 
-    if at(parser, ._Comptime_Label) { parse_label_declared(parser) }
+    if is_at(parser, ._Comptime_Label) { parse_label_declared(parser) }
 
     bump(parser)
 
-    if at(parser, ._Keyword_Do) { parse_block(parser) }
+    if is_at(parser, ._Keyword_Do) { parse_block(parser) }
     else {
-        error_expected(parser, tokens = { ._Keyword_Do })
+        record_expected(parser, tokens = { ._Keyword_Do })
 
-        if at(parser, ._Comptime_Label) && peek(parser, 1) == ._Keyword_Do {
+        if is_at(parser, ._Comptime_Label) && peek(parser, 1) == ._Keyword_Do {
             recover(parser, { ._Keyword_Do })
             parse_block(parser)
         }

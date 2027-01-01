@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Returns the kind of the significant token `offset` past the next one (so `peek(parser, 0)` is `current(parser)`)
+// Returns the kind of the significant token `offset` past the next one (so `peek(parser, 0)` is `current_kind(parser)`)
 //
 // Where newlines mean nothing (inside a group), they are looked past, as though they weren't there
 //

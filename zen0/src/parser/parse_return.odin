@@ -9,7 +9,7 @@ parse_return :: proc(parser: ^Parser) {
 
     bump(parser)
 
-    if is_expression_start(current(parser)) {
+    if is_expression_start(current_kind(parser)) {
         if _, _, ok := parse_expression(parser); !ok { recover(parser, BLOCK_LINE_RECOVERY) }
     }
 

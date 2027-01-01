@@ -11,7 +11,7 @@ package zen0__parser
 parse_if_branch :: proc(parser: ^Parser) {
     branch := start(parser)
 
-    has_condition := !at(parser, ._Keyword_Else)
+    has_condition := !is_at(parser, ._Keyword_Else)
 
     bump(parser)
 
@@ -21,12 +21,12 @@ parse_if_branch :: proc(parser: ^Parser) {
         skip_newlines_before(parser, { ._Keyword_Do })
     }
 
-    if !at(parser, ._Keyword_Do) {
-        error_expected(parser, tokens = { ._Keyword_Do })
+    if !is_at(parser, ._Keyword_Do) {
+        record_expected(parser, tokens = { ._Keyword_Do })
         recover(parser, BEFORE_BODY_RECOVERY)
     }
 
-    if at(parser, ._Keyword_Do) { parse_block(parser) }
+    if is_at(parser, ._Keyword_Do) { parse_block(parser) }
 
     _ = complete(parser, branch, ._Branch_If)
 }

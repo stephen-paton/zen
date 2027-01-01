@@ -8,7 +8,7 @@ import "../shared"
 // Where newlines mean nothing, the token found is the first one past any newlines
 //
 // A closer found that matches no opener is reported as that instead, whatever was expected (it is the fault there)
-error_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {}, categories: bit_set[shared.ExpectedCategory] = {}) {
+record_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {}, categories: bit_set[shared.ExpectedCategory] = {}) {
     ensure(tokens != {} || categories != {}, "expected nothing")
 
     pos := parser.pos

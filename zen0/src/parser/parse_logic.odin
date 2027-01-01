@@ -12,7 +12,7 @@ parse_logic :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMar
     for {
         power: int
 
-        #partial switch current(parser) {
+        #partial switch current_kind(parser) {
             case ._Keyword_Or:
                 power = 1
             case ._Keyword_And:

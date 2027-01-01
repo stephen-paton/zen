@@ -14,17 +14,17 @@ import "../shared"
 //
 // A closer that ends nothing is skipped like any other token (see `is_at_ignored_closer`)
 //
-// Newlines just before a token in `stop`, a closer that ends the skip, or the end of the file are left out, so they stay
-// with what follows
+// Newlines just before a token in `stop`, a closer that ends the skip, or the end of the file are left out, so they
+// stay with what follows
 recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
     m := start(parser)
 
     consumed := false
 
-    for !at(parser, ._EOF) {
-        if (current(parser) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser)) || is_at_closer(parser) { break }
+    for !is_at(parser, ._EOF) {
+        if (current_kind(parser) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser)) || is_at_closer(parser) { break }
 
-        if at(parser, ._Newline) {
+        if is_at(parser, ._Newline) {
             offset := 0
 
             for peek(parser, offset) == ._Newline { offset += 1 }
@@ -32,7 +32,7 @@ recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
             if (peek(parser, offset) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser, offset)) || peek(parser, offset) == ._EOF { break }
         }
 
-        is_opener := current(parser) in DELIMITER_OPENERS || at(parser, ._Interpolation_Opener)
+        is_opener := current_kind(parser) in DELIMITER_OPENERS || is_at(parser, ._Interpolation_Opener)
 
         bump(parser)
 
@@ -40,7 +40,7 @@ recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
 
         // an opener with a closer is skipped whole, through its closer
         if closer := parser.matched_delimiter_indices[parser.pos - 1]; is_opener && closer != SIGNIFICANT_TOKEN_INDEX_NONE {
-            for parser.pos <= closer && !at(parser, ._EOF) { bump(parser) }
+            for parser.pos <= closer && !is_at(parser, ._EOF) { bump(parser) }
         }
     }
 

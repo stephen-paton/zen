@@ -14,13 +14,13 @@ import "../shared"
 parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     conditional := start(parser)
 
-    if at(parser, ._Comptime_Label) { parse_label_declared(parser) }
+    if is_at(parser, ._Comptime_Label) { parse_label_declared(parser) }
 
     kind := shared.NodeKind._If
 
-    if at(parser, ._Keyword_While) { kind = ._Loop_While }
+    if is_at(parser, ._Keyword_While) { kind = ._Loop_While }
 
-    if at(parser, ._Keyword_For) {
+    if is_at(parser, ._Keyword_For) {
         kind = ._Loop_For
 
         parse_for_branch(parser)

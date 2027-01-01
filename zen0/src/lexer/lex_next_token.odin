@@ -5,7 +5,7 @@ import "core:unicode/utf8"
 import "../shared"
 
 // Lexes the next token (an `_EOF` token once the source is used up), reporting any diagnostics into `lexer.diagnostics`
-next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
+lex_next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
     defer lexer.token_index += 1
 
     start := lexer.pos
@@ -14,7 +14,7 @@ next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
     if len(lexer.modes) > 0 {
         if _, is_string := lexer.modes[len(lexer.modes) - 1].(LexerMode_String); is_string {
-            string_kind := next_string_token(lexer)
+            string_kind := lex_next_string_token(lexer)
 
             token = { kind = string_kind, start = shared.ByteOffset(start) }
 

@@ -29,12 +29,12 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
     skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
 
-    for (current(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
-        is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
+    for (current_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) && !is_at(parser, ._Newline) {
+        is_name := is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value)
 
-        if at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) { parse_declaration(parser, LIST_ITEM_RECOVERY) }
+        if is_at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) { parse_declaration(parser, LIST_ITEM_RECOVERY) }
         else {
-            error_expected(parser, categories = { ._Parameter })
+            record_expected(parser, categories = { ._Parameter })
 
             if is_in_unclosed_inline_region(parser) { break }
 
@@ -43,24 +43,24 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
         skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
 
-        if (current(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
+        if (current_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) || is_at(parser, ._Newline) { break }
 
-        if !at(parser, ._Comma) {
-            error_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Paren })
+        if !is_at(parser, ._Comma) {
+            record_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Paren })
 
             if is_in_unclosed_inline_region(parser) { break }
 
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
 
-            if !at(parser, ._Comma) { break }
+            if !is_at(parser, ._Comma) { break }
         }
 
         bump(parser)
         skip_list_newlines(parser, ._Delimiter_Closer_Paren, DELIMITER_CLOSERS)
     }
 
-    if at(parser, ._Delimiter_Closer_Paren) { bump(parser) }
+    if is_at(parser, ._Delimiter_Closer_Paren) { bump(parser) }
 
     leave_delimited(parser, outer_bound)
 
@@ -68,12 +68,12 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
 
     skip_newlines_before(parser, { ._Minus_GreaterThan })
 
-    has_result := at(parser, ._Minus_GreaterThan)
+    has_result := is_at(parser, ._Minus_GreaterThan)
 
     if has_result {
         bump(parser)
 
-        if is_expression_start(current(parser)) && current(parser) not_in RANGE_OPERATORS {
+        if is_expression_start(current_kind(parser)) && current_kind(parser) not_in RANGE_OPERATORS {
             result := start(parser)
 
             if type_value, _, type_ok := parse_expression(parser); type_ok { settle_blank(parser, type_value, ._Infer) }
@@ -82,7 +82,7 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
             _ = complete(parser, result, ._Result)
         }
         else {
-            error_expected(parser, categories = { ._Type })
+            record_expected(parser, categories = { ._Type })
             recover(parser, BEFORE_BODY_RECOVERY)
         }
     }
@@ -95,7 +95,7 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
     for peek(parser, offset) == ._Newline { offset += 1 }
 
     has_body := peek(parser, offset) == ._Keyword_Do && !is_blank_line_ahead(parser, offset)
-    is_stray := is_expression_start(current(parser)) && current(parser) not_in INFIX_TOKENS
+    is_stray := is_expression_start(current_kind(parser)) && current_kind(parser) not_in INFIX_TOKENS
 
     if !has_body && !is_stray { return }
 
@@ -104,13 +104,13 @@ parse_procedure_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker)
     skip_newlines_before(parser, { ._Keyword_Do })
 
     if is_stray {
-        if has_result { error_expected(parser, tokens = { ._Keyword_Do }) }
-        else { error_expected(parser, tokens = { ._Minus_GreaterThan, ._Keyword_Do }) }
+        if has_result { record_expected(parser, tokens = { ._Keyword_Do }) }
+        else { record_expected(parser, tokens = { ._Minus_GreaterThan, ._Keyword_Do }) }
 
         recover(parser, BEFORE_BODY_RECOVERY)
     }
 
-    if at(parser, ._Keyword_Do) { parse_block(parser) }
+    if is_at(parser, ._Keyword_Do) { parse_block(parser) }
 
     completed = complete(parser, literal, ._Literal_Procedure)
 

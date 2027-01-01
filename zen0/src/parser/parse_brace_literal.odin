@@ -22,8 +22,8 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     skip_list_newlines(parser, ._Delimiter_Closer_Brace, DELIMITER_CLOSERS)
 
-    for (current(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
-        if is_expression_start(current(parser)) {
+    for (current_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) && !is_at(parser, ._Newline) {
+        if is_expression_start(current_kind(parser)) {
             list_item := start(parser)
 
             parse_expression(parser)
@@ -31,7 +31,7 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
             _ = complete(parser, list_item, ._Unsettled_BraceListItem)
         }
         else {
-            error_expected(parser, categories = { ._ListItem })
+            record_expected(parser, categories = { ._ListItem })
 
             if is_in_unclosed_inline_region(parser) { break }
 
@@ -40,24 +40,24 @@ parse_brace_literal :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
         skip_list_newlines(parser, ._Delimiter_Closer_Brace, DELIMITER_CLOSERS)
 
-        if (current(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
+        if (current_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) || is_at(parser, ._Newline) { break }
 
-        if !at(parser, ._Comma) {
-            error_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Brace })
+        if !is_at(parser, ._Comma) {
+            record_expected(parser, tokens = { ._Comma, ._Delimiter_Closer_Brace })
 
             if is_in_unclosed_inline_region(parser) { break }
 
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, ._Delimiter_Closer_Brace, DELIMITER_CLOSERS)
 
-            if !at(parser, ._Comma) { break }
+            if !is_at(parser, ._Comma) { break }
         }
 
         bump(parser)
         skip_list_newlines(parser, ._Delimiter_Closer_Brace, DELIMITER_CLOSERS)
     }
 
-    if at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
+    if is_at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
 
     leave_delimited(parser, outer_bound)
 

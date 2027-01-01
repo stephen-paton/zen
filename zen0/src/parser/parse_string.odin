@@ -8,24 +8,24 @@ parse_string :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
     literal := start(parser)
 
     for {
-        if at(parser, ._Keyword_Raw) { bump(parser) }
+        if is_at(parser, ._Keyword_Raw) { bump(parser) }
 
-        is_line := at(parser, ._String_Line)
+        is_line := is_at(parser, ._String_Line)
 
         bump(parser)
 
-        for at(parser, ._String_Text) || at(parser, ._Interpolation_Opener) {
-            if at(parser, ._String_Text) { bump(parser) }
+        for is_at(parser, ._String_Text) || is_at(parser, ._Interpolation_Opener) {
+            if is_at(parser, ._String_Text) { bump(parser) }
             else { parse_interpolation(parser) }
         }
 
         if !is_line {
-            if at(parser, ._String_Closer) { bump(parser) }
+            if is_at(parser, ._String_Closer) { bump(parser) }
 
             break
         }
 
-        if !at(parser, ._String_Line) && !at(parser, ._Keyword_Raw) { break }
+        if !is_at(parser, ._String_Line) && !is_at(parser, ._Keyword_Raw) { break }
     }
 
     completed = complete(parser, literal, ._Literal_String)

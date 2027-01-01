@@ -12,7 +12,7 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        testing.expect(t, parser.at(p, ._EOF))
+        testing.expect(t, parser.is_at(p, ._EOF))
         expect_events(t, p, {})
     }
 
@@ -21,13 +21,13 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        testing.expect(t, parser.at(p, ._Identifier_Value))
+        testing.expect(t, parser.is_at(p, ._Identifier_Value))
         parser.bump(p)
-        testing.expect(t, parser.at(p, ._Newline))
+        testing.expect(t, parser.is_at(p, ._Newline))
         parser.bump(p)
-        testing.expect(t, parser.at(p, ._Identifier_Type))
+        testing.expect(t, parser.is_at(p, ._Identifier_Type))
         parser.bump(p)
-        testing.expect(t, parser.at(p, ._EOF))
+        testing.expect(t, parser.is_at(p, ._EOF))
 
         expect_events(t, p, { parser.Event_Token {}, parser.Event_Token {}, parser.Event_Token {} })
     }
@@ -102,9 +102,9 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        parser.error_expected(p, tokens = { ._Colon })
+        parser.record_expected(p, tokens = { ._Colon })
 
-        testing.expect(t, parser.at(p, ._Identifier_Value))
+        testing.expect(t, parser.is_at(p, ._Identifier_Value))
         expect_events(t, p, {})
         if testing.expect_value(t, len(p.diagnostics), 1) {
             testing.expect_value(t, p.diagnostics[0], shared.Diagnostic_Expected { tokens = { ._Colon }, token_index = 0 })

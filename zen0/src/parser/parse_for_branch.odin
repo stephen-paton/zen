@@ -19,18 +19,18 @@ parse_for_branch :: proc(parser: ^Parser) {
     ok := true
 
     for {
-        is_mut := at(parser, ._Keyword_Mut)
+        is_mut := is_at(parser, ._Keyword_Mut)
 
         if is_mut { bump(parser) }
 
-        if at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value) {
+        if is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value) {
             name := start(parser)
 
             bump(parser)
 
             _ = complete(parser, name, ._Name_Declared)
         }
-        else if !is_mut && at(parser, ._Underscore) {
+        else if !is_mut && is_at(parser, ._Underscore) {
             discard := start(parser)
 
             bump(parser)
@@ -38,8 +38,8 @@ parse_for_branch :: proc(parser: ^Parser) {
             _ = complete(parser, discard, ._Discard)
         }
         else {
-            if is_mut { error_expected(parser, categories = { ._Name }) }
-            else { error_expected(parser, tokens = { ._Underscore }, categories = { ._Name }) }
+            if is_mut { record_expected(parser, categories = { ._Name }) }
+            else { record_expected(parser, tokens = { ._Underscore }, categories = { ._Name }) }
 
             recover(parser, FOR_NAME_RECOVERY)
 
@@ -48,22 +48,22 @@ parse_for_branch :: proc(parser: ^Parser) {
             break
         }
 
-        if !at(parser, ._Comma) { break }
+        if !is_at(parser, ._Comma) { break }
 
         bump(parser)
     }
 
     skip_newlines_before(parser, { ._Keyword_In })
 
-    if ok && !at(parser, ._Keyword_In) {
-        error_expected(parser, tokens = { ._Comma, ._Keyword_In })
+    if ok && !is_at(parser, ._Keyword_In) {
+        record_expected(parser, tokens = { ._Comma, ._Keyword_In })
         recover(parser, FOR_NAME_RECOVERY)
         skip_newlines_before(parser, { ._Keyword_In })
 
         ok = false
     }
 
-    if at(parser, ._Keyword_In) {
+    if is_at(parser, ._Keyword_In) {
         bump(parser)
 
         for {
@@ -75,7 +75,7 @@ parse_for_branch :: proc(parser: ^Parser) {
                 break
             }
 
-            if !at(parser, ._Comma) { break }
+            if !is_at(parser, ._Comma) { break }
 
             bump(parser)
         }
@@ -83,13 +83,13 @@ parse_for_branch :: proc(parser: ^Parser) {
 
     skip_newlines_before(parser, { ._Keyword_Do })
 
-    if !at(parser, ._Keyword_Do) {
-        if ok { error_expected(parser, tokens = { ._Comma, ._Keyword_Do }) }
+    if !is_at(parser, ._Keyword_Do) {
+        if ok { record_expected(parser, tokens = { ._Comma, ._Keyword_Do }) }
 
         recover(parser, BEFORE_BODY_RECOVERY)
     }
 
-    if at(parser, ._Keyword_Do) { parse_block(parser) }
+    if is_at(parser, ._Keyword_Do) { parse_block(parser) }
 
     _ = complete(parser, branch, ._Branch_For)
 }

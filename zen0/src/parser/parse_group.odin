@@ -23,13 +23,13 @@ parse_group :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Expr
     if _, inner_shape, ok := parse_expression(parser); ok { shape = inner_shape }
     else { recover(parser, {}) }
 
-    if !at(parser, ._Delimiter_Closer_Paren) && !at(parser, ._EOF) {
-        error_expected(parser, tokens = { ._Delimiter_Closer_Paren })
+    if !is_at(parser, ._Delimiter_Closer_Paren) && !is_at(parser, ._EOF) {
+        record_expected(parser, tokens = { ._Delimiter_Closer_Paren })
 
         if !is_in_unclosed_inline_region(parser) { recover(parser, {}) }
     }
 
-    if at(parser, ._Delimiter_Closer_Paren) { bump(parser) }
+    if is_at(parser, ._Delimiter_Closer_Paren) { bump(parser) }
 
     leave_delimited(parser, outer_bound)
 

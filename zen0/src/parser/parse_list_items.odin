@@ -30,8 +30,8 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
 
     has_named := false
 
-    for (current(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !at(parser, ._EOF) && !at(parser, ._Newline) {
-        is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
+    for (current_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) && !is_at(parser, ._Newline) {
+        is_name := is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value)
 
         if is_name && peek(parser, 1) == ._Equals {
             list_item := start(parser)
@@ -50,7 +50,7 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
 
             has_named = true
         }
-        else if is_expression_start(current(parser)) {
+        else if is_expression_start(current_kind(parser)) {
             if has_named {
                 token_index := parser.significant_token_indices[parser.pos]
 
@@ -64,7 +64,7 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
             _ = complete(parser, list_item, kind)
         }
         else {
-            error_expected(parser, categories = { category })
+            record_expected(parser, categories = { category })
 
             if is_in_unclosed_inline_region(parser) { break }
 
@@ -73,24 +73,24 @@ parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared
 
         skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
 
-        if (current(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || at(parser, ._EOF) || at(parser, ._Newline) { break }
+        if (current_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) || is_at(parser, ._Newline) { break }
 
-        if !at(parser, ._Comma) {
-            error_expected(parser, tokens = { ._Comma, closer })
+        if !is_at(parser, ._Comma) {
+            record_expected(parser, tokens = { ._Comma, closer })
 
             if is_in_unclosed_inline_region(parser) { break }
 
             recover(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
 
-            if !at(parser, ._Comma) { break }
+            if !is_at(parser, ._Comma) { break }
         }
 
         bump(parser)
         skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
     }
 
-    if at(parser, closer) { bump(parser) }
+    if is_at(parser, closer) { bump(parser) }
 
     leave_delimited(parser, outer_bound)
 

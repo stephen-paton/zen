@@ -33,7 +33,7 @@ parse_binary :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMa
     if !ok || unsettled { return }
 
     for {
-        operator := current(parser)
+        operator := current_kind(parser)
         power := binding_power(operator)
 
         if power == 0 || power < min_power { break }

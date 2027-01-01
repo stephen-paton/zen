@@ -15,7 +15,7 @@ import "../shared"
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
 parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    if at(parser, ._Delimiter_Opener_Paren) && is_procedure_literal_ahead(parser) {
+    if is_at(parser, ._Delimiter_Opener_Paren) && is_procedure_literal_ahead(parser) {
         completed = parse_procedure_literal(parser)
         shape = ._Value
         ok = true
@@ -23,14 +23,14 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._Delimiter_Opener_Paren) {
+    if is_at(parser, ._Delimiter_Opener_Paren) {
         completed, shape = parse_group(parser)
         ok = true
 
         return
     }
 
-    if at(parser, ._Number) {
+    if is_at(parser, ._Number) {
         literal := start(parser)
 
         bump(parser)
@@ -42,7 +42,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._String_Opener) || at(parser, ._String_Line) || at(parser, ._Keyword_Raw) {
+    if is_at(parser, ._String_Opener) || is_at(parser, ._String_Line) || is_at(parser, ._Keyword_Raw) {
         completed = parse_string(parser)
         shape = ._Value
         ok = true
@@ -50,7 +50,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._Delimiter_Opener_Brace) {
+    if is_at(parser, ._Delimiter_Opener_Brace) {
         completed = parse_brace_literal(parser)
         shape = ._Value
         ok = true
@@ -58,9 +58,9 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    labelled := current(parser)
+    labelled := current_kind(parser)
 
-    if labelled == ._Comptime_Label { labelled = label_target(parser, 1) }
+    if labelled == ._Comptime_Label { labelled = labelled_kind(parser, 1) }
 
     if labelled == ._Keyword_If || labelled == ._Keyword_While || labelled == ._Keyword_For {
         completed = parse_if(parser)
@@ -78,7 +78,7 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if at(parser, ._Keyword_Block) || at(parser, ._Comptime_Label) {
+    if is_at(parser, ._Keyword_Block) || is_at(parser, ._Comptime_Label) {
         completed = parse_block(parser)
         shape = ._Unsettled
         ok = true
@@ -86,19 +86,19 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
         return
     }
 
-    if !is_expression_start(current(parser)) || current(parser) in RANGE_OPERATORS {
-        error_expected(parser, categories = { ._Expression })
+    if !is_expression_start(current_kind(parser)) || current_kind(parser) in RANGE_OPERATORS {
+        record_expected(parser, categories = { ._Expression })
 
         return
     }
 
     shape = ._Value
 
-    if at(parser, ._Identifier_Type) { shape = ._Type }
+    if is_at(parser, ._Identifier_Type) { shape = ._Type }
 
     kind := shared.NodeKind._Name_Referenced
 
-    if at(parser, ._Underscore) { kind = ._Unsettled_Blank }
+    if is_at(parser, ._Underscore) { kind = ._Unsettled_Blank }
 
     name := start(parser)
 

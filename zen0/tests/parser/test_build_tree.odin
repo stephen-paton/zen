@@ -322,7 +322,7 @@ test_build_tree :: proc(t: ^testing.T) {
         root := parser.start(p)
 
         parser.bump(p)
-        parser.error_expected(p, tokens = { ._Colon })
+        parser.record_expected(p, tokens = { ._Colon })
         parser.bump(p)
 
         _ = parser.complete(p, root, ._File)

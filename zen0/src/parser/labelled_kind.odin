@@ -4,7 +4,7 @@ import "../shared"
 
 // Returns the kind of the first token past any newlines from `offset` (what a label there names), or `_Newline` if a
 // blank line lies among those newlines
-label_target :: proc(parser: ^Parser, offset: int) -> (kind: shared.TokenKind) {
+labelled_kind :: proc(parser: ^Parser, offset: int) -> (kind: shared.TokenKind) {
     count := offset
 
     for peek(parser, count) == ._Newline { count += 1 }

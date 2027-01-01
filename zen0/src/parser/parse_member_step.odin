@@ -6,8 +6,8 @@ parse_member_step :: proc(parser: ^Parser) -> (shape: ExpressionShape) {
 
     shape = ._Value
 
-    if at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value) {
-        if at(parser, ._Identifier_Type) { shape = ._Type }
+    if is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value) {
+        if is_at(parser, ._Identifier_Type) { shape = ._Type }
 
         name := start(parser)
 
@@ -15,7 +15,7 @@ parse_member_step :: proc(parser: ^Parser) -> (shape: ExpressionShape) {
 
         _ = complete(parser, name, ._Name_Referenced)
     }
-    else { error_expected(parser, categories = { ._Name }) }
+    else { record_expected(parser, categories = { ._Name }) }
 
     return
 }

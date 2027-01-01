@@ -7,7 +7,7 @@ package zen0__parser
 parse_unsettled_rest :: proc(parser: ^Parser) -> (ok: bool) {
     ok = true
 
-    for binding_power(current(parser)) > 0 {
+    for binding_power(current_kind(parser)) > 0 {
         bump(parser)
 
         _, _, operand_ok, operand_unsettled := parse_binary(parser, POWER_BINDING)

@@ -8,7 +8,7 @@ package zen0__parser
 // `!` applies to all the arithmetic after it, wherever it appears, so `!a + b` is `!(a + b)`, `x + !y * z` is
 // `x + !(y * z)`, and `!a == b` is `(!a) == b`
 parse_prefix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
-    if at(parser, ._Bang) {
+    if is_at(parser, ._Bang) {
         operation := start(parser)
 
         bump(parser)
@@ -21,7 +21,7 @@ parse_prefix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Exp
         return
     }
 
-    if current(parser) not_in PREFIX_OPERATORS {
+    if current_kind(parser) not_in PREFIX_OPERATORS {
         completed, shape, ok, unsettled = parse_operand(parser)
 
         return

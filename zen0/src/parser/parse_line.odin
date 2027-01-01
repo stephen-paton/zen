@@ -7,33 +7,33 @@ import "../shared"
 //
 // A line starting with `@mut`, or with a name followed by `:`, is a declaration
 parse_line :: proc(parser: ^Parser) {
-    if at(parser, ._Keyword_Give) {
+    if is_at(parser, ._Keyword_Give) {
         parse_give(parser)
 
         return
     }
 
-    if at(parser, ._Keyword_Break) {
+    if is_at(parser, ._Keyword_Break) {
         parse_loop_exit(parser, ._Break)
 
         return
     }
 
-    if at(parser, ._Keyword_Continue) {
+    if is_at(parser, ._Keyword_Continue) {
         parse_loop_exit(parser, ._Continue)
 
         return
     }
 
-    if at(parser, ._Keyword_Return) {
+    if is_at(parser, ._Keyword_Return) {
         parse_return(parser)
 
         return
     }
 
-    is_name := at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value)
+    is_name := is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value)
 
-    if at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) {
+    if is_at(parser, ._Keyword_Mut) || (is_name && peek(parser, 1) == ._Colon) {
         parse_declaration(parser, BLOCK_LINE_RECOVERY)
 
         return
@@ -47,9 +47,9 @@ parse_line :: proc(parser: ^Parser) {
         return
     }
 
-    is_compound := current(parser) in COMPOUND_ASSIGNMENT_OPERATORS
+    is_compound := current_kind(parser) in COMPOUND_ASSIGNMENT_OPERATORS
 
-    if !at(parser, ._Equals) && !is_compound { return }
+    if !is_at(parser, ._Equals) && !is_compound { return }
 
     settle_blank(parser, target, ._Discard)
 

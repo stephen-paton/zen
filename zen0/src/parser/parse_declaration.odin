@@ -8,10 +8,10 @@ import "../shared"
 parse_declaration :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) -> (completed: CompletedMarker) {
     declaration := start(parser)
 
-    if at(parser, ._Keyword_Mut) { bump(parser) }
+    if is_at(parser, ._Keyword_Mut) { bump(parser) }
 
-    if !at(parser, ._Identifier_Type) && !at(parser, ._Identifier_Value) {
-        error_expected(parser, categories = { ._Name })
+    if !is_at(parser, ._Identifier_Type) && !is_at(parser, ._Identifier_Value) {
+        record_expected(parser, categories = { ._Name })
         recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)
@@ -25,8 +25,8 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) -> (
 
     _ = complete(parser, name, ._Name_Declared)
 
-    if !at(parser, ._Colon) {
-        error_expected(parser, tokens = { ._Colon })
+    if !is_at(parser, ._Colon) {
+        record_expected(parser, tokens = { ._Colon })
         recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)
@@ -36,7 +36,7 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) -> (
 
     bump(parser)
 
-    has_type := is_expression_start(current(parser))
+    has_type := is_expression_start(current_kind(parser))
 
     if has_type {
         type := start(parser)
@@ -46,14 +46,14 @@ parse_declaration :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) -> (
         _ = complete(parser, type, ._TypeAnnotation)
     }
 
-    if !at(parser, ._Colon) && !at(parser, ._Equals) {
+    if !is_at(parser, ._Colon) && !is_at(parser, ._Equals) {
         if has_type {
             completed = complete(parser, declaration, ._Declaration)
 
             return
         }
 
-        error_expected(parser, tokens = { ._Colon, ._Equals }, categories = { ._Type })
+        record_expected(parser, tokens = { ._Colon, ._Equals }, categories = { ._Type })
         recover(parser, stop)
 
         completed = complete(parser, declaration, ._Declaration)

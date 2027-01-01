@@ -13,7 +13,7 @@ lex_all :: proc(src: string) -> (token_list: [dynamic]shared.Token, diagnostics:
     defer delete(lexer.modes)
 
     for {
-        token := next_token(&lexer)
+        token := lex_next_token(&lexer)
 
         append(&token_list, token)
 

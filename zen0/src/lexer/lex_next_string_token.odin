@@ -6,7 +6,7 @@ import "../shared"
 // that closes it)
 //
 // The caller closes everything the lexer is inside of at the end of a line, so the lexer is never there
-next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
+lex_next_string_token :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
     mode := lexer.modes[len(lexer.modes) - 1].(LexerMode_String)
 
     if !mode.is_line && lexer.src[lexer.pos] == '"' {

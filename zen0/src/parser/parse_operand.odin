@@ -18,10 +18,10 @@ parse_operand :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
 
     if !ok { return }
 
-    for shape != ._Value && is_expression_start(current(parser)) {
-        if current(parser) in RANGE_OPERATORS { break }
+    for shape != ._Value && is_expression_start(current_kind(parser)) {
+        if current_kind(parser) in RANGE_OPERATORS { break }
 
-        if shape == ._Unsettled && current(parser) in PREFIX_OPERATORS {
+        if shape == ._Unsettled && current_kind(parser) in PREFIX_OPERATORS {
             ok = parse_unsettled_rest(parser)
             unsettled = true
 

@@ -8,15 +8,15 @@ parse_file :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
 
     skip_newlines(parser)
 
-    for !at(parser, ._EOF) {
-        if at(parser, ._Keyword_Mut) || at(parser, ._Identifier_Type) || at(parser, ._Identifier_Value) { parse_declaration(parser, FILE_LINE_RECOVERY) }
+    for !is_at(parser, ._EOF) {
+        if is_at(parser, ._Keyword_Mut) || is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value) { parse_declaration(parser, FILE_LINE_RECOVERY) }
         else {
-            error_expected(parser, categories = { ._Declaration })
+            record_expected(parser, categories = { ._Declaration })
             recover(parser, FILE_LINE_RECOVERY)
         }
 
-        if !at(parser, ._Newline) && !at(parser, ._EOF) {
-            error_expected(parser, tokens = { ._Newline })
+        if !is_at(parser, ._Newline) && !is_at(parser, ._EOF) {
+            record_expected(parser, tokens = { ._Newline })
             recover(parser, FILE_LINE_RECOVERY)
         }
 

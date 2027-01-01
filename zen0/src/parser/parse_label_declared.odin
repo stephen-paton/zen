@@ -11,5 +11,5 @@ parse_label_declared :: proc(parser: ^Parser) {
 
     _ = complete(parser, label, ._Label_Declared)
 
-    if label_target(parser, 0) in LABELLED_TOKENS { skip_newlines(parser) }
+    if labelled_kind(parser, 0) in LABELLED_TOKENS { skip_newlines(parser) }
 }

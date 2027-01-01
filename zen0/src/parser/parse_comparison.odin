@@ -10,12 +10,12 @@ import "../shared"
 parse_comparison :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
     completed, shape, ok = parse_range(parser)
 
-    if !ok || current(parser) not_in COMPARISON_OPERATORS { return }
+    if !ok || current_kind(parser) not_in COMPARISON_OPERATORS { return }
 
     comparison := precede(parser, completed)
 
     for {
-        if current(parser) not_in COMPARISON_OPERATORS { break }
+        if current_kind(parser) not_in COMPARISON_OPERATORS { break }
 
         bump(parser)
 
