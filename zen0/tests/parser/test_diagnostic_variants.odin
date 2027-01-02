@@ -63,7 +63,7 @@ expect_reported :: proc(t: ^testing.T, covered: ^map[typeid]bool, variant: typei
         for diagnostic in diagnostics {
             if reflect.union_variant_typeid(diagnostic) != variant { continue }
 
-            message := shared.diagnostic_message(diagnostic, src, fixture.token_list[:])
+            message := shared.format_diagnostic_message(diagnostic, src, fixture.token_list[:])
             defer delete(message)
 
             if message == expected { return }

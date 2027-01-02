@@ -12,10 +12,10 @@ expect_diagnostics :: proc(t: ^testing.T, src: string, token_list: []shared.Toke
     for i in 0..<min(len(tree.diagnostics), len(expected)) {
         diagnostic := tree.diagnostics[i]
 
-        message := shared.diagnostic_message(diagnostic, src, token_list)
+        message := shared.format_diagnostic_message(diagnostic, src, token_list)
         defer delete(message)
 
         testing.expect_value(t, message, expected[i].message, loc)
-        testing.expect_value(t, shared.slice_token_text(src, token_list, shared.diagnostic_token_index(diagnostic)), expected[i].at, loc)
+        testing.expect_value(t, shared.slice_token_text(src, token_list, shared.get_diagnostic_token_index(diagnostic)), expected[i].at, loc)
     }
 }

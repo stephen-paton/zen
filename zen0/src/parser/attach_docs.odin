@@ -29,7 +29,7 @@ attach_docs :: proc(tree: ^shared.Tree, token_list: []shared.Token) {
 
     // in preorder, so an inner item overwrites any outer one at the same token
     for node, i in tree.nodes {
-        if !is_item(node.kind) { continue }
+        if !is_documentable(node.kind) { continue }
 
         starting[node.token_start] = shared.NodeIndex(i)
         ending[node.token_end - 1] = shared.NodeIndex(i)
@@ -52,13 +52,13 @@ attach_docs :: proc(tree: ^shared.Tree, token_list: []shared.Token) {
             case ._Comment_Doc_Next:
                 j := i + 1
 
-                for j < len(token_list) && is_doc_gap(token_list[j].kind) { j += 1 }
+                for j < len(token_list) && is_allowed_between_doc_and_item(token_list[j].kind) { j += 1 }
 
                 if j < len(token_list) { node_index = starting[j] }
             case ._Comment_Doc_Prev:
                 j := i - 1
 
-                for j >= 0 && (is_doc_gap(token_list[j].kind) || token_list[j].kind == ._Comma) { j -= 1 }
+                for j >= 0 && (is_allowed_between_doc_and_item(token_list[j].kind) || token_list[j].kind == ._Comma) { j -= 1 }
 
                 if j >= 0 { node_index = ending[j] }
             case:
@@ -81,7 +81,7 @@ NODE_INDEX_NONE :: shared.NodeIndex(-1)
 
 // Returns whether a node of `kind` can be documented
 @(private="file")
-is_item :: proc(kind: shared.NodeKind) -> (is: bool) {
+is_documentable :: proc(kind: shared.NodeKind) -> (is: bool) {
     #partial switch kind {
         case ._Declaration, ._Unsettled_BraceListItem:
             is = true
@@ -90,9 +90,9 @@ is_item :: proc(kind: shared.NodeKind) -> (is: bool) {
     return
 }
 
-// Returns whether a token of `kind` may sit between a doc comment and the item it documents
+// Returns whether a token of `kind` is allowed between a doc comment and the item it documents
 @(private="file")
-is_doc_gap :: proc(kind: shared.TokenKind) -> (is: bool) {
+is_allowed_between_doc_and_item :: proc(kind: shared.TokenKind) -> (is: bool) {
     #partial switch kind {
         case ._Whitespace, ._Newline, ._Comment, ._Comment_Doc_File, ._Comment_Doc_Next, ._Comment_Doc_Prev:
             is = true

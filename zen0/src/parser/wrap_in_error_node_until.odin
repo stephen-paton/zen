@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Wraps everything up to the next token in `stop` in an `_Error` node
+// Wraps everything until the next token in `stop` in an `_Error` node
 //
 // Nested parentheses, braces, brackets and interpolations with a closer are skipped whole (through the closer that
 // matches them), so a token in `stop` inside them does not end the skip; one without a closer is skipped by itself,
@@ -16,13 +16,13 @@ import "../shared"
 //
 // Newlines just before a token in `stop`, a closer that ends the skip, or the end of the file are left out, so they
 // stay with what follows
-recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
-    m := start(parser)
+wrap_in_error_node_until :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
+    m := start_node(parser)
 
     consumed := false
 
     for !is_at(parser, ._EOF) {
-        if (current_kind(parser) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser)) || is_at_closer(parser) { break }
+        if (get_next_significant_token_kind(parser) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser)) || is_at_closer(parser) { break }
 
         if is_at(parser, ._Newline) {
             offset := 0
@@ -32,20 +32,20 @@ recover :: proc(parser: ^Parser, stop: bit_set[shared.TokenKind]) {
             if (peek(parser, offset) in (stop + DELIMITER_CLOSERS) && !is_at_ignored_closer(parser, offset)) || peek(parser, offset) == ._EOF { break }
         }
 
-        is_opener := current_kind(parser) in DELIMITER_OPENERS || is_at(parser, ._Interpolation_Opener)
+        is_opener := get_next_significant_token_kind(parser) in DELIMITER_OPENERS || is_at(parser, ._Interpolation_Opener)
 
-        bump(parser)
+        consume_next_significant_token(parser)
 
         consumed = true
 
         // an opener with a closer is skipped whole, through its closer
         if closer := parser.matched_delimiter_indices[parser.pos - 1]; is_opener && closer != SIGNIFICANT_TOKEN_INDEX_NONE {
-            for parser.pos <= closer && !is_at(parser, ._EOF) { bump(parser) }
+            for parser.pos <= closer && !is_at(parser, ._EOF) { consume_next_significant_token(parser) }
         }
     }
 
-    if consumed { _ = complete(parser, m, ._Error) }
-    else { abandon(parser, m) }
+    if consumed { _ = finish_node(parser, m, ._Error) }
+    else { abandon_node(parser, m) }
 }
 
 // Returns whether the next significant token (past any newlines, where they mean nothing) is the closer of the
@@ -60,7 +60,7 @@ is_at_closer :: proc(parser: ^Parser) -> (is: bool) {
 
     pos := parser.pos
 
-    for parser.is_newline_blind && pos < closer && parser.token_list[parser.significant_token_indices[pos]].kind == ._Newline { pos += 1 }
+    for parser.is_ignoring_newlines && pos < closer && parser.token_list[parser.significant_token_indices[pos]].kind == ._Newline { pos += 1 }
 
     is = pos == closer
 

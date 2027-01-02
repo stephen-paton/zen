@@ -1,7 +1,7 @@
 package zen0__shared
 
 // Returns the byte `diagnostic` points at (its token's start, if it points at the whole token)
-diagnostic_pos :: proc(diagnostic: Diagnostic, token_list: []Token) -> (pos: ByteOffset) {
+get_diagnostic_pos :: proc(diagnostic: Diagnostic, token_list: []Token) -> (pos: ByteOffset) {
     switch variant in diagnostic {
         case Diagnostic_Expected:
             pos = token_list[variant.token_index].start

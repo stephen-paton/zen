@@ -10,7 +10,7 @@ lex_next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
     start := lexer.pos
 
-    if len(lexer.modes) > 0 && is_line_end(lexer) { close_modes(lexer) }
+    if len(lexer.modes) > 0 && is_line_end(lexer) { close_open_strings_and_interpolations(lexer) }
 
     if len(lexer.modes) > 0 {
         if _, is_string := lexer.modes[len(lexer.modes) - 1].(LexerMode_String); is_string {
@@ -23,7 +23,7 @@ lex_next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
     }
 
     if lexer.pos >= len(lexer.src) {
-        track_raw(lexer, ._EOF)
+        track_waiting_raw(lexer, ._EOF)
 
         token = { kind = ._EOF, start = shared.ByteOffset(start) }
 
@@ -82,13 +82,13 @@ lex_next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 
             consume_identifier_chars(lexer)
 
-            kind = keyword_kind(lexer.src[start:lexer.pos])
+            kind = get_keyword_kind(lexer.src[start:lexer.pos])
         case char == '$':
             lexer.pos += 1
 
             consume_identifier_chars(lexer)
 
-            kind = comptime_kind(lexer.src[start:lexer.pos])
+            kind = get_comptime_kind(lexer.src[start:lexer.pos])
         case char == '_' && is_identifier_char(peek(lexer, 1)):
             lexer.pos += 2
 
@@ -203,7 +203,7 @@ lex_next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
             kind = ._Unknown
     }
 
-    track_raw(lexer, kind)
+    track_waiting_raw(lexer, kind)
 
     token = { kind = kind, start = shared.ByteOffset(start) }
 
@@ -214,7 +214,7 @@ lex_next_token :: proc(lexer: ^Lexer) -> (token: shared.Token) {
 //
 // A `|"` line is closed by the end of its line, so it is never what is left open
 @(private="file")
-close_modes :: proc(lexer: ^Lexer) {
+close_open_strings_and_interpolations :: proc(lexer: ^Lexer) {
     #reverse for mode in lexer.modes {
         switch variant in mode {
             case LexerMode_String:
@@ -235,7 +235,7 @@ close_modes :: proc(lexer: ^Lexer) {
 //
 // Spaces and tabs keep it waiting, and a string's opener has already used it, so anything else means it is misplaced
 @(private="file")
-track_raw :: proc(lexer: ^Lexer, kind: shared.TokenKind) {
+track_waiting_raw :: proc(lexer: ^Lexer, kind: shared.TokenKind) {
     if raw_index, is_waiting := lexer.raw_index.?; is_waiting && kind != ._Whitespace {
         append(&lexer.diagnostics, shared.Diagnostic_RawMisplaced { token_index = raw_index })
 
@@ -301,7 +301,7 @@ open_string :: proc(lexer: ^Lexer, is_line: bool) {
 //
 // The keywords with kinds of their own are the kinds from `_Keyword_Do` to `_Keyword_Return`
 @(private="file")
-keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
+get_keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
     kind = ._Keyword
 
     for candidate in shared.TokenKind._Keyword_Do..=shared.TokenKind._Keyword_Return {
@@ -318,7 +318,7 @@ keyword_kind :: proc(text: string) -> (kind: shared.TokenKind) {
 // Returns the kind of the compile-time name `text` (including its `$`), or `_Unknown` if it is not one (a bare `$`, a
 // digit after the `$`, or a bare `$_`)
 @(private="file")
-comptime_kind :: proc(text: string) -> (kind: shared.TokenKind) {
+get_comptime_kind :: proc(text: string) -> (kind: shared.TokenKind) {
     kind = ._Unknown
 
     if len(text) < 2 { return }

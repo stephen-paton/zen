@@ -9,24 +9,24 @@ package zen0__parser
 // On an error, everything up to the next `@do` (or the end of the line) is wrapped in an `_Error` node, so the body
 // still parses
 parse_if_branch :: proc(parser: ^Parser) {
-    branch := start(parser)
+    branch := start_node(parser)
 
     has_condition := !is_at(parser, ._Keyword_Else)
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
     if has_condition {
-        if _, _, ok := parse_expression(parser); !ok { recover(parser, BEFORE_BODY_RECOVERY) }
+        if _, _, is_intact := parse_expression(parser); !is_intact { wrap_in_error_node_until(parser, BEFORE_BODY_RECOVERY) }
 
         skip_newlines_before(parser, { ._Keyword_Do })
     }
 
     if !is_at(parser, ._Keyword_Do) {
         record_expected(parser, tokens = { ._Keyword_Do })
-        recover(parser, BEFORE_BODY_RECOVERY)
+        wrap_in_error_node_until(parser, BEFORE_BODY_RECOVERY)
     }
 
     if is_at(parser, ._Keyword_Do) { parse_block(parser) }
 
-    _ = complete(parser, branch, ._Branch_If)
+    _ = finish_node(parser, branch, ._Branch_If)
 }

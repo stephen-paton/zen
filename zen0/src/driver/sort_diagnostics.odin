@@ -11,7 +11,7 @@ sort_diagnostics :: proc(diagnostics: []shared.Diagnostic, token_list: []shared.
     defer delete(keyed_diagnostics)
 
     for diagnostic, i in diagnostics {
-        keyed_diagnostics[i] = { token_index = shared.diagnostic_token_index(diagnostic), pos = shared.diagnostic_pos(diagnostic, token_list), diagnostic = diagnostic }
+        keyed_diagnostics[i] = { token_index = shared.get_diagnostic_token_index(diagnostic), pos = shared.get_diagnostic_pos(diagnostic, token_list), diagnostic = diagnostic }
     }
 
     slice.stable_sort_by(keyed_diagnostics, points_before)
@@ -29,6 +29,6 @@ KeyedDiagnostic :: struct {
 
 // Returns whether `a` points before `b` (at an earlier token, or earlier in the same token)
 @(private="file")
-points_before :: proc(a: KeyedDiagnostic, b: KeyedDiagnostic) -> bool {
+points_before :: proc(a: KeyedDiagnostic, b: KeyedDiagnostic) -> (is: bool) {
     return a.token_index < b.token_index || a.token_index == b.token_index && a.pos < b.pos
 }

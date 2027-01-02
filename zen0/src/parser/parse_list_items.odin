@@ -2,7 +2,7 @@ package zen0__parser
 
 import "../shared"
 
-// Parses `( list item, list item, )` or `[ list item, list item, ]` (whichever `closer` ends), completing each list
+// Parses `( list item, list item, )` or `[ list item, list item, ]` (whichever `closer` ends), finishing each list
 // item as a node of `kind`, and reporting a missing one as `category` (what it is, where its role is known)
 //
 // A list item is `value` or `name = value` (the name any single identifier), list items are separated by commas (with
@@ -18,81 +18,81 @@ import "../shared"
 // Without a closer, the list ends at the first token that can't continue it (reported, and left to what is around the
 // list), since that is most likely where the closer was meant to go
 parse_list_items :: proc(parser: ^Parser, closer: shared.TokenKind, kind: shared.NodeKind, category: shared.ExpectedCategory, blank_kind := shared.NodeKind._Unsettled_Blank) {
-    bump(parser)
+    consume_next_significant_token(parser)
 
-    outer_bound := enter_delimited(parser, is_block = false)
+    outer_bound := enter_delimited_region(parser, is_block = false)
 
-    outer_is_newline_blind := parser.is_newline_blind
+    outer_is_ignoring_newlines := parser.is_ignoring_newlines
 
-    parser.is_newline_blind = false
+    parser.is_ignoring_newlines = false
 
     skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
 
     has_named := false
 
-    for (current_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) && !is_at(parser, ._Newline) {
+    for (get_next_significant_token_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) && !is_at(parser, ._Newline) {
         is_name := is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value)
 
         if is_name && peek(parser, 1) == ._Equals {
-            list_item := start(parser)
-            name := start(parser)
+            list_item := start_node(parser)
+            name := start_node(parser)
 
-            bump(parser)
+            consume_next_significant_token(parser)
 
-            _ = complete(parser, name, ._Name_Referenced)
+            _ = finish_node(parser, name, ._Name_Referenced)
 
-            bump(parser)
+            consume_next_significant_token(parser)
 
-            if value, _, ok := parse_expression(parser); ok { settle_blank(parser, value, blank_kind) }
-            else { recover(parser, LIST_ITEM_RECOVERY) }
+            if value, _, is_intact := parse_expression(parser); is_intact { settle_blank(parser, value, blank_kind) }
+            else { wrap_in_error_node_until(parser, LIST_ITEM_RECOVERY) }
 
-            _ = complete(parser, list_item, kind)
+            _ = finish_node(parser, list_item, kind)
 
             has_named = true
         }
-        else if is_expression_start(current_kind(parser)) {
+        else if is_expression_start(get_next_significant_token_kind(parser)) {
             if has_named {
                 token_index := parser.significant_token_indices[parser.pos]
 
                 record_error(parser, shared.Diagnostic_ArgumentMisplaced { token_index = token_index }, token_index)
             }
 
-            list_item := start(parser)
+            list_item := start_node(parser)
 
-            if value, _, ok := parse_expression(parser); ok { settle_blank(parser, value, blank_kind) }
+            if value, _, is_intact := parse_expression(parser); is_intact { settle_blank(parser, value, blank_kind) }
 
-            _ = complete(parser, list_item, kind)
+            _ = finish_node(parser, list_item, kind)
         }
         else {
             record_expected(parser, categories = { category })
 
             if is_in_unclosed_inline_region(parser) { break }
 
-            recover(parser, LIST_ITEM_RECOVERY)
+            wrap_in_error_node_until(parser, LIST_ITEM_RECOVERY)
         }
 
         skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
 
-        if (current_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) || is_at(parser, ._Newline) { break }
+        if (get_next_significant_token_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) || is_at(parser, ._Newline) { break }
 
         if !is_at(parser, ._Comma) {
             record_expected(parser, tokens = { ._Comma, closer })
 
             if is_in_unclosed_inline_region(parser) { break }
 
-            recover(parser, LIST_ITEM_RECOVERY)
+            wrap_in_error_node_until(parser, LIST_ITEM_RECOVERY)
             skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
 
             if !is_at(parser, ._Comma) { break }
         }
 
-        bump(parser)
+        consume_next_significant_token(parser)
         skip_list_newlines(parser, closer, DELIMITER_CLOSERS)
     }
 
-    if is_at(parser, closer) { bump(parser) }
+    if is_at(parser, closer) { consume_next_significant_token(parser) }
 
-    leave_delimited(parser, outer_bound)
+    leave_delimited_region(parser, outer_bound)
 
-    parser.is_newline_blind = outer_is_newline_blind
+    parser.is_ignoring_newlines = outer_is_ignoring_newlines
 }

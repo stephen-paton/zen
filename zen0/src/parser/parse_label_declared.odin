@@ -5,11 +5,11 @@ package zen0__parser
 // Newlines between a label and what it names mean nothing (a label is always followed by what it names), unless a
 // blank line lies among them
 parse_label_declared :: proc(parser: ^Parser) {
-    label := start(parser)
+    label := start_node(parser)
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
-    _ = complete(parser, label, ._Label_Declared)
+    _ = finish_node(parser, label, ._Label_Declared)
 
-    if labelled_kind(parser, 0) in LABELLED_TOKENS { skip_newlines(parser) }
+    if find_labelled_kind(parser, 0) in LABELLED_TOKENS { skip_newlines(parser) }
 }

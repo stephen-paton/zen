@@ -31,7 +31,7 @@ lex_operator :: proc(lexer: ^Lexer) -> (kind: shared.TokenKind) {
 
     if peek(lexer, 0) == '=' { lexer.pos += 1 }
 
-    kind = operator_kind(lexer.src[start:lexer.pos])
+    kind = get_operator_kind(lexer.src[start:lexer.pos])
 
     return
 }
@@ -48,7 +48,7 @@ is_pipe_form_char :: proc(char: UTF8Char) -> (is: bool) {
 //
 // The operators are `_Equals` and the kinds from `_Equals_Equals` to `_Percent_Percent_Equals`
 @(private="file")
-operator_kind :: proc(text: string) -> (kind: shared.TokenKind) {
+get_operator_kind :: proc(text: string) -> (kind: shared.TokenKind) {
     if text == shared.TOKEN_KIND_TEXTS[._Equals].(shared.TokenKindText_Spelling).spelling {
         kind = ._Equals
 

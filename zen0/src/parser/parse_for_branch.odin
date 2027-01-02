@@ -12,86 +12,86 @@ import "../shared"
 // `_Error` node, so the sources still parse, and on one among the sources, everything up to the `@do` (or the end of
 // the line), so the body still parses (a missing `@in` or `@do` is reported only if nothing before it was)
 parse_for_branch :: proc(parser: ^Parser) {
-    branch := start(parser)
+    branch := start_node(parser)
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
-    ok := true
+    is_intact := true
 
     for {
         is_mut := is_at(parser, ._Keyword_Mut)
 
-        if is_mut { bump(parser) }
+        if is_mut { consume_next_significant_token(parser) }
 
         if is_at(parser, ._Identifier_Type) || is_at(parser, ._Identifier_Value) {
-            name := start(parser)
+            name := start_node(parser)
 
-            bump(parser)
+            consume_next_significant_token(parser)
 
-            _ = complete(parser, name, ._Name_Declared)
+            _ = finish_node(parser, name, ._Name_Declared)
         }
         else if !is_mut && is_at(parser, ._Underscore) {
-            discard := start(parser)
+            discard := start_node(parser)
 
-            bump(parser)
+            consume_next_significant_token(parser)
 
-            _ = complete(parser, discard, ._Discard)
+            _ = finish_node(parser, discard, ._Discard)
         }
         else {
             if is_mut { record_expected(parser, categories = { ._Name }) }
             else { record_expected(parser, tokens = { ._Underscore }, categories = { ._Name }) }
 
-            recover(parser, FOR_NAME_RECOVERY)
+            wrap_in_error_node_until(parser, FOR_NAME_RECOVERY)
 
-            ok = false
+            is_intact = false
 
             break
         }
 
         if !is_at(parser, ._Comma) { break }
 
-        bump(parser)
+        consume_next_significant_token(parser)
     }
 
     skip_newlines_before(parser, { ._Keyword_In })
 
-    if ok && !is_at(parser, ._Keyword_In) {
+    if is_intact && !is_at(parser, ._Keyword_In) {
         record_expected(parser, tokens = { ._Comma, ._Keyword_In })
-        recover(parser, FOR_NAME_RECOVERY)
+        wrap_in_error_node_until(parser, FOR_NAME_RECOVERY)
         skip_newlines_before(parser, { ._Keyword_In })
 
-        ok = false
+        is_intact = false
     }
 
     if is_at(parser, ._Keyword_In) {
-        bump(parser)
+        consume_next_significant_token(parser)
 
         for {
-            if _, _, source_ok := parse_expression(parser); !source_ok {
-                recover(parser, BEFORE_BODY_RECOVERY)
+            if _, _, source_is_intact := parse_expression(parser); !source_is_intact {
+                wrap_in_error_node_until(parser, BEFORE_BODY_RECOVERY)
 
-                ok = false
+                is_intact = false
 
                 break
             }
 
             if !is_at(parser, ._Comma) { break }
 
-            bump(parser)
+            consume_next_significant_token(parser)
         }
     }
 
     skip_newlines_before(parser, { ._Keyword_Do })
 
     if !is_at(parser, ._Keyword_Do) {
-        if ok { record_expected(parser, tokens = { ._Comma, ._Keyword_Do }) }
+        if is_intact { record_expected(parser, tokens = { ._Comma, ._Keyword_Do }) }
 
-        recover(parser, BEFORE_BODY_RECOVERY)
+        wrap_in_error_node_until(parser, BEFORE_BODY_RECOVERY)
     }
 
     if is_at(parser, ._Keyword_Do) { parse_block(parser) }
 
-    _ = complete(parser, branch, ._Branch_For)
+    _ = finish_node(parser, branch, ._Branch_For)
 }
 
 // Where recovery stops among a `@for`'s names (its `@in`, so the sources still parse, its `@do`, so the body still

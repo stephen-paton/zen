@@ -18,16 +18,16 @@ run_on_new_thread :: proc(call: ^ThreadCall, stack_size: uint) -> (error: os.Err
 
     thread: posix.pthread_t
 
-    if errno := posix.pthread_create(&thread, &attributes, make_thread_call, call); errno != .NONE { return os.Platform_Error(errno) }
+    if errno := posix.pthread_create(&thread, &attributes, run_thread_call, call); errno != .NONE { return os.Platform_Error(errno) }
 
     posix.pthread_join(thread, nil)
 
     return
 }
 
-// Makes the `ThreadCall` that `call` points at, in the context it carries (the procedure the new thread starts in)
+// Runs the `ThreadCall` that `call` points at, in the context it carries (the procedure the new thread starts in)
 @(private="file")
-make_thread_call :: proc "c" (call: rawptr) -> rawptr {
+run_thread_call :: proc "c" (call: rawptr) -> (thread_exit_code: rawptr) {
     thread_call := (^ThreadCall)(call)
     context = thread_call.caller_context
     thread_call.work(thread_call.data)

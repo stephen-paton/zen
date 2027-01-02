@@ -40,8 +40,8 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
 
         if i == 0 || node.token_start == node.token_end { continue }
 
-        testing.expect(t, !is_edge_unseen(token_list, node.token_start), "node begins with a newline or trivia", loc = loc)
-        testing.expect(t, !is_edge_unseen(token_list, node.token_end - 1), "node ends with a newline or trivia", loc = loc)
+        testing.expect(t, is_allowed_at_node_edge(token_list, node.token_start), "node begins with a newline or trivia", loc = loc)
+        testing.expect(t, is_allowed_at_node_edge(token_list, node.token_end - 1), "node ends with a newline or trivia", loc = loc)
     }
 
     for diagnostic, i in tree.diagnostics {
@@ -51,17 +51,17 @@ expect_tree_valid :: proc(t: ^testing.T, token_list: []shared.Token, tree: ^shar
 
             is_allowed := is_unclosed != is_other_unclosed
 
-            testing.expect(t, is_allowed || shared.diagnostic_token_index(diagnostic) != shared.diagnostic_token_index(other), "a token has more than one diagnostic", loc = loc)
+            testing.expect(t, is_allowed || shared.get_diagnostic_token_index(diagnostic) != shared.get_diagnostic_token_index(other), "a token has more than one diagnostic", loc = loc)
         }
     }
 }
 
-// Returns whether the token at `token_index` may not sit at a node's edge (a newline, trivia, or a misplaced `@raw`)
+// Returns whether the token at `token_index` may sit at a node's edge (so not a newline, trivia, or a misplaced `@raw`)
 @(private="file")
-is_edge_unseen :: proc(token_list: []shared.Token, token_index: shared.TokenIndex) -> (is: bool) {
+is_allowed_at_node_edge :: proc(token_list: []shared.Token, token_index: shared.TokenIndex) -> (is: bool) {
     kind := token_list[token_index].kind
 
-    is = kind == ._Newline || parser.is_trivia(kind) || (kind == ._Keyword_Raw && !parser.is_raw_placed(token_list, token_index))
+    is = kind != ._Newline && !parser.is_trivia(kind) && (kind != ._Keyword_Raw || parser.is_raw_before_string(token_list, token_index))
 
     return
 }

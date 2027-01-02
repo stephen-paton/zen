@@ -1,7 +1,7 @@
 package zen0__shared
 
 // Returns the token `diagnostic` points at
-diagnostic_token_index :: proc(diagnostic: Diagnostic) -> (token_index: TokenIndex) {
+get_diagnostic_token_index :: proc(diagnostic: Diagnostic) -> (token_index: TokenIndex) {
     switch variant in diagnostic {
         case Diagnostic_Expected:
             token_index = variant.token_index

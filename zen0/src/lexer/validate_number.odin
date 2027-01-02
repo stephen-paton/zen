@@ -13,7 +13,7 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     text := lexer.src[start:lexer.pos]
 
     part := Part._Whole
-    part_base, has_prefix := prefix_base(text)
+    part_base, has_prefix := try_get_base_from_prefix(text).?
     digit_count := 0
     separator_start := -1 // The first `_` of the run since the last digit (or `-1` if there is none)
     x_index := 0
@@ -102,7 +102,7 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
                     return
                 }
 
-                if !is_scale_base_valid(text[base_start:i]) {
+                if !is_scale_base_at_least_two(text[base_start:i]) {
                     append(&lexer.diagnostics, shared.Diagnostic_NumberBase { token_index = lexer.token_index, pos = shared.ByteOffset(start + base_start) })
 
                     return
@@ -128,7 +128,7 @@ validate_number :: proc(lexer: ^Lexer, start: int) {
     }
 }
 
-// A part of a number, in the order they come
+// A part of a number
 @(private="file")
 Part :: enum {
     _Whole,    // The digits before any `.`
@@ -137,13 +137,10 @@ Part :: enum {
     _Power,    // The scale's power (after `p` and any sign)
 }
 
-// Returns the base that the prefix of `text` names (`0b`, `0o`, `0d` or `0h`, in either case), or `ok` is false if it
-// has none
+// Returns the base from the case-agnostic prefix of `text`, one of `0b`, `0o`, `0d` or `0h` (or `nil` if it has none)
 @(private="file")
-prefix_base :: proc(text: string) -> (base: shared.DigitBase, ok: bool) {
+try_get_base_from_prefix :: proc(text: string) -> (base: Maybe(shared.DigitBase)) {
     if len(text) < 2 || text[0] != '0' { return }
-
-    ok = true
 
     switch text[1] {
         case 'b', 'B':
@@ -154,16 +151,14 @@ prefix_base :: proc(text: string) -> (base: shared.DigitBase, ok: bool) {
             base = ._Decimal
         case 'h', 'H':
             base = ._Hex
-        case:
-            ok = false
     }
 
     return
 }
 
-// Returns whether the decimal digits of a scale's base (with any `_`) are at least 2
+// Returns whether `digits`, read as a decimal number (ignoring any `_`), is at least 2
 @(private="file")
-is_scale_base_valid :: proc(digits: string) -> (is: bool) {
+is_scale_base_at_least_two :: proc(digits: string) -> (is: bool) {
     value_start := -1
 
     for char, i in transmute([]UTF8Char)digits {

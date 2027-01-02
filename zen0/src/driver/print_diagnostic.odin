@@ -14,12 +14,12 @@ import "../shared"
 // `^`)
 print_diagnostic :: proc(writer: io.Writer, source_file: SourceFile, diagnostic: shared.Diagnostic) {
     src := source_file.src
-    token_index := shared.diagnostic_token_index(diagnostic)
-    pos := int(shared.diagnostic_pos(diagnostic, source_file.token_list))
+    token_index := shared.get_diagnostic_token_index(diagnostic)
+    pos := int(shared.get_diagnostic_pos(diagnostic, source_file.token_list))
 
     line, column := find_line_and_column(source_file, shared.ByteOffset(pos))
 
-    message := shared.diagnostic_message(diagnostic, src, source_file.token_list)
+    message := shared.format_diagnostic_message(diagnostic, src, source_file.token_list)
     defer delete(message)
 
     fmt.wprintf(writer, "%s:%d:%d: error: %s\n", source_file.path, line, column, message, flush = false)

@@ -6,7 +6,7 @@ import "../../src/lexer"
 import "../../src/shared"
 
 @(test)
-test_diagnostic_message :: proc(t: ^testing.T) {
+test_format_diagnostic_message :: proc(t: ^testing.T) {
     expect_message(t, "a", shared.Diagnostic_Expected { tokens = { ._Delimiter_Closer_Brace }, token_index = 0 }, "expected `}`, found `a`")
     expect_message(t, "}", shared.Diagnostic_Expected { categories = { ._Expression }, token_index = 0 }, "expected an expression, found `}`")
 
@@ -42,7 +42,7 @@ expect_message :: proc(t: ^testing.T, src: string, diagnostic: shared.Diagnostic
     defer delete(token_list)
     defer delete(lexer_diagnostics)
 
-    message := shared.diagnostic_message(diagnostic, src, token_list[:])
+    message := shared.format_diagnostic_message(diagnostic, src, token_list[:])
     defer delete(message)
 
     testing.expect_value(t, message, expected, loc)

@@ -23,6 +23,6 @@ expect_tree :: proc(t: ^testing.T, src: string, token_list: []shared.Token, tree
     for i in 0..<min(len(tree.nodes), len(expected)) {
         testing.expect_value(t, depths[i], expected[i].depth, loc)
         testing.expect_value(t, tree.nodes[i].kind, expected[i].kind, loc)
-        testing.expect_value(t, node_text(src, token_list, tree.nodes[i]), expected[i].text, loc)
+        testing.expect_value(t, slice_node_text(src, token_list, tree.nodes[i]), expected[i].text, loc)
     }
 }

@@ -11,36 +11,36 @@ import "../shared"
 //
 // A range can't be an end of another range, so a range operator after a range is reported (once, however many follow),
 // and the range before it is taken as its start (as though it were grouped), so the rest of the line still parses
-parse_range :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
+parse_range :: proc(parser: ^Parser) -> (finished: FinishedMarker, shape: ExpressionShape, is_intact: bool) {
     range: Marker
 
-    if current_kind(parser) in RANGE_OPERATORS {
-        range = start(parser)
-        ok = true
+    if get_next_significant_token_kind(parser) in RANGE_OPERATORS {
+        range = start_node(parser)
+        is_intact = true
     }
     else {
-        completed, shape, ok = parse_arithmetic(parser)
+        finished, shape, is_intact = parse_arithmetic(parser)
 
-        if !ok || current_kind(parser) not_in RANGE_OPERATORS { return }
+        if !is_intact || get_next_significant_token_kind(parser) not_in RANGE_OPERATORS { return }
 
-        range = precede(parser, completed)
+        range = start_parent_node(parser, finished)
     }
 
     is_chained := false
 
     for {
-        operator := current_kind(parser)
+        operator := get_next_significant_token_kind(parser)
 
-        bump(parser)
+        consume_next_significant_token(parser)
 
-        if operator != ._Dot_Dot { _, _, ok = parse_arithmetic(parser) }
+        if operator != ._Dot_Dot { _, _, is_intact = parse_arithmetic(parser) }
 
-        completed = complete(parser, range, ._Range)
+        finished = finish_node(parser, range, ._Range)
         shape = ._Value
 
-        if !ok || current_kind(parser) not_in RANGE_OPERATORS { return }
+        if !is_intact || get_next_significant_token_kind(parser) not_in RANGE_OPERATORS { return }
 
-        range = precede(parser, completed)
+        range = start_parent_node(parser, finished)
 
         if !is_chained {
             token_index := parser.significant_token_indices[parser.pos]

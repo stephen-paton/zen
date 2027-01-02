@@ -39,28 +39,28 @@ parse_line :: proc(parser: ^Parser) {
         return
     }
 
-    target, _, ok := parse_expression(parser)
+    target, _, is_intact := parse_expression(parser)
 
-    if !ok {
-        recover(parser, BLOCK_LINE_RECOVERY)
+    if !is_intact {
+        wrap_in_error_node_until(parser, BLOCK_LINE_RECOVERY)
 
         return
     }
 
-    is_compound := current_kind(parser) in COMPOUND_ASSIGNMENT_OPERATORS
+    is_compound := get_next_significant_token_kind(parser) in COMPOUND_ASSIGNMENT_OPERATORS
 
     if !is_at(parser, ._Equals) && !is_compound { return }
 
     settle_blank(parser, target, ._Discard)
 
-    assignment := precede(parser, target)
+    assignment := start_parent_node(parser, target)
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
-    if _, _, value_ok := parse_expression(parser); !value_ok { recover(parser, BLOCK_LINE_RECOVERY) }
+    if _, _, value_is_intact := parse_expression(parser); !value_is_intact { wrap_in_error_node_until(parser, BLOCK_LINE_RECOVERY) }
 
-    if is_compound { _ = complete(parser, assignment, ._Assignment_Compound) }
-    else { _ = complete(parser, assignment, ._Assignment) }
+    if is_compound { _ = finish_node(parser, assignment, ._Assignment_Compound) }
+    else { _ = finish_node(parser, assignment, ._Assignment) }
 }
 
 // The operators that make a line a compound assignment (`target += value`)

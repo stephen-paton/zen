@@ -11,82 +11,82 @@ import "../shared"
 // A range operator begins an expression but not a primary (a range is never an operand of arithmetic), so it is
 // reported here like anything else that can't begin one
 //
-// A bare `_` is completed as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
+// A bare `_` is finished as `_Unsettled_Blank` (and settled by `settle_blank` where its role is known)
 //
 // Reports an error without consuming anything if the next token cannot begin an expression
-parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
+parse_primary :: proc(parser: ^Parser) -> (finished: FinishedMarker, shape: ExpressionShape, is_intact: bool) {
     if is_at(parser, ._Delimiter_Opener_Paren) && is_procedure_literal_ahead(parser) {
-        completed = parse_procedure_literal(parser)
+        finished = parse_procedure_literal(parser)
         shape = ._Value
-        ok = true
+        is_intact = true
 
         return
     }
 
     if is_at(parser, ._Delimiter_Opener_Paren) {
-        completed, shape = parse_group(parser)
-        ok = true
+        finished, shape = parse_group(parser)
+        is_intact = true
 
         return
     }
 
     if is_at(parser, ._Number) {
-        literal := start(parser)
+        literal := start_node(parser)
 
-        bump(parser)
+        consume_next_significant_token(parser)
 
-        completed = complete(parser, literal, ._Literal_Number)
+        finished = finish_node(parser, literal, ._Literal_Number)
         shape = ._Value
-        ok = true
+        is_intact = true
 
         return
     }
 
     if is_at(parser, ._String_Opener) || is_at(parser, ._String_Line) || is_at(parser, ._Keyword_Raw) {
-        completed = parse_string(parser)
+        finished = parse_string(parser)
         shape = ._Value
-        ok = true
+        is_intact = true
 
         return
     }
 
     if is_at(parser, ._Delimiter_Opener_Brace) {
-        completed = parse_brace_literal(parser)
+        finished = parse_brace_literal(parser)
         shape = ._Value
-        ok = true
+        is_intact = true
 
         return
     }
 
-    labelled := current_kind(parser)
+    labelled := get_next_significant_token_kind(parser)
 
-    if labelled == ._Comptime_Label { labelled = labelled_kind(parser, 1) }
+    if labelled == ._Comptime_Label { labelled = find_labelled_kind(parser, 1) }
 
     if labelled == ._Keyword_If || labelled == ._Keyword_While || labelled == ._Keyword_For {
-        completed = parse_if(parser)
+        finished = parse_if(parser)
         shape = ._Unsettled
-        ok = true
+        is_intact = true
 
         return
     }
 
     if labelled == ._Keyword_Loop {
-        completed = parse_loop(parser)
+        finished = parse_loop(parser)
         shape = ._Unsettled
-        ok = true
+        is_intact = true
 
         return
     }
 
     if is_at(parser, ._Keyword_Block) || is_at(parser, ._Comptime_Label) {
-        completed = parse_block(parser)
+        finished = parse_block(parser)
         shape = ._Unsettled
-        ok = true
+        is_intact = true
 
         return
     }
 
-    if !is_expression_start(current_kind(parser)) || current_kind(parser) in RANGE_OPERATORS {
+    if !is_expression_start(get_next_significant_token_kind(parser)) || get_next_significant_token_kind(parser) in RANGE_OPERATORS {
         record_expected(parser, categories = { ._Expression })
 
         return
@@ -100,12 +100,12 @@ parse_primary :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: Ex
 
     if is_at(parser, ._Underscore) { kind = ._Unsettled_Blank }
 
-    name := start(parser)
+    name := start_node(parser)
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
-    completed = complete(parser, name, kind)
-    ok = true
+    finished = finish_node(parser, name, kind)
+    is_intact = true
 
     return
 }

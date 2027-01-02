@@ -4,7 +4,7 @@ import "../shared"
 
 // Returns how tightly a binary operator of `kind` binds (higher binds tighter), or `0` if `kind` is not a binary
 // operator
-binding_power :: proc(kind: shared.TokenKind) -> (power: int) {
+get_binding_power :: proc(kind: shared.TokenKind) -> (power: int) {
     #partial switch kind {
         case ._Plus, ._Plus_Percent, ._Plus_Pipe, ._Minus, ._Minus_Percent, ._Minus_Pipe:
             power = 1

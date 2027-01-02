@@ -22,11 +22,11 @@ test_parser_core :: proc(t: ^testing.T) {
         p := &fixture.parser
 
         testing.expect(t, parser.is_at(p, ._Identifier_Value))
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
         testing.expect(t, parser.is_at(p, ._Newline))
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
         testing.expect(t, parser.is_at(p, ._Identifier_Type))
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
         testing.expect(t, parser.is_at(p, ._EOF))
 
         expect_events(t, p, { parser.Event_Token {}, parser.Event_Token {}, parser.Event_Token {} })
@@ -37,9 +37,9 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        m := parser.start(p)
-        parser.bump(p)
-        _ = parser.complete(p, m, ._File)
+        m := parser.start_node(p)
+        parser.consume_next_significant_token(p)
+        _ = parser.finish_node(p, m, ._File)
 
         expect_events(t, p, {
             parser.Event_Start { kind = ._File },
@@ -53,8 +53,8 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        m := parser.start(p)
-        parser.abandon(p, m)
+        m := parser.start_node(p)
+        parser.abandon_node(p, m)
 
         expect_events(t, p, {})
     }
@@ -64,9 +64,9 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        m := parser.start(p)
-        parser.bump(p)
-        parser.abandon(p, m)
+        m := parser.start_node(p)
+        parser.consume_next_significant_token(p)
+        parser.abandon_node(p, m)
 
         expect_events(t, p, {
             parser.Event_Tombstone {},
@@ -79,13 +79,13 @@ test_parser_core :: proc(t: ^testing.T) {
         defer delete_fixture(&fixture)
         p := &fixture.parser
 
-        inner := parser.start(p)
-        parser.bump(p)
-        inner_done := parser.complete(p, inner, ._Declaration)
+        inner := parser.start_node(p)
+        parser.consume_next_significant_token(p)
+        inner_done := parser.finish_node(p, inner, ._Declaration)
 
-        outer := parser.precede(p, inner_done)
-        parser.bump(p)
-        _ = parser.complete(p, outer, ._File)
+        outer := parser.start_parent_node(p, inner_done)
+        parser.consume_next_significant_token(p)
+        _ = parser.finish_node(p, outer, ._File)
 
         expect_events(t, p, {
             parser.Event_Start { kind = ._Declaration, forward_parent_distance = 3 },

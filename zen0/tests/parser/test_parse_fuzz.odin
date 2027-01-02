@@ -25,7 +25,7 @@ test_parse_fuzz :: proc(t: ^testing.T) {
     state := rand.create(t.seed)
     generator := rand.default_random_generator(&state)
 
-    testing.cleanup(t, report_crashed_input, nil)
+    testing.cleanup(t, log_crashed_input, nil)
 
     for src, i in REGRESSION_FILE_INPUTS {
         expect_invariants_kept(t, src, true)
@@ -93,7 +93,7 @@ SAMPLES :: []string {
 // Logs the input being parsed and the list it belongs in, if the test crashed on it (`fuzz_input` is cleared whenever
 // the test ends without crashing)
 @(private="file")
-report_crashed_input :: proc(_: rawptr) {
+log_crashed_input :: proc(_: rawptr) {
     if fuzz_input != "" { log.errorf("crashed on input %q (it belongs in `%s`)", fuzz_input, "REGRESSION_FILE_INPUTS" if fuzz_input_is_file else "REGRESSION_EXPRESSION_INPUTS") }
 }
 
@@ -111,7 +111,7 @@ REGRESSION_EXPRESSION_INPUTS :: []string {}
 // tree, to have every delimiter the pre-pass left unmatched reported exactly once (and no other), and to free
 // everything it allocates (and nothing else)
 //
-// `src` is kept in `fuzz_input` while it's parsed, so that `report_crashed_input` can report it
+// `src` is kept in `fuzz_input` while it's parsed, so that `log_crashed_input` can report it
 @(private="file")
 expect_invariants_kept :: proc(t: ^testing.T, src: string, is_file: bool) {
     fuzz_input = src
@@ -136,11 +136,11 @@ expect_invariants_kept :: proc(t: ^testing.T, src: string, is_file: bool) {
         // parsing one expression stops where the expression ends, so only the tokens before that are checked
         if is_file { parser.parse_file(p) }
         else {
-            root := parser.start(p)
+            root := parser.start_node(p)
 
             parser.parse_expression(p)
 
-            _ = parser.complete(p, root, ._File)
+            _ = parser.finish_node(p, root, ._File)
         }
 
         tree := parser.build_tree(p)
@@ -182,12 +182,12 @@ expect_invariants_kept :: proc(t: ^testing.T, src: string, is_file: bool) {
     }
 }
 
-// The input being parsed, so that `report_crashed_input` can report it (it runs on the test runner's main thread,
+// The input being parsed, so that `log_crashed_input` can report it (it runs on the test runner's main thread,
 // where the test's own variables can't be reached)
 @(private="file")
 fuzz_input: string
 
-// Whether `fuzz_input` is parsed as a file (or as one expression), so that `report_crashed_input` can name the list to
+// Whether `fuzz_input` is parsed as a file (or as one expression), so that `log_crashed_input` can name the list to
 // save it in
 @(private="file")
 fuzz_input_is_file: bool

@@ -7,59 +7,59 @@ import "../shared"
 //
 // `**` groups from the right and every other operator from the left
 //
-// Each operation is completed only once its right side is parsed, so an unsettled right side (see `parse_arithmetic`)
+// Each operation is finished only once its right side is parsed, so an unsettled right side (see `parse_arithmetic`)
 // leaves it ungrouped
 //
 // Every expression nested in another passes through here, so this is where nesting is limited (one nested deeper than
 // `NESTING_DEPTH_MAX` is reported and skipped, up to the end of its line or a `,`)
-parse_binary :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
+parse_binary :: proc(parser: ^Parser, min_power: int) -> (finished: FinishedMarker, shape: ExpressionShape, is_intact: bool, unsettled: bool) {
     parser.nesting_depth += 1
     defer parser.nesting_depth -= 1
 
     // an expression past the limit is reported and skipped (so no input can run the parser out of stack)
     if parser.nesting_depth > NESTING_DEPTH_MAX {
-        pass_blind_newlines(parser)
+        skip_ignored_newlines(parser)
 
         token_index := parser.significant_token_indices[parser.pos]
 
         record_error(parser, shared.Diagnostic_NestingTooDeep { token_index = token_index }, token_index)
-        recover(parser, NESTING_RECOVERY)
+        wrap_in_error_node_until(parser, NESTING_RECOVERY)
 
         return
     }
 
-    completed, shape, ok, unsettled = parse_prefix(parser)
+    finished, shape, is_intact, unsettled = parse_prefix(parser)
 
-    if !ok || unsettled { return }
+    if !is_intact || unsettled { return }
 
     for {
-        operator := current_kind(parser)
-        power := binding_power(operator)
+        operator := get_next_significant_token_kind(parser)
+        power := get_binding_power(operator)
 
         if power == 0 || power < min_power { break }
 
-        bump(parser)
+        consume_next_significant_token(parser)
 
         right_min_power := power + 1
 
         if power == POWER_BINDING { right_min_power = power }
 
-        _, _, right_ok, right_unsettled := parse_binary(parser, right_min_power)
+        _, _, right_is_intact, right_unsettled := parse_binary(parser, right_min_power)
 
         if right_unsettled {
-            ok = right_ok
+            is_intact = right_is_intact
             unsettled = true
 
             return
         }
 
-        operation := precede(parser, completed)
+        operation := start_parent_node(parser, finished)
 
-        completed = complete(parser, operation, ._Operation_Binary_Arithmetic)
+        finished = finish_node(parser, operation, ._Operation_Binary_Arithmetic)
         shape = ._Value
 
-        if !right_ok {
-            ok = false
+        if !right_is_intact {
+            is_intact = false
 
             return
         }

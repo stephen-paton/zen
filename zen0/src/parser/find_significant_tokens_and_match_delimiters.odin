@@ -9,8 +9,8 @@ import "../shared"
 // - `significant_token_indices` - the token index of each significant token
 // - `matched_delimiter_indices` - for each significant token, the position of its closer if it is an opener, or of its
 //   opener if it is a closer (`SIGNIFICANT_TOKEN_INDEX_NONE` if neither)
-// - `implicit_region_ends` - for each significant token, the position where its region ends if it is an opener whose
-//   region indentation ends (`SIGNIFICANT_TOKEN_INDEX_NONE` if not)
+// - `implicit_region_ends` - for each significant token, the position where indentation ends the region it opens
+//   (`SIGNIFICANT_TOKEN_INDEX_NONE` if it isn't such an opener)
 //
 // A closer matches the innermost opener of its kind still open, and closes anything left open inside it, which then has
 // no closer; an interpolation, and anything left open inside it, ends with its line
@@ -62,7 +62,7 @@ find_significant_tokens_and_match_delimiters :: proc(token_list: []shared.Token)
 
             if is_trivia(kind) { continue }
 
-            if kind == ._Keyword_Raw && !is_raw_placed(token_list, shared.TokenIndex(i)) { continue }
+            if kind == ._Keyword_Raw && !is_raw_before_string(token_list, shared.TokenIndex(i)) { continue }
 
             if kind == ._Newline {
                 // an interpolation always ends with its line
@@ -126,7 +126,7 @@ PrePass :: struct {
     line_break_pos: shared.SignificantTokenIndex,                     // The position of the first newline before the next token's line
     significant_token_indices: [dynamic]shared.TokenIndex,            // The indices of the tokens the parser sees, found so far
     matched_delimiter_indices: [dynamic]shared.SignificantTokenIndex, // For each significant token found so far, the position of its closer if it is an opener, or of its opener if it is a closer (`SIGNIFICANT_TOKEN_INDEX_NONE` if neither, or if its match isn't found yet)
-    implicit_region_ends: [dynamic]shared.SignificantTokenIndex,      // For each significant token found so far, the position where its region ends if it is an opener whose region indentation ends (`SIGNIFICANT_TOKEN_INDEX_NONE` if not, or not yet)
+    implicit_region_ends: [dynamic]shared.SignificantTokenIndex,      // For each significant token found so far, the position where indentation ends the region it opens (`SIGNIFICANT_TOKEN_INDEX_NONE` if it isn't such an opener, or isn't known to be yet)
 }
 
 // Frees everything `stack` owns
@@ -164,7 +164,7 @@ end_interpolations :: proc(stack: ^EnclosureStack) {
 find_newline_run_end :: proc(token_list: []shared.Token, start: shared.TokenIndex) -> (end: shared.TokenIndex) {
     end = start + 1
 
-    for int(end) < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline || (token_list[end].kind == ._Keyword_Raw && !is_raw_placed(token_list, end))) { end += 1 }
+    for int(end) < len(token_list) && (is_trivia(token_list[end].kind) || token_list[end].kind == ._Newline || (token_list[end].kind == ._Keyword_Raw && !is_raw_before_string(token_list, end))) { end += 1 }
 
     return
 }

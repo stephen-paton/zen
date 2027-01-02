@@ -2,7 +2,8 @@ package zen0__parser
 
 import "../shared"
 
-// Returns the kind of the significant token `offset` past the next one (so `peek(parser, 0)` is `current_kind(parser)`)
+// Returns the kind of the significant token `offset` past the next one (so `peek(parser, 0)` is
+// `get_next_significant_token_kind(parser)`)
 //
 // Where newlines mean nothing (inside a group), they are looked past, as though they weren't there
 //
@@ -24,7 +25,7 @@ peek :: proc(parser: ^Parser, offset: int) -> (kind: shared.TokenKind) {
     for pos := parser.pos; pos < end; pos += 1 {
         pos_kind := parser.token_list[parser.significant_token_indices[pos]].kind
 
-        if parser.is_newline_blind && pos_kind == ._Newline { continue }
+        if parser.is_ignoring_newlines && pos_kind == ._Newline { continue }
 
         if remaining == 0 {
             kind = pos_kind

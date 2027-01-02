@@ -7,11 +7,11 @@ import "../shared"
 // An `Event_Start` reached through a `forward_parent_distance` is turned into a tombstone
 //
 // Newlines at a node's edges belong to its parent, so every node but the root begins and ends with a token that isn't a
-// newline (a node that took only newlines is empty, where it opened)
+// newline (a node that took only newlines is empty, where it started)
 build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
-    ensure(len(parser.open_marker_event_indices) == 0, "a marker is never closed")
+    ensure(len(parser.unfinished_marker_event_indices) == 0, "a marker was never finished")
 
-    stack: [dynamic]OpenNode
+    stack: [dynamic]UnfinishedNode
     defer delete(stack)
 
     // a node and its forward parents, innermost first
@@ -32,7 +32,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                     j := EventIndex(i)
                     distance := event.forward_parent_distance
 
-                    for distance != 0 {
+                    for distance != EVENT_DISTANCE_NONE {
                         j += EventIndex(distance)
 
                         parent := parser.events[j].(Event_Start)
@@ -56,11 +56,11 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
             case Event_Finish:
                 ensure(len(stack) > 0, "finish without start")
 
-                open := pop(&stack)
-                node := &tree.nodes[open.node_index]
+                unfinished := pop(&stack)
+                node := &tree.nodes[unfinished.node_index]
 
                 // the node's first and last tokens that aren't newlines (as positions, `last_pos` one past the last)
-                first_pos := open.significant_start
+                first_pos := unfinished.significant_start
                 last_pos := significant_pos
 
                 for first_pos < last_pos && is_newline_at(parser, first_pos) { first_pos += 1 }
@@ -71,7 +71,7 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
                     node.token_end = shared.TokenIndex(len(parser.token_list))
                 }
                 else if first_pos == last_pos {
-                    node.token_start = parser.significant_token_indices[open.significant_start]
+                    node.token_start = parser.significant_token_indices[unfinished.significant_start]
                     node.token_end = node.token_start
                 }
                 else {
@@ -93,11 +93,11 @@ build_tree :: proc(parser: ^Parser) -> (tree: shared.Tree) {
     return
 }
 
-// A node that `build_tree` has opened and not yet closed
+// A node that `build_tree` has started and not yet finished
 @(private="file")
-OpenNode :: struct {
+UnfinishedNode :: struct {
     node_index: shared.NodeIndex,                    // The index of the node
-    significant_start: shared.SignificantTokenIndex, // The parser position when the node opened
+    significant_start: shared.SignificantTokenIndex, // The parser position when the node started
 }
 
 // Returns whether the significant token at `pos` is a newline

@@ -17,13 +17,13 @@ expect_diagnostics :: proc(t: ^testing.T, src: string, expected: []ExpectedDiagn
     for i in 0..<min(len(diagnostics), len(expected)) {
         diagnostic := diagnostics[i]
 
-        message := shared.diagnostic_message(diagnostic, src, token_list[:])
+        message := shared.format_diagnostic_message(diagnostic, src, token_list[:])
         defer delete(message)
 
         testing.expect_value(t, message, expected[i].message, loc)
 
-        token_index := shared.diagnostic_token_index(diagnostic)
-        pos := shared.diagnostic_pos(diagnostic, token_list[:])
+        token_index := shared.get_diagnostic_token_index(diagnostic)
+        pos := shared.get_diagnostic_pos(diagnostic, token_list[:])
         testing.expect_value(t, shared.slice_token_text(src, token_list[:], token_index), expected[i].token, loc)
         testing.expect_value(t, src[pos:token_list[token_index + 1].start], expected[i].at, loc)
     }

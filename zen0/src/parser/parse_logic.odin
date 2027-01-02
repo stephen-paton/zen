@@ -4,15 +4,15 @@ package zen0__parser
 // the comparison after it
 //
 // `@and` binds tighter than `@or` (so `a @or b @and c` is `a @or (b @and c)`), and both group from the left
-parse_logic :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    completed, shape, ok = parse_comparison(parser)
+parse_logic :: proc(parser: ^Parser, min_power: int) -> (finished: FinishedMarker, shape: ExpressionShape, is_intact: bool) {
+    finished, shape, is_intact = parse_comparison(parser)
 
-    if !ok { return }
+    if !is_intact { return }
 
     for {
         power: int
 
-        #partial switch current_kind(parser) {
+        #partial switch get_next_significant_token_kind(parser) {
             case ._Keyword_Or:
                 power = 1
             case ._Keyword_And:
@@ -21,17 +21,17 @@ parse_logic :: proc(parser: ^Parser, min_power: int) -> (completed: CompletedMar
 
         if power == 0 || power < min_power { break }
 
-        bump(parser)
+        consume_next_significant_token(parser)
 
-        _, _, right_ok := parse_logic(parser, power + 1)
+        _, _, right_is_intact := parse_logic(parser, power + 1)
 
-        operation := precede(parser, completed)
+        operation := start_parent_node(parser, finished)
 
-        completed = complete(parser, operation, ._Operation_Binary_Logic)
+        finished = finish_node(parser, operation, ._Operation_Binary_Logic)
         shape = ._Value
 
-        if !right_ok {
-            ok = false
+        if !right_is_intact {
+            is_intact = false
 
             return
         }

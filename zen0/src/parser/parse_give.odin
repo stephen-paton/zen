@@ -6,19 +6,19 @@ package zen0__parser
 // A label directly after `@give` is always the block to leave, never the start of the value (so `@give $_a @block { }`
 // leaves `$_a` with an unlabelled block)
 parse_give :: proc(parser: ^Parser) {
-    give := start(parser)
+    give := start_node(parser)
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
     if is_at(parser, ._Comptime_Label) {
-        label := start(parser)
+        label := start_node(parser)
 
-        bump(parser)
+        consume_next_significant_token(parser)
 
-        _ = complete(parser, label, ._Label_Referenced)
+        _ = finish_node(parser, label, ._Label_Referenced)
     }
 
-    if _, _, ok := parse_expression(parser); !ok { recover(parser, BLOCK_LINE_RECOVERY) }
+    if _, _, is_intact := parse_expression(parser); !is_intact { wrap_in_error_node_until(parser, BLOCK_LINE_RECOVERY) }
 
-    _ = complete(parser, give, ._Give)
+    _ = finish_node(parser, give, ._Give)
 }

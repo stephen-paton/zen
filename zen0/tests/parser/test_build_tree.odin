@@ -16,12 +16,12 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
+        root := parser.start_node(p)
 
-        parser.bump(p)
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
+        parser.consume_next_significant_token(p)
 
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -41,8 +41,8 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
-        _ = parser.complete(p, root, ._File)
+        root := parser.start_node(p)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -62,14 +62,14 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
-        m := parser.start(p)
+        root := parser.start_node(p)
+        m := parser.start_node(p)
 
-        parser.bump(p)
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
+        parser.consume_next_significant_token(p)
 
-        _ = parser.complete(p, m, ._Declaration)
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, m, ._Declaration)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -90,14 +90,14 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
-        m := parser.start(p)
+        root := parser.start_node(p)
+        m := parser.start_node(p)
 
-        parser.bump(p)
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
+        parser.consume_next_significant_token(p)
 
-        _ = parser.complete(p, m, ._Declaration)
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, m, ._Declaration)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -109,7 +109,7 @@ test_build_tree :: proc(t: ^testing.T) {
         })
     }
 
-    // `precede` opens the parent before the child it was attached to
+    // `start_parent_node` starts the parent before the child it was attached to
     {
         src := "@.Enum { _a }"
 
@@ -118,26 +118,26 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
+        root := parser.start_node(p)
 
-        access := parser.start(p)
+        access := parser.start_node(p)
 
-        parser.bump(p) // @
-        parser.bump(p) // .
-        parser.bump(p) // Enum
+        parser.consume_next_significant_token(p) // @
+        parser.consume_next_significant_token(p) // .
+        parser.consume_next_significant_token(p) // Enum
 
-        access_done := parser.complete(p, access, ._MemberAccess)
-        construction := parser.precede(p, access_done)
+        access_done := parser.finish_node(p, access, ._MemberAccess)
+        construction := parser.start_parent_node(p, access_done)
 
-        literal := parser.start(p)
+        literal := parser.start_node(p)
 
-        parser.bump(p) // {
-        parser.bump(p) // _a
-        parser.bump(p) // }
+        parser.consume_next_significant_token(p) // {
+        parser.consume_next_significant_token(p) // _a
+        parser.consume_next_significant_token(p) // }
 
-        _ = parser.complete(p, literal, ._Literal_Brace)
-        _ = parser.complete(p, construction, ._Construction)
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, literal, ._Literal_Brace)
+        _ = parser.finish_node(p, construction, ._Construction)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -151,7 +151,7 @@ test_build_tree :: proc(t: ^testing.T) {
         })
     }
 
-    // a chain of `precede`s opens each parent outermost first
+    // a chain of `start_parent_node`s starts each parent outermost first
     {
         src := "a b c"
 
@@ -160,23 +160,23 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
-        m := parser.start(p)
+        root := parser.start_node(p)
+        m := parser.start_node(p)
 
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
 
-        first := parser.complete(p, m, ._Declaration)
-        middle := parser.precede(p, first)
+        first := parser.finish_node(p, m, ._Declaration)
+        middle := parser.start_parent_node(p, first)
 
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
 
-        second := parser.complete(p, middle, ._MemberAccess)
-        outer := parser.precede(p, second)
+        second := parser.finish_node(p, middle, ._MemberAccess)
+        outer := parser.start_parent_node(p, second)
 
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
 
-        _ = parser.complete(p, outer, ._Construction)
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, outer, ._Construction)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -199,13 +199,13 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
-        m := parser.start(p)
+        root := parser.start_node(p)
+        m := parser.start_node(p)
 
-        parser.bump(p)
-        parser.abandon(p, m)
+        parser.consume_next_significant_token(p)
+        parser.abandon_node(p, m)
 
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -216,7 +216,7 @@ test_build_tree :: proc(t: ^testing.T) {
         })
     }
 
-    // an abandoned node opened by `precede` leaves the completed node in the parent
+    // an abandoned node started by `start_parent_node` leaves the finished node in the parent
     {
         src := "a"
 
@@ -225,17 +225,17 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
-        m := parser.start(p)
+        root := parser.start_node(p)
+        m := parser.start_node(p)
 
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
 
-        done := parser.complete(p, m, ._Declaration)
-        outer := parser.precede(p, done)
+        done := parser.finish_node(p, m, ._Declaration)
+        outer := parser.start_parent_node(p, done)
 
-        parser.abandon(p, outer)
+        parser.abandon_node(p, outer)
 
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -256,18 +256,18 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
-        m := parser.start(p)
+        root := parser.start_node(p)
+        m := parser.start_node(p)
 
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
 
-        done := parser.complete(p, m, ._Declaration)
-        outer := parser.precede(p, done)
+        done := parser.finish_node(p, m, ._Declaration)
+        outer := parser.start_parent_node(p, done)
 
-        parser.bump(p)
-        parser.abandon(p, outer)
+        parser.consume_next_significant_token(p)
+        parser.abandon_node(p, outer)
 
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -288,16 +288,16 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
+        root := parser.start_node(p)
 
-        parser.bump(p)
-        m := parser.start(p)
+        parser.consume_next_significant_token(p)
+        m := parser.start_node(p)
 
-        _ = parser.complete(p, m, ._Error)
+        _ = parser.finish_node(p, m, ._Error)
 
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
 
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)
@@ -319,13 +319,13 @@ test_build_tree :: proc(t: ^testing.T) {
 
         p := &fixture.parser
 
-        root := parser.start(p)
+        root := parser.start_node(p)
 
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
         parser.record_expected(p, tokens = { ._Colon })
-        parser.bump(p)
+        parser.consume_next_significant_token(p)
 
-        _ = parser.complete(p, root, ._File)
+        _ = parser.finish_node(p, root, ._File)
 
         tree := parser.build_tree(p)
         defer shared.delete_tree(&tree)

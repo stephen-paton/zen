@@ -1,4 +1,4 @@
 package zen0__parser
 
-// The closing of the most recently opened node
+// The finish of the most recently started node
 Event_Finish :: struct {}

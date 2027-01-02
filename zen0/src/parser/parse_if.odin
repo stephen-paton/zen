@@ -11,8 +11,8 @@ import "../shared"
 //
 // Newlines before an `@elif` or `@else` mean nothing (neither can begin a line of its own), unless a blank line lies
 // among them, which ends the chain
-parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
-    conditional := start(parser)
+parse_if :: proc(parser: ^Parser) -> (finished: FinishedMarker) {
+    conditional := start_node(parser)
 
     if is_at(parser, ._Comptime_Label) { parse_label_declared(parser) }
 
@@ -44,7 +44,7 @@ parse_if :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
         if next == ._Keyword_Else { break }
     }
 
-    completed = complete(parser, conditional, kind)
+    finished = finish_node(parser, conditional, kind)
 
     return
 }

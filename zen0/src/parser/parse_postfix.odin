@@ -10,57 +10,57 @@ package zen0__parser
 //
 // A `(` or `[` after anything that may be either begins an `_Unsettled_Postfix`, which takes every postfix step after
 // it without grouping them
-parse_postfix :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    completed, shape, ok = parse_primary(parser)
+parse_postfix :: proc(parser: ^Parser) -> (finished: FinishedMarker, shape: ExpressionShape, is_intact: bool) {
+    finished, shape, is_intact = parse_primary(parser)
 
-    if !ok { return }
+    if !is_intact { return }
 
     for {
         if is_at(parser, ._Dot) {
-            access := precede(parser, completed)
+            access := start_parent_node(parser, finished)
 
             shape = parse_member_step(parser)
 
-            completed = complete(parser, access, ._MemberAccess)
+            finished = finish_node(parser, access, ._MemberAccess)
         }
         else if (is_at(parser, ._Delimiter_Opener_Paren) || is_at(parser, ._Delimiter_Opener_Bracket)) && shape == ._Unsettled {
-            unsettled := precede(parser, completed)
+            unsettled := start_parent_node(parser, finished)
 
             for {
                 if is_at(parser, ._Delimiter_Opener_Paren) {
-                    parens := start(parser)
+                    parens := start_node(parser)
 
                     parse_list_items(parser, ._Delimiter_Closer_Paren, ._Unsettled_ParenListItem, ._ListItem)
 
-                    _ = complete(parser, parens, ._Unsettled_Parens)
+                    _ = finish_node(parser, parens, ._Unsettled_Parens)
                 }
                 else if is_at(parser, ._Delimiter_Opener_Bracket) {
-                    brackets := start(parser)
+                    brackets := start_node(parser)
 
                     parse_list_items(parser, ._Delimiter_Closer_Bracket, ._Unsettled_BracketListItem, ._ListItem)
 
-                    _ = complete(parser, brackets, ._Unsettled_Brackets)
+                    _ = finish_node(parser, brackets, ._Unsettled_Brackets)
                 }
                 else if is_at(parser, ._Dot) { _ = parse_member_step(parser) }
                 else { break }
             }
 
-            completed = complete(parser, unsettled, ._Unsettled_Postfix)
+            finished = finish_node(parser, unsettled, ._Unsettled_Postfix)
         }
         else if is_at(parser, ._Delimiter_Opener_Paren) && shape == ._Value {
-            call := precede(parser, completed)
+            call := start_parent_node(parser, finished)
 
             parse_list_items(parser, ._Delimiter_Closer_Paren, ._Argument, ._Argument)
 
-            completed = complete(parser, call, ._Call)
+            finished = finish_node(parser, call, ._Call)
             shape = ._Unsettled
         }
         else if is_at(parser, ._Delimiter_Opener_Bracket) && shape == ._Type {
-            application := precede(parser, completed)
+            application := start_parent_node(parser, finished)
 
             parse_list_items(parser, ._Delimiter_Closer_Bracket, ._Argument, ._Argument, ._Infer)
 
-            completed = complete(parser, application, ._TypeApplication)
+            finished = finish_node(parser, application, ._TypeApplication)
         }
         else { break }
     }

@@ -16,7 +16,7 @@ record_expected :: proc(parser: ^Parser, tokens: bit_set[shared.TokenKind] = {},
 
     if end_pos, has_end := parser.end_pos.?; has_end { end = end_pos }
 
-    for parser.is_newline_blind && pos < end && parser.token_list[parser.significant_token_indices[pos]].kind == ._Newline { pos += 1 }
+    for parser.is_ignoring_newlines && pos < end && parser.token_list[parser.significant_token_indices[pos]].kind == ._Newline { pos += 1 }
 
     token_index := parser.significant_token_indices[pos]
 

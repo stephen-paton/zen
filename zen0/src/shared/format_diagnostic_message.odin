@@ -3,18 +3,20 @@ package zen0__shared
 import "core:strings"
 import "core:unicode/utf8"
 
-// Returns the text of `diagnostic`, for display (allocated with `allocator`, and owned by the caller)
+// Formats the message for `diagnostic`
 //
 // A `Diagnostic_Expected` lists its categories and then its tokens, each in the order of their enum, and ends with what
-// was found (so "expected a type, `:` or `=`, found `}`")
+// was found (for example "expected a type, `:` or `=`, found `}`")
 //
-// What was found is quoted from `src`, except a newline or the end of the file, which are described
+// What was found is quoted from `src` (except a newline or the end of the file, which are described instead)
 //
-// A number diagnostic quotes the characters it points at, and a missing digit is described after what comes directly
-// before it (the prefix, `x`, `p`, or `p` and its sign)
+// A missing digit's message quotes what comes directly before it (the prefix, `x`, `p`, or `p` and its sign), as in
+// "expected a hex digit after `0h`"
 //
 // A string escape diagnostic quotes the escape it points at
-diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []Token, allocator := context.allocator) -> (message: string) {
+//
+// `message` must be freed by `allocator`
+format_diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []Token, allocator := context.allocator) -> (message: string) {
     switch variant in diagnostic {
         case Diagnostic_Expected:
             count := card(variant.categories) + card(variant.tokens)
@@ -31,7 +33,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
                 if written == count - 1 && written > 0 { strings.write_string(&builder, " or ") }
                 else if written > 0 { strings.write_string(&builder, ", ") }
 
-                strings.write_string(&builder, expected_category_description(category))
+                strings.write_string(&builder, get_expected_category_description(category))
 
                 written += 1
             }
@@ -62,7 +64,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
         case Diagnostic_DocFileLate:
             message = strings.clone("a file doc comment must come before the first declaration", allocator)
         case Diagnostic_NumberDigit:
-            message = strings.concatenate({ "`", src[variant.pos:variant.pos + 1], "` isn't ", digit_description(variant.base) }, allocator)
+            message = strings.concatenate({ "`", src[variant.pos:variant.pos + 1], "` isn't ", get_digit_description(variant.base) }, allocator)
         case Diagnostic_NumberSeparator:
             message = strings.clone("`_` must be between two digits", allocator)
         case Diagnostic_NumberNoDigits:
@@ -73,7 +75,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
                     before_length = 1
             }
 
-            message = strings.concatenate({ "expected ", digit_description(variant.base), " after `", src[variant.pos - before_length:variant.pos], "`" }, allocator)
+            message = strings.concatenate({ "expected ", get_digit_description(variant.base), " after `", src[variant.pos - before_length:variant.pos], "`" }, allocator)
         case Diagnostic_NumberNoPower:
             message = strings.concatenate({ "`", src[variant.pos:token_list[variant.token_index + 1].start], "` needs `p` and a power" }, allocator)
         case Diagnostic_NumberNoBase:
@@ -158,7 +160,7 @@ diagnostic_message :: proc(diagnostic: Diagnostic, src: string, token_list: []To
 
 // Returns how `category` reads in a message
 @(private="file")
-expected_category_description :: proc(category: ExpectedCategory) -> (description: string) {
+get_expected_category_description :: proc(category: ExpectedCategory) -> (description: string) {
     switch category {
         case ._Expression:
             description = "an expression"
@@ -194,7 +196,7 @@ write_token_kind_text :: proc(builder: ^strings.Builder, kind: TokenKind) {
 
 // Returns how a digit of `base` reads in a message
 @(private="file")
-digit_description :: proc(base: DigitBase) -> (description: string) {
+get_digit_description :: proc(base: DigitBase) -> (description: string) {
     switch base {
         case ._Binary:
             description = "a binary digit"

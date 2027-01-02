@@ -12,11 +12,11 @@ expect_expression :: proc(t: ^testing.T, src: string, expected: []ExpectedNode, 
 
     p := &fixture.parser
 
-    root := parser.start(p)
+    root := parser.start_node(p)
 
     parser.parse_expression(p)
 
-    _ = parser.complete(p, root, ._File)
+    _ = parser.finish_node(p, root, ._File)
 
     tree := parser.build_tree(p)
     defer shared.delete_tree(&tree)

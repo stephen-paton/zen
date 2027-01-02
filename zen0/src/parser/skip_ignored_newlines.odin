@@ -2,12 +2,13 @@ package zen0__parser
 
 import "../shared"
 
-// Consumes any newlines at the parser's position into the current node, where newlines mean nothing (inside a group)
+// Consumes any newlines at the parser's position into the current node (if the parser is ignoring newlines)
 //
-// It is called just before something is consumed or opened (not after), and it never passes the parser's bound (where
-// what is being parsed ends)
-pass_blind_newlines :: proc(parser: ^Parser) {
-    if !parser.is_newline_blind { return }
+// Must be called just before something is consumed (not after)
+//
+// It never passes the parser's bound (where what is being parsed ends)
+skip_ignored_newlines :: proc(parser: ^Parser) {
+    if !parser.is_ignoring_newlines { return }
 
     end := shared.SignificantTokenIndex(len(parser.significant_token_indices))
 

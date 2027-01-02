@@ -5,13 +5,13 @@ package zen0__parser
 //
 // It is bare when nothing that can begin an expression follows it on its line
 parse_return :: proc(parser: ^Parser) {
-    ret := start(parser)
+    ret := start_node(parser)
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
-    if is_expression_start(current_kind(parser)) {
-        if _, _, ok := parse_expression(parser); !ok { recover(parser, BLOCK_LINE_RECOVERY) }
+    if is_expression_start(get_next_significant_token_kind(parser)) {
+        if _, _, is_intact := parse_expression(parser); !is_intact { wrap_in_error_node_until(parser, BLOCK_LINE_RECOVERY) }
     }
 
-    _ = complete(parser, ret, ._Return)
+    _ = finish_node(parser, ret, ._Return)
 }

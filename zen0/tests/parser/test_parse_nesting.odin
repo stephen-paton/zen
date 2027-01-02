@@ -54,17 +54,17 @@ expect_prefix_chain :: proc(t: ^testing.T, count: int, is_in_call := false, loc 
         outer_count = 1
     }
 
-    completed_count := min(count, parser.NESTING_DEPTH_MAX - outer_count)
+    finished_count := min(count, parser.NESTING_DEPTH_MAX - outer_count)
 
-    for i in 0..<completed_count { append(&expected, ExpectedNode { depth = chain_depth + i, kind = ._Operation_Prefix_Arithmetic, text = chain[2 * i:] }) }
+    for i in 0..<finished_count { append(&expected, ExpectedNode { depth = chain_depth + i, kind = ._Operation_Prefix_Arithmetic, text = chain[2 * i:] }) }
 
     expected_diagnostics: []ExpectedDiagnostic
 
     if count + outer_count < parser.NESTING_DEPTH_MAX { append(&expected, ExpectedNode { depth = chain_depth + count, kind = ._Literal_Number, text = "1" }) }
     else {
-        append(&expected, ExpectedNode { depth = chain_depth + completed_count, kind = ._Error, text = chain[2 * completed_count:] })
+        append(&expected, ExpectedNode { depth = chain_depth + finished_count, kind = ._Error, text = chain[2 * finished_count:] })
 
-        expected_diagnostics = { { message = "expression is nested too deeply", at = chain[2 * completed_count:2 * completed_count + 1] } }
+        expected_diagnostics = { { message = "expression is nested too deeply", at = chain[2 * finished_count:2 * finished_count + 1] } }
     }
 
     if is_in_call {
@@ -95,15 +95,15 @@ expect_power_chain :: proc(t: ^testing.T, count: int, loc := #caller_location) {
     append(&expected, ExpectedNode { depth = 2, kind = ._Group, text = src[len("x := "):len("x := (") + len(chain) + 1] })
 
     // the group's value is the second expression nested, and each `**` nests its right side once more (an operation is
-    // completed even when its right side is past the limit)
-    completed_count := parser.NESTING_DEPTH_MAX - 1
+    // finished even when its right side is past the limit)
+    finished_count := parser.NESTING_DEPTH_MAX - 1
 
-    for i in 0..<completed_count {
+    for i in 0..<finished_count {
         append(&expected, ExpectedNode { depth = 3 + i, kind = ._Operation_Binary_Arithmetic, text = chain[5 * i:] })
         append(&expected, ExpectedNode { depth = 4 + i, kind = ._Literal_Number, text = "1" })
     }
 
-    append(&expected, ExpectedNode { depth = 3 + completed_count, kind = ._Error, text = chain[5 * completed_count:] })
+    append(&expected, ExpectedNode { depth = 3 + finished_count, kind = ._Error, text = chain[5 * finished_count:] })
 
     append(&expected, ExpectedNode { depth = 1, kind = ._Declaration, text = "y := 2" })
     append(&expected, ExpectedNode { depth = 2, kind = ._Name_Declared, text = "y" })
@@ -126,9 +126,9 @@ expect_nested_procedures :: proc(t: ^testing.T, count: int, loc := #caller_locat
     append(&expected, ExpectedNode { depth = 0, kind = ._File, text = src })
 
     // each line is 14 bytes, and each procedure ends at its `}` (the closers come in the opposite order to the lines)
-    completed_count := parser.NESTING_DEPTH_MAX
+    finished_count := parser.NESTING_DEPTH_MAX
 
-    for i in 0..<completed_count {
+    for i in 0..<finished_count {
         declaration := src[14 * i:14 * count + 2 * (count - 1 - i) + 1]
 
         append(&expected, ExpectedNode { depth = 1 + 3 * i, kind = ._Declaration, text = declaration })
@@ -138,11 +138,11 @@ expect_nested_procedures :: proc(t: ^testing.T, count: int, loc := #caller_locat
         append(&expected, ExpectedNode { depth = 3 + 3 * i, kind = ._Body, text = declaration[len("x := () "):] })
     }
 
-    skipped := src[14 * completed_count:14 * count + 2 * (count - 1 - completed_count) + 1]
+    skipped := src[14 * finished_count:14 * count + 2 * (count - 1 - finished_count) + 1]
 
-    append(&expected, ExpectedNode { depth = 1 + 3 * completed_count, kind = ._Declaration, text = skipped })
-    append(&expected, ExpectedNode { depth = 2 + 3 * completed_count, kind = ._Name_Declared, text = "x" })
-    append(&expected, ExpectedNode { depth = 2 + 3 * completed_count, kind = ._Error, text = skipped[len("x := "):] })
+    append(&expected, ExpectedNode { depth = 1 + 3 * finished_count, kind = ._Declaration, text = skipped })
+    append(&expected, ExpectedNode { depth = 2 + 3 * finished_count, kind = ._Name_Declared, text = "x" })
+    append(&expected, ExpectedNode { depth = 2 + 3 * finished_count, kind = ._Error, text = skipped[len("x := "):] })
 
     append(&expected, ExpectedNode { depth = 1, kind = ._Declaration, text = "y := 2" })
     append(&expected, ExpectedNode { depth = 2, kind = ._Name_Declared, text = "y" })

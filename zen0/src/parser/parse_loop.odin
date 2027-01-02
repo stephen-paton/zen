@@ -5,24 +5,24 @@ package zen0__parser
 // The `@do` must follow the `@loop` on the same line (there is no condition for the body to follow)
 //
 // A label between the `@loop` and its `@do` is an error (a body takes no label), wrapped so the body still parses
-parse_loop :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
-    loop := start(parser)
+parse_loop :: proc(parser: ^Parser) -> (finished: FinishedMarker) {
+    loop := start_node(parser)
 
     if is_at(parser, ._Comptime_Label) { parse_label_declared(parser) }
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
     if is_at(parser, ._Keyword_Do) { parse_block(parser) }
     else {
         record_expected(parser, tokens = { ._Keyword_Do })
 
         if is_at(parser, ._Comptime_Label) && peek(parser, 1) == ._Keyword_Do {
-            recover(parser, { ._Keyword_Do })
+            wrap_in_error_node_until(parser, { ._Keyword_Do })
             parse_block(parser)
         }
     }
 
-    completed = complete(parser, loop, ._Loop_Bare)
+    finished = finish_node(parser, loop, ._Loop_Bare)
 
     return
 }

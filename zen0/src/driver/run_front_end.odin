@@ -19,7 +19,7 @@ run_front_end :: proc(src: string) -> (output: FrontEndOutput) {
 
     file_parser := parser.Parser { token_list = output.token_list[:], significant_token_indices = significant_token_indices[:], matched_delimiter_indices = matched_delimiter_indices[:], implicit_region_ends = implicit_region_ends[:] }
     defer delete(file_parser.diagnostics)
-    defer delete(file_parser.open_marker_event_indices)
+    defer delete(file_parser.unfinished_marker_event_indices)
     defer delete(file_parser.events)
 
     parser.parse_file(&file_parser)

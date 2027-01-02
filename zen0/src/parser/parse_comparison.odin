@@ -7,26 +7,26 @@ import "../shared"
 // Comparisons bind looser than every arithmetic operator and every range, and a run of them is one
 // `_Operation_Binary_Comparison` node (so `a < b <= c` is a single chain, which holds where every neighbouring pair
 // does)
-parse_comparison :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool) {
-    completed, shape, ok = parse_range(parser)
+parse_comparison :: proc(parser: ^Parser) -> (finished: FinishedMarker, shape: ExpressionShape, is_intact: bool) {
+    finished, shape, is_intact = parse_range(parser)
 
-    if !ok || current_kind(parser) not_in COMPARISON_OPERATORS { return }
+    if !is_intact || get_next_significant_token_kind(parser) not_in COMPARISON_OPERATORS { return }
 
-    comparison := precede(parser, completed)
+    comparison := start_parent_node(parser, finished)
 
     for {
-        if current_kind(parser) not_in COMPARISON_OPERATORS { break }
+        if get_next_significant_token_kind(parser) not_in COMPARISON_OPERATORS { break }
 
-        bump(parser)
+        consume_next_significant_token(parser)
 
-        if _, _, operand_ok := parse_range(parser); !operand_ok {
-            ok = false
+        if _, _, operand_is_intact := parse_range(parser); !operand_is_intact {
+            is_intact = false
 
             break
         }
     }
 
-    completed = complete(parser, comparison, ._Operation_Binary_Comparison)
+    finished = finish_node(parser, comparison, ._Operation_Binary_Comparison)
     shape = ._Value
 
     return

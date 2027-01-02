@@ -9,8 +9,8 @@ import "../shared"
 // parsed with them), and a `@do` after one is taken as the `@block` it should be, so its lines still parse
 //
 // Lines are separated by newlines, and blank lines mean nothing
-parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
-    block := start(parser)
+parse_block :: proc(parser: ^Parser) -> (finished: FinishedMarker) {
+    block := start_node(parser)
 
     kind := shared.NodeKind._Block
 
@@ -23,53 +23,53 @@ parse_block :: proc(parser: ^Parser) -> (completed: CompletedMarker) {
             record_expected(parser, tokens = LABELLED_TOKENS)
 
             if !is_at(parser, ._Keyword_Do) {
-                completed = complete(parser, block, ._Block)
+                finished = finish_node(parser, block, ._Block)
 
                 return
             }
         }
     }
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
     if !is_at(parser, ._Delimiter_Opener_Brace) {
         record_expected(parser, tokens = { ._Delimiter_Opener_Brace })
 
-        completed = complete(parser, block, kind)
+        finished = finish_node(parser, block, kind)
 
         return
     }
 
-    bump(parser)
+    consume_next_significant_token(parser)
 
-    outer_bound := enter_delimited(parser, is_block = true)
+    outer_bound := enter_delimited_region(parser, is_block = true)
 
-    outer_is_newline_blind := parser.is_newline_blind
+    outer_is_ignoring_newlines := parser.is_ignoring_newlines
 
-    parser.is_newline_blind = false
+    parser.is_ignoring_newlines = false
 
     skip_newlines(parser)
 
-    for (current_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) {
+    for (get_next_significant_token_kind(parser) not_in DELIMITER_CLOSERS || is_at_ignored_closer(parser)) && !is_at(parser, ._EOF) {
         parse_line(parser)
 
-        if (current_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) { break }
+        if (get_next_significant_token_kind(parser) in DELIMITER_CLOSERS && !is_at_ignored_closer(parser)) || is_at(parser, ._EOF) { break }
 
         if !is_at(parser, ._Newline) {
             record_expected(parser, tokens = { ._Newline })
-            recover(parser, BLOCK_LINE_RECOVERY)
+            wrap_in_error_node_until(parser, BLOCK_LINE_RECOVERY)
         }
 
         skip_newlines(parser)
     }
 
-    if is_at(parser, ._Delimiter_Closer_Brace) { bump(parser) }
+    if is_at(parser, ._Delimiter_Closer_Brace) { consume_next_significant_token(parser) }
 
-    leave_delimited(parser, outer_bound)
+    leave_delimited_region(parser, outer_bound)
 
-    parser.is_newline_blind = outer_is_newline_blind
+    parser.is_ignoring_newlines = outer_is_ignoring_newlines
 
-    completed = complete(parser, block, kind)
+    finished = finish_node(parser, block, kind)
 
     return
 }

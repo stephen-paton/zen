@@ -3,16 +3,16 @@ package zen0__parser
 import "../shared"
 
 // Bounds the parser for the contents of the delimited region whose opener was just consumed, returning the bound to
-// restore once it is left (see `leave_delimited`)
+// restore once it is left (see `leave_delimited_region`)
 //
-// A delimited region with a closer is read up to and including it (and recovery never consumes it, see `recover`),
-// and one without ends just before the closer of the delimited region around it, so nothing inside an unclosed region
-// can consume a closer that belongs further out (or sooner, where indentation ends it, see
-// `find_significant_tokens_and_match_delimiters`)
+// A delimited region with a closer is read up to and including it (and recovery never consumes it, see
+// `wrap_in_error_node_until`), and one without ends just before the closer of the delimited region around it, so
+// nothing inside an unclosed region can consume a closer that belongs further out (or sooner, where indentation ends
+// it, see `find_significant_tokens_and_match_delimiters`)
 //
 // One without a closer is recorded as a block or a body when `is_block` is set, and as inline otherwise (see
 // `is_at_ignored_closer` for which closers end each)
-enter_delimited :: proc(parser: ^Parser, is_block: bool) -> (outer: Bound) {
+enter_delimited_region :: proc(parser: ^Parser, is_block: bool) -> (outer: Bound) {
     outer = { end_pos = parser.end_pos, delimited_region = parser.delimited_region }
 
     end := shared.SignificantTokenIndex(len(parser.significant_token_indices))

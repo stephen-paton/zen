@@ -13,26 +13,26 @@ package zen0__parser
 //
 // Something that may be either a type or a value, followed by `-`, `-%` or `-|`, makes the expression unsettled, and
 // the rest of it is parsed ungrouped (see `parse_arithmetic`)
-parse_operand :: proc(parser: ^Parser) -> (completed: CompletedMarker, shape: ExpressionShape, ok: bool, unsettled: bool) {
-    completed, shape, ok = parse_postfix(parser)
+parse_operand :: proc(parser: ^Parser) -> (finished: FinishedMarker, shape: ExpressionShape, is_intact: bool, unsettled: bool) {
+    finished, shape, is_intact = parse_postfix(parser)
 
-    if !ok { return }
+    if !is_intact { return }
 
-    for shape != ._Value && is_expression_start(current_kind(parser)) {
-        if current_kind(parser) in RANGE_OPERATORS { break }
+    for shape != ._Value && is_expression_start(get_next_significant_token_kind(parser)) {
+        if get_next_significant_token_kind(parser) in RANGE_OPERATORS { break }
 
-        if shape == ._Unsettled && current_kind(parser) in PREFIX_OPERATORS {
-            ok = parse_unsettled_rest(parser)
+        if shape == ._Unsettled && get_next_significant_token_kind(parser) in PREFIX_OPERATORS {
+            is_intact = parse_unsettled_rest(parser)
             unsettled = true
 
             return
         }
 
-        construction := precede(parser, completed)
+        construction := start_parent_node(parser, finished)
 
         parse_arithmetic(parser)
 
-        completed = complete(parser, construction, ._Construction)
+        finished = finish_node(parser, construction, ._Construction)
         shape = ._Unsettled
     }
 
