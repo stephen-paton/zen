@@ -35,6 +35,10 @@ test_print_diagnostic :: proc(t: ^testing.T) {
     path = write_temp_source_file(t, "|> a\tb\n")
     expect_run(t, { path }, 1, "", fmt.tprintf("%s:1:1: error: doc comment has nothing to document\n    |> a\tb\n    ^~~~\t~\n", path))
 
+    // a control character other than a tab shown as its control picture, one column wide
+    path = write_temp_source_file(t, "|> a\x1b[31m\x00\x7f\n")
+    expect_run(t, { path }, 1, "", fmt.tprintf("%s:1:1: error: doc comment has nothing to document\n    |> a␛[31m␀␡\n    ^~~~~~~~~~~\n", path))
+
     // a newline, or the end of the file, gets a lone `^` just past the line's last character
     path = write_temp_source_file(t, "x :=\n")
     expect_run(t, { path }, 1, "", fmt.tprintf("%s:1:5: error: expected an expression, found a newline\n    x :=\n        ^\n", path))

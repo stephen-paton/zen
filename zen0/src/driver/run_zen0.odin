@@ -69,6 +69,15 @@ act_on_arguments :: proc(arguments: []string, stdout: io.Writer, stderr: io.Writ
 
     defer delete(src)
 
+    line_starts := find_line_starts(src)
+    defer delete(line_starts)
+
+    if invalid_pos, is_invalid := try_find_first_invalid_utf8_sequence(src).?; is_invalid {
+        print_invalid_utf8_error(stderr, SourceFile { path = compile.path, src = src, line_starts = line_starts[:] }, int(invalid_pos))
+
+        return 1
+    }
+
     job := FrontEndJob { src = src }
 
     if thread_error := run_on_large_stack(run_front_end_job, &job); thread_error != nil {
@@ -78,9 +87,6 @@ act_on_arguments :: proc(arguments: []string, stdout: io.Writer, stderr: io.Writ
     }
 
     defer delete_front_end_output(&job.output)
-
-    line_starts := find_line_starts(src)
-    defer delete(line_starts)
 
     source_file := SourceFile { path = compile.path, src = src, token_list = job.output.token_list[:], line_starts = line_starts[:] }
 

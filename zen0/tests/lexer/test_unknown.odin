@@ -20,9 +20,9 @@ test_unknown :: proc(t: ^testing.T) {
     })
     expect_lossless(t, input)
 
-    input = "\xff"
+    input = "😀"
     expect_tokens(t, input, {
-        { kind = ._Unknown, text = "\xff" },
+        { kind = ._Unknown, text = "😀" },
         { kind = ._EOF, text = "" }
     })
     expect_lossless(t, input)

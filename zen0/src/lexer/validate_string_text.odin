@@ -71,7 +71,7 @@ validate_string_text :: proc(lexer: ^Lexer, start: int) {
 is_scalar_value :: proc(digits: string) -> (is: bool) {
     value := 0
 
-    for char in transmute([]u8)digits {
+    for char in transmute([]UTF8Char)digits {
         digit := 0
 
         switch char {

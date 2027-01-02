@@ -31,6 +31,15 @@ test_run_zen0_errors :: proc(t: ^testing.T) {
 
     expect_run(t, { large_path }, 1, "", fmt.tprintf("%s: error: file is over the 128 MiB limit (134217729 bytes)\n", large_path))
 
+    // a file that isn't valid UTF-8, as an error at its first invalid sequence, with exit code 1
+    byte_path := write_temp_source_file(t, "s := \"\xff\"\n")
+
+    expect_run(t, { byte_path }, 1, "", fmt.tprintf("%s:1:7: error: file isn't valid UTF-8 (byte 0xFF)\n    s := \"�\"\n          ^\n", byte_path))
+
+    surrogate_path := write_temp_source_file(t, "x := 1\n\té := \"\xed\xa0\x80\"\n")
+
+    expect_run(t, { surrogate_path }, 1, "", fmt.tprintf("%s:2:8: error: file isn't valid UTF-8 (byte 0xED)\n    \té := \"���\"\n    \t      ^\n", surrogate_path))
+
     // stdout that can't be written, reported on stderr, with exit code 1
     stderr := strings.builder_make()
     defer strings.builder_destroy(&stderr)
