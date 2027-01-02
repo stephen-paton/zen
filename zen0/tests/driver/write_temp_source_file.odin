@@ -1,4 +1,4 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:os"
 import "core:path/filepath"

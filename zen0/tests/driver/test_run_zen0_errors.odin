@@ -1,4 +1,4 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:fmt"
 import "core:io"
@@ -6,7 +6,7 @@ import "core:path/filepath"
 import "core:strings"
 import "core:testing"
 
-import "../src/driver"
+import "../../src/driver"
 
 @(test)
 test_run_zen0_errors :: proc(t: ^testing.T) {

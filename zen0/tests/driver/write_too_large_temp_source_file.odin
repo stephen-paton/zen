@@ -1,9 +1,9 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:os"
 import "core:testing"
 
-import "../src/lexer"
+import "../../src/lexer"
 
 // Writes a file one byte over `SOURCE_SIZE_MAX` to a new temporary directory and returns its path (both removed when
 // the test ends)

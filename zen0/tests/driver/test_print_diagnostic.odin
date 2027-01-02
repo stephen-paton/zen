@@ -1,12 +1,12 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:fmt"
 import "core:strings"
 import "core:testing"
 
-import "../src/driver"
-import "../src/lexer"
-import "../src/shared"
+import "../../src/driver"
+import "../../src/lexer"
+import "../../src/shared"
 
 @(test)
 test_print_diagnostic :: proc(t: ^testing.T) {

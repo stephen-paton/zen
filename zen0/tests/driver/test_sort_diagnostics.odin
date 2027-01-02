@@ -1,9 +1,9 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:testing"
 
-import "../src/driver"
-import "../src/shared"
+import "../../src/driver"
+import "../../src/shared"
 
 @(test)
 test_sort_diagnostics :: proc(t: ^testing.T) {

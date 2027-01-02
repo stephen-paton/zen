@@ -1,9 +1,9 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:strings"
 import "core:testing"
 
-import "../src/driver"
+import "../../src/driver"
 
 // Expects zen0, run as `arguments` ask, to return `expected_exit_code` and write exactly `expected_stdout` and
 // `expected_stderr`

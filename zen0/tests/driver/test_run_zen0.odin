@@ -1,9 +1,9 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:strings"
 import "core:testing"
 
-import "../src/driver"
+import "../../src/driver"
 
 @(test)
 test_run_zen0 :: proc(t: ^testing.T) {

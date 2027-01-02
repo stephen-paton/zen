@@ -1,12 +1,12 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "base:runtime"
 import "core:os"
 import "core:path/filepath"
 import "core:testing"
 
-import "../src/driver"
-import "../src/lexer"
+import "../../src/driver"
+import "../../src/lexer"
 
 @(test)
 test_read_source_file_errors :: proc(t: ^testing.T) {

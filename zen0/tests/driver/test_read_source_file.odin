@@ -1,8 +1,8 @@
-package zen0__tests
+package zen0__tests__driver
 
 import "core:testing"
 
-import "../src/driver"
+import "../../src/driver"
 
 @(test)
 test_read_source_file :: proc(t: ^testing.T) {
